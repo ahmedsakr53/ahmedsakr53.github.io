@@ -2245,7 +2245,8 @@ html[data-theme="dark"] .pf-fun-banner .pf-icon { fill: #fff; }
 html.pf-gbg { background: #02040d; }
 html.pf-gbg body { background: transparent; }
 html.pf-gbg .pf-shell { background: rgb(255 255 255 / .86); }
-html.pf-gbg[data-theme="dark"] .pf-shell { background: rgb(14 19 31 / .1); }
+html.pf-gbg[data-theme="dark"] .pf-shell { background: rgb(14 19 31 / .2); }
+html.pf-gbg[data-theme="dark"] .pf-page > .pf-para, html.pf-gbg[data-theme="dark"] .pf-page .pf-h2, html.pf-gbg[data-theme="dark"] .pf-page .pf-eyebrow { text-shadow: 0 1px 8px rgb(0 0 0 / .9), 0 0 2px rgb(0 0 0 / .8); }
 html.pf-gbg[data-theme="dark"] .pf-hero { background: linear-gradient(130deg, rgb(11 17 32 / .4), rgb(22 34 77 / .34), rgb(18 58 94 / .32), rgb(14 58 69 / .32)); background-size: 300% 300%; }
 html.pf-gbg[data-theme="dark"] .pf-hero-glow { opacity: .22; }
 .pf-gh { margin: 14px 0; }

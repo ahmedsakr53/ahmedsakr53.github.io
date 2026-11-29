@@ -69,7 +69,7 @@
   function shell(root, g, body) {
     var n = GN[g];
     root.innerHTML = '<div class="pf-pagehead"><div class="pf-eyebrow">GAME</div><h2 class="pf-h2">' + (ar() ? n[0] : n[1]) + '</h2></div>' +
-      '<div class="pf-xo pf-g"><a class="pf-g-exit" href="#/fun">' + (ar() ? '✕ خروج' : '✕ Exit') + '</a>' + body + '<div id="pf-lbs"></div><div class="pf-lb" id="pf-lbt"></div>' +
+      '<div class="pf-xo pf-g"><a class="pf-g-exit pf-x-games" href="#/fun">' + (ar() ? '✕ خروج' : '✕ Exit') + '</a>' + body + '<div id="pf-lbs"></div><div class="pf-lb" id="pf-lbt"></div>' +
       '<a class="pf-xo-back" href="#/fun">' + (ar() ? 'رجوع للألعاب' : 'Back to games') + '</a></div>';
     if (!NOLB[g]) top(g, document.getElementById('pf-lbt'));
     return { end: function (s) { offer(document.getElementById('pf-lbs'), g, s); } };

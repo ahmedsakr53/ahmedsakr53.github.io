@@ -232,7 +232,7 @@
     var packs = PACKS.filter(function (p) { return off.indexOf(p.id) < 0; });
     if (extra.length) { var faces = PACKS[0].t.slice(0, 12); packs = packs.concat([{ id: 'extra', ar: 'إضافات جديدة', en: 'New picks', t: extra.map(function (x, i) { var f = faces[i % faces.length]; return [x, 'falcon', f[2], f[3], f[4], f[5]]; }) }]); }
     var mode = 'art', sel = { it: (packs[0] || PACKS[0]).t[0] }, img = null, fit = false, raf = 0;
-    root.innerHTML = '<a class="pf-g-exit" href="#/fun">' + (ar ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-pagehead"><div class="pf-eyebrow">STICKERS</div><h2 class="pf-h2">' + s.title + '</h2></div><p class="pf-para">' + s.sub + '</p>' +
+    root.innerHTML = '<a class="pf-g-exit pf-x-stk" href="#/fun">' + (ar ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-pagehead"><div class="pf-eyebrow">STICKERS</div><h2 class="pf-h2">' + s.title + '</h2></div><p class="pf-para">' + s.sub + '</p>' +
       '<div class="pf-st-prev"><canvas id="pf-st-c" width="' + S + '" height="' + S + '" aria-label="sticker"></canvas></div>' +
       '<label class="pf-mm-lab" for="pf-st-t">' + s.text + '</label><textarea id="pf-st-t" class="pf-mm-in" rows="2" maxlength="40"></textarea>' +
       '<div class="pf-mm-btns"><button type="button" class="pf-mm-btn pf-mm-pri" id="pf-st-dl">' + s.dl + '</button><button type="button" class="pf-mm-btn" id="pf-st-sh">' + s.sh + '</button></div>' +

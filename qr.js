@@ -156,7 +156,7 @@
     var occs = OCC.filter(function (o) { return off.indexOf(o.id) < 0; }); if (!occs.length) occs = OCC.slice(0, 1);
     var tab = 'qr', kind = 'text', occ = occs[0], fg = '#111827', rounded = true, qrBlob = null, cardBlob = null, art = null, artKey = '', raf = 0;
     var colors = ['#111827', '#0f766e', '#1d4ed8', '#7c3aed', '#be123c', '#c2410c'];
-    root.innerHTML = '<a class="pf-g-exit" href="#/fun">' + (ar ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-pagehead"><div class="pf-eyebrow">QR</div><h2 class="pf-h2">' + s.title + '</h2></div><p class="pf-para">' + s.note + '</p>' +
+    root.innerHTML = '<a class="pf-g-exit pf-x-qr" href="#/fun">' + (ar ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-pagehead"><div class="pf-eyebrow">QR</div><h2 class="pf-h2">' + s.title + '</h2></div><p class="pf-para">' + s.note + '</p>' +
       '<div class="pf-qr-tabs"><button type="button" class="pf-qr-tab on" data-t="qr">' + s.tqr + '</button><button type="button" class="pf-qr-tab" data-t="cards">' + s.tcards + '</button></div>' +
       '<div id="pf-qr-a"><div class="pf-qr-kinds"><button type="button" class="pf-qr-k on" data-k="text">' + s.kText + '</button><button type="button" class="pf-qr-k" data-k="wa">' + s.kWa + '</button><button type="button" class="pf-qr-k" data-k="wifi">' + s.kWifi + '</button></div>' +
       '<div id="pf-qr-f"></div><div class="pf-qr-cols" id="pf-qr-cols"></div><label class="pf-qr-chk"><input type="checkbox" id="pf-qr-rd" checked> ' + s.rounded + '</label>' +

@@ -785,7 +785,7 @@
   }
   function renderPodcast() {
     var ar = lang === 'ar';
-    return '<div class="pf-page">' + pageHead('PODCAST', ar ? 'بودكاست' : 'Podcast') +
+    return '<div class="pf-page">' + '<a class="pf-g-exit pf-x-pod" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a>' + pageHead('PODCAST', ar ? 'بودكاست' : 'Podcast') +
       '<p class="pf-para">' + esc(ar ? 'حلقات صوتية قصيرة عن الأمن السيبراني والتقنية. اسمعها وانت ماشي.' : 'Short audio episodes about cybersecurity and tech. Listen on the go.') + '</p><div id="pf-pod"></div></div>';
   }
 
@@ -1290,7 +1290,7 @@
   }
   function renderGamesPage() {
     var ar = lang === 'ar';
-    return '<div class="pf-page pf-fun-page"><a class="pf-g-exit pf-g-back" href="#/fun">' + (ar ? 'رجوع' : 'Back') + '</a>' + pageHead('GAMES', ar ? 'الألعاب' : 'Games') +
+    return '<div class="pf-page pf-fun-page"><a class="pf-g-exit pf-g-back pf-x-games" href="#/fun">' + (ar ? 'رجوع' : 'Back') + '</a>' + pageHead('GAMES', ar ? 'الألعاب' : 'Games') +
       '<div class="pf-gc-grid" id="pf-gc-grid">' + funGamesHTML(ar) + '</div>' +
       '<button type="button" class="pf-fun-item pf-lb-open" id="pf-lb-open">' + (ar ? '🏆 المتصدرين' : '🏆 Leaderboards') + '</button><div class="pf-lb-all" id="pf-lb-all"></div></div>';
   }
@@ -1303,7 +1303,7 @@
       funCss(function () {});
       var go = function () { window.pfLB.all(box, GAMES.filter(function (x) { return x.id !== 'xo' && x.id !== 'ludo' && x.id !== 'domino' && gameState(x.id) !== 'hidden'; }).map(function (x) { return x.id; })); };
       if (window.pfLB) return go();
-      var sc = document.createElement('script'); sc.src = 'lb.js?v=4'; sc.onload = go; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'lb.js?v=5'; sc.onload = go; document.head.appendChild(sc);
     });
   }
   function wireGamesPage() {
@@ -1320,7 +1320,7 @@
     funCss(function () { cssDone = true; go(); });
     if (window.pfAvatar) return go();
     var sc = document.createElement('script');
-    sc.src = 'avatar.js?v=2'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+    sc.src = 'avatar.js?v=3'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
   }
   function loadQR() {
     var host = document.getElementById('pf-qr'); if (!host) return;
@@ -1331,7 +1331,7 @@
     funCss(function () { cssDone = true; go(); });
     if (window.pfQR) return go();
     var sc = document.createElement('script');
-    sc.src = 'qr.js?v=1'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+    sc.src = 'qr.js?v=2'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
   }
   function wireFun() {
     setTimeout(function () { funCss(function () {}); }, 300);
@@ -1344,12 +1344,12 @@
   document.addEventListener('pointerdown', function (e) {
     var a = e.target.closest && e.target.closest('a.pf-gc'); if (!a) return;
     var m = /#\/g\/(\w+)/.exec(a.getAttribute('href') || ''); if (!m) return;
-    ['lb.js?v=4', 'g-' + m[1] + '.js?v=2'].forEach(function (u) { if (document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; l.as = 'script'; document.head.appendChild(l); });
+    ['lb.js?v=5', 'g-' + m[1] + '.js?v=2'].forEach(function (u) { if (document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; l.as = 'script'; document.head.appendChild(l); });
   }, { passive: true });
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=22';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=23';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
@@ -1376,7 +1376,7 @@
       var sc = document.createElement('script'); sc.src = src; sc.async = true; sc.setAttribute('data-pf', key); sc.onload = run; sc.onerror = function () { sc.remove(); fail(); }; document.head.appendChild(sc);
     };
     funCss(function () { cssOk = true; run(); });
-    ld('lb.js?v=4', 'lb'); ld('g-' + id + '.js?v=9', 'g-' + id);
+    ld('lb.js?v=5', 'lb'); ld('g-' + id + '.js?v=9', 'g-' + id);
     run();
     loadGamesCfg(function () { if (currentRoute() === '#/g/' + id && gameState(id)) location.hash = '#/fun'; });
   }
@@ -1388,7 +1388,7 @@
       var go = function () { var h = document.getElementById('pf-xo'); if (cssDone && jsDone && window.pfXO && h && currentRoute() === '#/xo') window.pfXO.render(h); };
       funCss(function () { cssDone = true; go(); });
       if (window.pfXO) return go();
-      var sc = document.createElement('script'); sc.src = 'xo.js?v=1'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'xo.js?v=2'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
     });
   }
   function loadMemes() {
@@ -1402,7 +1402,7 @@
     funCss(function () { cssDone = true; go(); });
     if (window.pfMemes) return go();
     var sc = document.createElement('script');
-    sc.src = 'memes.js?v=10'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+    sc.src = 'memes.js?v=11'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
   }
 
   function loadStickers() {
@@ -1414,7 +1414,7 @@
     funCss(function () { cssDone = true; go(); });
     if (window.pfStickers) return go();
     var sc = document.createElement('script');
-    sc.src = 'stickers.js?v=4'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+    sc.src = 'stickers.js?v=5'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
   }
 
   function loadTrend() {
@@ -1503,7 +1503,7 @@
     else if (route === '#/avatar') page = '<div class="pf-page" id="pf-avatar"></div>';
     else if (route === '#/qr') page = '<div class="pf-page" id="pf-qr"></div>';
     else if (route === '#/games') page = renderGamesPage();
-    else if (route === '#/trend') page = '<div class="pf-page">' + pageHead('TREND', lang === 'ar' ? 'تريند' : 'Trend') + '<p class="pf-para">' + esc(lang === 'ar' ? 'أدوات سريعة وممتعة لحسابك واسمك. كل حاجة بتشتغل على جهازك.' : 'Quick fun tools for your profile and name. Everything runs on your device.') + '</p><div id="pf-trend"></div></div>';
+    else if (route === '#/trend') page = '<div class="pf-page">' + '<a class="pf-g-exit pf-x-trd" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a>' + pageHead('TREND', lang === 'ar' ? 'تريند' : 'Trend') + '<p class="pf-para">' + esc(lang === 'ar' ? 'أدوات سريعة وممتعة لحسابك واسمك. كل حاجة بتشتغل على جهازك.' : 'Quick fun tools for your profile and name. Everything runs on your device.') + '</p><div id="pf-trend"></div></div>';
     else if (route === '#/contact') page = renderContact(t);
     else if (route.indexOf('#/academy') === 0) page = '<div class="pf-page" id="pf-acad"></div>';
     else page = renderHome(t);
@@ -1526,7 +1526,7 @@
     if (route === '#/xo') loadXO();
     document.documentElement.classList.toggle('pf-ingame', route.indexOf('#/g/') === 0 || route === '#/xo');
     if (route.indexOf('#/g/') === 0) loadGame(route.slice(4));
-    if (route === '#/podcast' || route.indexOf('#/pod-') === 0) { var podOnly = route === '#/podcast' ? '' : route.slice(6); var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar', podOnly); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=6'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
+    if (route === '#/podcast' || route.indexOf('#/pod-') === 0) { funCss(function () {}); var podOnly = route === '#/podcast' ? '' : route.slice(6); var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar', podOnly); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=6'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
     if (route === '#/fun') wireFun();
     if (route.indexOf('#/academy') === 0) loadAcademy(route);
     if (route === '#/projects') loadProjExtra();

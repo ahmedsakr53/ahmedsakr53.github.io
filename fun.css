@@ -226,3 +226,12 @@ a.pf-fun-half { text-decoration: none; color: #fff; }
 .pf-fun-ico svg { width: 38px; height: 38px; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .25)); }
 .pf-fun-ico svg .f { fill: rgb(255 255 255 / .3); }
 .pf-fun-ico svg circle { fill: currentColor; stroke: none; }
+
+/* exit buttons tinted per page */
+.pf-g-exit.pf-x-games { background: #4f46e5; border-color: #a5b4fc; }
+.pf-g-exit.pf-x-pod { background: #be123c; border-color: #fda4af; }
+.pf-g-exit.pf-x-trd { background: #0f766e; border-color: #bef264; }
+.pf-g-exit.pf-x-memes { background: #e11d48; border-color: #fdba74; }
+.pf-g-exit.pf-x-stk { background: #7c3aed; border-color: #67e8f9; }
+.pf-g-exit.pf-x-qr { background: #0284c7; border-color: #86efac; }
+.pf-g-exit.pf-x-av { background: #db2777; border-color: #fcd34d; }

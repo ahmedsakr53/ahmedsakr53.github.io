@@ -84,7 +84,7 @@
     var accs = ACCS.filter(function (a) { return off.indexOf(a[0]) < 0; });
     var st = { bg: bgs[0], fr: 'ring', on: {}, strength: 60, px: 0, py: 0, size: 100 }, photo = null, toon = null, blob = null, raf = 0;
     var cv0 = null;
-    root.innerHTML = '<a class="pf-g-exit" href="#/fun">' + (ar ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-pagehead"><div class="pf-eyebrow">AVATAR</div><h2 class="pf-h2">' + s.title + '</h2></div><p class="pf-para">' + s.note + '</p>' +
+    root.innerHTML = '<a class="pf-g-exit pf-x-av" href="#/fun">' + (ar ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-pagehead"><div class="pf-eyebrow">AVATAR</div><h2 class="pf-h2">' + s.title + '</h2></div><p class="pf-para">' + s.note + '</p>' +
       '<div class="pf-st-prev pf-av-prev"><canvas id="pf-av-c" width="' + S + '" height="' + S + '"></canvas></div><p class="pf-mm-note" id="pf-av-e">' + s.none + '</p>' +
       '<label class="pf-mm-btn pf-mm-own" for="pf-av-f" id="pf-av-pick">' + s.pick + '</label><input type="file" id="pf-av-f" accept="image/*" hidden>' +
       '<div id="pf-av-ctl" hidden><div class="pf-mm-lab">' + s.bg + '</div><div class="pf-av-bgs" id="pf-av-bgs"></div>' +

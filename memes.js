@@ -78,7 +78,7 @@
 
   function render(root) {
     var ar = document.documentElement.lang !== 'en', s = L(ar), mc = ((window.pfGamesCfg || {}).memes || {}), TT = T.filter(function (t) { return (mc.off || []).indexOf(t.id) < 0; }), cur = TT[0], curImg = null, raf = 0;
-    root.innerHTML = '<a class="pf-g-exit" href="#/fun">' + (ar ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-pagehead"><div class="pf-eyebrow">MEMES</div><h2 class="pf-h2">' + s.title + '</h2></div><p class="pf-para">' + s.sub + '</p>' +
+    root.innerHTML = '<a class="pf-g-exit pf-x-memes" href="#/fun">' + (ar ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-pagehead"><div class="pf-eyebrow">MEMES</div><h2 class="pf-h2">' + s.title + '</h2></div><p class="pf-para">' + s.sub + '</p>' +
       '<div class="pf-mm-prev"><canvas id="pf-mm-c" width="' + CW + '" height="800" aria-label="meme"></canvas></div>' +
       '<label class="pf-mm-btn pf-mm-own" for="pf-mm-file">' + s.own + '</label><input type="file" id="pf-mm-file" accept="image/*" hidden><p class="pf-mm-note" id="pf-mm-err" hidden></p>' +
       '<h3 class="pf-h3">' + s.pick + '</h3><div class="pf-mm-list" id="pf-mm-list"></div>' +
