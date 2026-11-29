@@ -2307,3 +2307,9 @@ html[data-theme="dark"] .pf-contact .pf-sc-imo .pf-icon { fill: #0a84ff; }
   .pf-hero { border-radius: 20px; padding: 26px 14px 24px; margin-bottom: 18px; }
   .pf-portrait img { width: min(74vw, 290px); height: auto; aspect-ratio: 3 / 4; }
 }
+
+.pf-about-more { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
+.pf-about-link { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 10px; text-align: center; text-decoration: none; color: inherit; }
+.pf-about-link .pf-icon { width: 30px; height: 30px; fill: currentColor; }
+.pf-about-link-t { font-weight: 800; font-size: 16px; }
+.pf-about-link-s { font-size: 12px; opacity: .7; }

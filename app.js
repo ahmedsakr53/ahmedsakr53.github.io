@@ -685,6 +685,7 @@
       '<div class="pf-facts">' + t.facts.map(function (f) {
         return '<div class="pf-fact"><span class="pf-fact-label">' + esc(f[0]) + '</span><span class="pf-fact-value">' + esc(f[1]) + '</span></div>';
       }).join('') + '</div>' +
+      '<div class="pf-about-more">' + [['#/certifications', 'navCert', t.certsTitle, t.certsEyebrow], ['#/projects', 'navCode', t.projectsTitle, t.projectsEyebrow]].map(function (e) { return '<a class="pf-card pf-about-link" href="' + e[0] + '">' + icon(e[1]) + '<span class="pf-about-link-t">' + esc(e[2]) + '</span><span class="pf-about-link-s">' + esc(e[3]) + '</span></a>'; }).join('') + '</div>' +
       '<h3 class="pf-h3">' + esc(t.techTitle) + '</h3>' +
       '<div class="pf-skills">' + t.tech.map(function (s) { return '<span class="pf-skill pf-tech">' + icon(s.i) + '<bdi>' + esc(s.n) + '</bdi></span>'; }).join('') + '</div>' +
       '<h3 class="pf-h3">' + esc(t.skillsTitle) + '</h3>' +
@@ -716,7 +717,7 @@
         '<div class="pf-card-detail">' + bdi(t.certIssuers[i]) + '</div>' +
         '<div class="pf-card-date">' + esc(t.certDate) + '</div></div>';
     }).join('');
-    return '<div class="pf-page">' + pageHead(t.certsEyebrow, t.certsTitle) +
+    return '<div class="pf-page">' + '<a class="pf-g-exit pf-x-back" href="#/about">' + (lang === 'ar' ? '→ رجوع لنبذة عني' : '← Back to About') + '</a>' + pageHead(t.certsEyebrow, t.certsTitle) +
       '<p class="pf-para">' + esc(t.certsIntro) + '</p>' +
       '<div class="pf-grid">' + cards + '</div></div>';
   }
@@ -736,7 +737,7 @@
         '<div class="pf-card-media-body">' + body + '</div></div>';
       return '<div class="pf-card">' + body + '</div>';
     }).join('');
-    return '<div class="pf-page">' + pageHead(t.projectsEyebrow, t.projectsTitle) +
+    return '<div class="pf-page">' + '<a class="pf-g-exit pf-x-back" href="#/about">' + (lang === 'ar' ? '→ رجوع لنبذة عني' : '← Back to About') + '</a>' + pageHead(t.projectsEyebrow, t.projectsTitle) +
       '<div class="pf-grid">' + cards + '</div><div class="pf-grid pf-proj-extra" id="pf-proj-extra"></div></div>';
   }
   function loadProjExtra() {
@@ -1236,7 +1237,7 @@
   function withGlobe(cb) {
     if (window.pfGlobe) return cb();
     if (globeLoading) return;
-    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=3'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
+    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=4'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
   }
   function globeCfg() { return (gamesCfg && gamesCfg.memes && gamesCfg.memes.bg) || {}; }
   function startGlobeBg() {
@@ -1349,7 +1350,7 @@
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=23';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=24';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
@@ -1448,18 +1449,17 @@
     var route = currentRoute();
     var ar0 = lang === 'ar';
     var isAcad = route.indexOf('#/academy') === 0;
+    var nr = (route === '#/certifications' || route === '#/projects') ? '#/about' : route;
     var mainIdx = [0, 5, 6];
     var moreItems = [
       { href: '#/fun', icon: 'fun', label: ar0 ? 'الألعاب والترفيه' : 'Games & fun' },
       { href: navPaths[1], icon: navIcons[1], label: t.nav[1] },
       { href: navPaths[2], icon: navIcons[2], label: t.nav[2] },
-      { href: navPaths[3], icon: navIcons[3], label: t.nav[3] },
-      { href: navPaths[4], icon: navIcons[4], label: t.nav[4] },
       { href: '#/checkup', icon: 'navShield', label: t.checkupTitle },
       { href: '#/map', icon: 'navGlobe', label: ar0 ? 'خريطة الزوار' : 'Visitor map' }
     ];
     if (window.pfTrendHidden) moreItems = moreItems.filter(function (m) { return !m.trend; });
-    var moreActive = moreItems.some(function (m) { return m.href === route || (m.href === '#/fun' && (route === '#/podcast' || route === '#/trend' || route.indexOf('#/pod-') === 0 || route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0); });
+    var moreActive = moreItems.some(function (m) { return m.href === nr || (m.href === '#/fun' && (route === '#/podcast' || route === '#/trend' || route.indexOf('#/pod-') === 0 || route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0); });
     var moreLabel = ar0 ? 'المزيد' : 'More';
     var nav = '<nav class="pf-nav" aria-label="' + esc(t.navAria) + '">' +
       mainIdx.map(function (i) {
@@ -1471,7 +1471,7 @@
       '<div class="pf-sheet" id="pf-sheet" hidden><div class="pf-sheet-back" data-close="1"></div>' +
       '<div class="pf-sheet-panel" role="dialog" aria-label="' + esc(moreLabel) + '"><div class="pf-sheet-grip"></div>' +
       '<div class="pf-sheet-grid">' + moreItems.map(function (m) {
-        return '<a href="' + m.href + '"' + ((m.href === route || (m.href === '#/fun' && (route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0)) ? ' aria-current="page"' : '') + '>' + icon(m.icon) + '<span>' + esc(m.label) + '</span></a>';
+        return '<a href="' + m.href + '"' + ((m.href === nr || (m.href === '#/fun' && (route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0)) ? ' aria-current="page"' : '') + '>' + icon(m.icon) + '<span>' + esc(m.label) + '</span></a>';
       }).join('') + '</div></div></div>' +
       '<div class="pf-switch" role="navigation">' +
       '<a class="pf-sw-site' + (isAcad ? '' : ' pf-sw-on') + '" href="#/">' + icon('navGlobe') + esc(ar0 ? 'الموقع' : 'Site') + '</a>' +
@@ -1529,6 +1529,7 @@
     if (route === '#/podcast' || route.indexOf('#/pod-') === 0) { funCss(function () {}); var podOnly = route === '#/podcast' ? '' : route.slice(6); var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar', podOnly); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=6'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
     if (route === '#/fun') wireFun();
     if (route.indexOf('#/academy') === 0) loadAcademy(route);
+    if (route === '#/certifications' || route === '#/projects') funCss(function () {});
     if (route === '#/projects') loadProjExtra();
     if (route === '#/map') { wireLive(); startGlobeHud(); } else clearInterval(pfLiveTimer);
     if (renderDone && window.goatcounter && window.goatcounter.count) {
