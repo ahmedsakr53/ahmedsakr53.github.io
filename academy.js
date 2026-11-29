@@ -114,7 +114,7 @@
         ['مُعاملات المسار والاستعلام', 'Path and query parameters'],
         ['بيانات الطلب والتحقق (Request Body)', 'Request body and validation'],
         ['الإنشاء والقراءة والتعديل والحذف (CRUD)', 'Create, read, update, delete (CRUD)'],
-        ['ربط الـ API بقاعدة بيانات بسيطة', 'Connecting the API to a simple database'],
+        ['ربط الـ API بقاعدة بيانات SQLite', 'Connecting the API to a SQLite database'],
         ['الحلقة ٧ (قريباً)', 'Episode 7 (soon)'],
         ['الحلقة ٨ (قريباً)', 'Episode 8 (soon)'],
         ['الحلقة ٩ (قريباً)', 'Episode 9 (soon)'],
