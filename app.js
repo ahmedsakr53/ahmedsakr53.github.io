@@ -1236,7 +1236,7 @@
   function withGlobe(cb) {
     if (window.pfGlobe) return cb();
     if (globeLoading) return;
-    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=2'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
+    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=3'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
   }
   function globeCfg() { return (gamesCfg && gamesCfg.memes && gamesCfg.memes.bg) || {}; }
   function startGlobeBg() {

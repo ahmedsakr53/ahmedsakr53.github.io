@@ -171,7 +171,7 @@
 
 
   /* ---- Realistic Earth (procedural texture from the land grid, per-pixel shading, night lights, clouds, atmosphere) ---- */
-  var RT = { hi: { S: 280, tw: 512, dpr: 2, fps: 30 }, mid: { S: 210, tw: 400, dpr: 1.5, fps: 24 }, low: { S: 130, tw: 256, dpr: 1, fps: 15 } };
+  var RT = { hi: { S: 340, tw: 1024, dpr: 2.5, fps: 30 }, mid: { S: 240, tw: 640, dpr: 2, fps: 24 }, low: { S: 170, tw: 384, dpr: 1.5, fps: 15 } };
   function h3(x, y, z) { var h = (x * 374761393 + y * 668265263 + z * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
   function sm(t) { return t * t * (3 - 2 * t); }
   function vn(x, y, z) {
@@ -190,14 +190,14 @@
   function buildTex(tw, cb) {
     if (texCache[tw]) return cb(texCache[tw]);
     var g = loadGrid(); if (!g) return;
-    var th = tw >> 1, col = new Uint8ClampedArray(tw * th * 3), lit = new Uint8Array(tw * th), cl = new Uint8Array(tw * th), ld = new Uint8Array(tw * th), row = 0, per = Math.max(4, Math.round(th / 10));
+    var th = tw >> 1, col = new Uint8ClampedArray(tw * th * 3), lit = new Uint8Array(tw * th), cl = new Uint8Array(tw * th), ld = new Uint8Array(tw * th), row = 0, per = Math.max(3, Math.round(th / 48));
     function chunk() {
       var end = Math.min(th, row + per);
       for (; row < end; row++) {
         var lat = 90 - (row + 0.5) * 180 / th, la = lat * D2R, cla = Math.cos(la), sla = Math.sin(la), al = Math.abs(lat);
         for (var c = 0; c < tw; c++) {
           var lon = (c + 0.5) * 360 / tw - 180, lo = lon * D2R, x = cla * Math.sin(lo), z = cla * Math.cos(lo), i = row * tw + c, o = i * 3;
-          var n1 = fbm(x * 5 + 7, sla * 5, z * 5, 4), n2 = fbm(x * 14 + 3, sla * 14 + 9, z * 14, 3), m = landF(g, lat, lon) + (n1 - 0.5) * 0.55;
+          var n1 = fbm(x * 5 + 7, sla * 5, z * 5, 4), n2 = fbm(x * 14 + 3, sla * 14 + 9, z * 14, 3), m = landF(g, lat, lon) + (n1 - 0.5) * 0.55 + (n2 - 0.5) * 0.22;
           var isLand = m > 0.5 ? 1 : 0, r, gg, b;
           if (isLand) {
             var dry = Math.max(0, 1 - Math.abs(al - 24) / 13) * (0.55 + 0.9 * n1), ice = al > 64 ? Math.min(1, (al - 64) / 8 + (n2 - 0.5)) : 0;
@@ -228,18 +228,25 @@
     var ctx = cv.getContext('2d', { alpha: true }), tier = opts.tier, T = RT[tier], reduce = false, tex = null, stopped = false, raf = 0, last = 0, lon0 = 40, costs = [], gaps = [], fpsCap = T.fps, css = 0, W = 0, R = 0, S = 0;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
     if (reduce) fpsCap = Math.min(fpsCap, 12);
-    var off = document.createElement('canvas'), octx = off.getContext('2d'), img = null, buf = null, msk, Ld, Sp, Rm, nx, ny, nz, atmoG, building = false;
+    var TILT = 20 * D2R, cT = Math.cos(TILT), sT = Math.sin(TILT);
+    var off = document.createElement('canvas'), octx = off.getContext('2d'), img = null, buf = null, atmoG;
+    var AL, U0, VA, VB, FV, KR, KB, SPK, RIM, CB, NT;
     function pre() {
       T = RT[tier]; S = T.S; off.width = S; off.height = S; img = octx.createImageData(S, S); buf = img.data;
-      var n = S * S; msk = new Uint8Array(n); Ld = new Float32Array(n); Sp = new Float32Array(n); Rm = new Float32Array(n); nx = new Float32Array(n); ny = new Float32Array(n); nz = new Float32Array(n);
+      var n = S * S; AL = new Uint8Array(n); U0 = new Float32Array(n); VA = new Int32Array(n); VB = new Int32Array(n); FV = new Float32Array(n);
+      KR = new Float32Array(n); KB = new Float32Array(n); SPK = new Float32Array(n); RIM = new Float32Array(n); CB = new Float32Array(n); NT = new Float32Array(n);
       var sun = [-0.55, 0.38, 0.74], sl = Math.sqrt(sun[0] * sun[0] + sun[1] * sun[1] + sun[2] * sun[2]); sun[0] /= sl; sun[1] /= sl; sun[2] /= sl;
+      var tw = T.tw, th = tw >> 1;
       for (var j = 0; j < S; j++) for (var i = 0; i < S; i++) {
-        var x = (i + 0.5) / S * 2 - 1, y = 1 - (j + 0.5) / S * 2, r2 = x * x + y * y, k = j * S + i;
-        if (r2 > 1) { msk[k] = 0; continue; }
-        var z = Math.sqrt(1 - r2); msk[k] = 1; nx[k] = x; ny[k] = y; nz[k] = z;
-        Ld[k] = x * sun[0] + y * sun[1] + z * sun[2];
-        var rx = 2 * Ld[k] * x - sun[0], ry = 2 * Ld[k] * y - sun[1], rz = 2 * Ld[k] * z - sun[2]; Sp[k] = Math.pow(Math.max(0, rz), 40);
-        Rm[k] = Math.pow(1 - z, 3);
+        var x = (i + 0.5) / S * 2 - 1, y = 1 - (j + 0.5) / S * 2, r2 = x * x + y * y, k = j * S + i, rr = Math.sqrt(r2);
+        var ea = (1 - rr) * S * 0.5 / 1.3; if (ea <= 0) { AL[k] = 0; continue; } AL[k] = ea >= 1 ? 255 : Math.round(ea * 255);
+        var z = Math.sqrt(Math.max(0, 1 - r2)), z1 = y * sT + z * cT, yy = y * cT - z * sT, L = x * sun[0] + y * sun[1] + z * sun[2];
+        U0[k] = (Math.atan2(x, z1) / (2 * Math.PI) + 0.5) * tw - 0.5;
+        var vf = (0.5 - Math.asin(Math.max(-1, Math.min(1, yy))) / Math.PI) * th - 0.5, v0 = Math.floor(vf); FV[k] = vf - v0; var v1 = v0 + 1; if (v0 < 0) v0 = 0; if (v1 < 0) v1 = 0; if (v0 > th - 1) v0 = th - 1; if (v1 > th - 1) v1 = th - 1; VA[k] = v0 * tw; VB[k] = v1 * tw;
+        var dayf = (L + 0.12) / 0.4; dayf = dayf < 0 ? 0 : dayf > 1 ? 1 : dayf; dayf = dayf * dayf * (3 - 2 * dayf); var nt = 1 - dayf, lightk = 0.1 + 0.95 * (L > 0 ? L : 0);
+        NT[k] = nt; KR[k] = lightk + 0.055 * nt; KB[k] = lightk + 0.1 * nt;
+        var rz = 2 * L * z - sun[2]; SPK[k] = Math.pow(Math.max(0, rz), 40) * dayf * 190;
+        RIM[k] = Math.min(1, Math.pow(1 - z, 3) * (0.45 + 0.85 * dayf) * 0.9); CB[k] = 14 + 232 * (0.12 + 0.88 * dayf);
       }
     }
     function setup() {
@@ -247,47 +254,54 @@
       W = Math.max(96, Math.round(css * dpr)); cv.width = W; cv.height = W; cv.style.width = css + 'px'; cv.style.height = css + 'px'; R = W * 0.36;
       atmoG = ctx.createRadialGradient(W / 2, W / 2, R * 0.97, W / 2, W / 2, R * 1.28);
       atmoG.addColorStop(0, 'rgba(110,190,255,0.62)'); atmoG.addColorStop(0.22, 'rgba(70,150,255,0.30)'); atmoG.addColorStop(0.6, 'rgba(40,100,255,0.08)'); atmoG.addColorStop(1, 'rgba(30,80,255,0)');
-      pre(); tex = null; building = true; buildTex(T.tw, function (t) { tex = t; building = false; });
+      ctx.imageSmoothingEnabled = true; try { ctx.imageSmoothingQuality = 'high'; } catch (e) { }
+      pre(); tex = null; buildTex(T.tw, function (t) { tex = t; });
     }
     function frame(now) {
       if (stopped) return; raf = requestAnimationFrame(frame);
       if (document.hidden || (opts.paused && opts.paused())) { last = now; return; }
-      if (Date.now() - lastScroll < 140) return;
       var dt = now - last; if (dt < 1000 / fpsCap - 3) return;
       var started = performance.now(); if (!last) dt = 16; last = now;
       if (!img) { setup(); return; }
       if (!tex) return;
+      var scrolling = Date.now() - lastScroll < 220, st = scrolling ? 2 : 1;
       var t = now / 1000; lon0 += (reduce ? 2.5 : 6) * Math.min(dt, 100) / 1000;
-      var tilt = (18 + Math.sin(t * 0.15) * 4) * D2R, cL = Math.cos(lon0 * D2R), sL = Math.sin(lon0 * D2R), cT = Math.cos(tilt), sT = Math.sin(tilt);
-      var tw = tex.w, th = tex.h, col = tex.col, lit = tex.lit, cl = tex.cl, ld = tex.ld, n = S * S, cs = Math.floor(t * 0.4);
-      var P2 = 1 / (2 * Math.PI);
-      for (var k = 0; k < n; k++) {
-        var o = k * 4;
-        if (!msk[k]) { buf[o + 3] = 0; continue; }
-        var x2 = nx[k], y2 = ny[k], z2 = nz[k], z1 = y2 * sT + z2 * cT, yy = y2 * cT - z2 * sT, xx = x2 * cL + z1 * sL, zz = -x2 * sL + z1 * cL;
-        var u = ((Math.atan2(xx, zz) * P2 + 0.5) * tw) | 0, v = ((0.5 - Math.asin(yy) / Math.PI) * th) | 0; if (u >= tw) u = tw - 1; if (v >= th) v = th - 1; if (v < 0) v = 0;
-        var ti = v * tw + u, tc = ti * 3, L = Ld[k], dayf = (L + 0.12) / 0.4; dayf = dayf < 0 ? 0 : dayf > 1 ? 1 : dayf; dayf = dayf * dayf * (3 - 2 * dayf);
-        var diff = L > 0 ? L : 0, lightk = 0.1 + 0.95 * diff, r = col[tc] * lightk, g = col[tc + 1] * lightk, b = col[tc + 2] * lightk;
-        if (!ld[ti]) { var sp = Sp[k] * dayf * 190; r += sp * 0.8; g += sp * 0.9; b += sp; }
-        /* night: faint terrain + city lights */
-        var nt = 1 - dayf; r += col[tc] * 0.05 * nt; g += col[tc + 1] * 0.06 * nt; b += col[tc + 2] * 0.1 * nt + 6 * nt;
-        var li = lit[ti]; if (li && nt > 0.02) { var q = li * nt * 1.0; r += q; g += q * 0.78; b += q * 0.36; }
-        /* clouds (drift) */
-        var cu = (u + cs) % tw, cc = cl[v * tw + cu]; if (cc) { var ck = cc / 255 * 0.85, cb = 14 + 232 * (0.12 + 0.88 * dayf); r += (cb - r) * ck; g += (cb - g) * ck; b += (cb * 1.02 - b) * ck; }
-        /* atmosphere rim */
-        var rm = Rm[k] * (0.35 + 0.85 * dayf + 0.1); r += (90 - r) * Math.min(1, rm * 0.9); g += (170 - g) * Math.min(1, rm * 0.9); b += (255 - b) * Math.min(1, rm * 0.9);
-        buf[o] = r > 255 ? 255 : r; buf[o + 1] = g > 255 ? 255 : g; buf[o + 2] = b > 255 ? 255 : b; buf[o + 3] = 255;
+      var cL = Math.cos(lon0 * D2R), sL = Math.sin(lon0 * D2R);
+      var tw = tex.w, col = tex.col, lit = tex.lit, cl = tex.cl, ld = tex.ld, sh = lon0 / 360 * tw, csh = t * tw * 0.004;
+      var shi = Math.floor(sh), shf = sh - shi, csi = Math.floor(csh), csf = csh - csi;
+      for (var j = 0; j < S; j += st) {
+        for (var i = 0; i < S; i += st) {
+          var k = j * S + i, o = k * 4, al = AL[k];
+          if (!al) { buf[o + 3] = 0; if (st > 1) { buf[o + 7] = 0; buf[o + 3 + S * 4] = 0; buf[o + 7 + S * 4] = 0; } continue; }
+          var uf = U0[k] + shf, ui = Math.floor(uf), fu = uf - ui, fv = FV[k]; ui += shi; ui %= tw; if (ui < 0) ui += tw; var uj = ui + 1; if (uj >= tw) uj = 0;
+          var wa = (1 - fu) * (1 - fv), wb = fu * (1 - fv), wc = (1 - fu) * fv, wd = fu * fv, va = VA[k], vb = VB[k];
+          var i00 = va + ui, i01 = va + uj, i10 = vb + ui, i11 = vb + uj, c0 = i00 * 3, c1 = i01 * 3, c2 = i10 * 3, c3 = i11 * 3;
+          var cr = col[c0] * wa + col[c1] * wb + col[c2] * wc + col[c3] * wd, cg = col[c0 + 1] * wa + col[c1 + 1] * wb + col[c2 + 1] * wc + col[c3 + 1] * wd, cb2 = col[c0 + 2] * wa + col[c1 + 2] * wb + col[c2 + 2] * wc + col[c3 + 2] * wd;
+          var lf = ld[i00], li = lit[i00];
+          var kr = KR[k], kb = KB[k], nt = NT[k], sp = SPK[k] * (1 - lf);
+          var r = cr * kr + sp * 0.8, g2 = cg * kr + sp * 0.9, b = cb2 * kb + sp + 6 * nt;
+          if (li > 1 && nt > 0.02) { var q = li * nt * 1.15; r += q; g2 += q * 0.78; b += q * 0.36; }
+          var cu = ui + csi; cu %= tw; var cj = cu + 1; if (cj >= tw) cj = 0; var cf = csf;
+          var cc = cl[va + cu] * 0.0039216;
+          if (cc > 0.01) { var ck = cc * 0.8, cbv = CB[k]; r += (cbv - r) * ck; g2 += (cbv - g2) * ck; b += (cbv * 1.02 - b) * ck; }
+          var rm = RIM[k]; if (rm > 0.002) { r += (90 - r) * rm; g2 += (170 - g2) * rm; b += (255 - b) * rm; }
+          r = r > 255 ? 255 : r; g2 = g2 > 255 ? 255 : g2; b = b > 255 ? 255 : b;
+          buf[o] = r; buf[o + 1] = g2; buf[o + 2] = b; buf[o + 3] = al;
+          if (st > 1) { buf[o + 4] = r; buf[o + 5] = g2; buf[o + 6] = b; buf[o + 7] = AL[k + 1] ? al : 0; var o2 = o + S * 4; buf[o2] = r; buf[o2 + 1] = g2; buf[o2 + 2] = b; buf[o2 + 3] = AL[k + S] ? al : 0; buf[o2 + 4] = r; buf[o2 + 5] = g2; buf[o2 + 6] = b; buf[o2 + 7] = AL[k + S + 1] ? al : 0; }
+        }
       }
       octx.putImageData(img, 0, 0);
       ctx.clearRect(0, 0, W, W);
       ctx.fillStyle = atmoG; ctx.beginPath(); ctx.arc(W / 2, W / 2, R * 1.28, 0, 6.2832); ctx.fill();
-      ctx.imageSmoothingEnabled = true; ctx.drawImage(off, W / 2 - R, W / 2 - R, R * 2, R * 2);
+      ctx.drawImage(off, W / 2 - R, W / 2 - R, R * 2, R * 2);
       beamsOn(ctx, W, R, t, cL, sL, cT, sT);
-      var cost = performance.now() - started; costs.push(cost); gaps.push(dt);
-      if (costs.length >= 45) {
-        var c = 0, gp = 0, i; for (i = 0; i < costs.length; i++) { c += costs[i]; gp += gaps[i]; } c /= costs.length; gp /= gaps.length; costs = []; gaps = [];
-        var budget = 1000 / fpsCap; window.pfGlobeStat = { tier: tier, cost: +c.toFixed(1), gap: +gp.toFixed(1), fps: fpsCap, S: S };
-        if (c > budget * 0.55 || gp > budget * 2.4) { var ix = ORDER.indexOf(tier); if (ix < ORDER.length - 1 && !opts.fixed) { tier = ORDER[ix + 1]; fpsCap = reduce ? Math.min(RT[tier].fps, 12) : RT[tier].fps; img = null; } else if (fpsCap > 8) fpsCap = Math.max(8, Math.round(fpsCap * 0.75)); }
+      if (!scrolling) {
+        var cost = performance.now() - started; costs.push(cost); gaps.push(dt);
+        if (costs.length >= 45) {
+          var c = 0, gp = 0, ii; for (ii = 0; ii < costs.length; ii++) { c += costs[ii]; gp += gaps[ii]; } c /= costs.length; gp /= gaps.length; costs = []; gaps = [];
+          var budget = 1000 / fpsCap; window.pfGlobeStat = { tier: tier, cost: +c.toFixed(1), gap: +gp.toFixed(1), fps: fpsCap, S: S };
+          if (c > budget * 0.55 || gp > budget * 2.4) { var ix = ORDER.indexOf(tier); if (ix < ORDER.length - 1 && !opts.fixed) { tier = ORDER[ix + 1]; fpsCap = reduce ? Math.min(RT[tier].fps, 12) : RT[tier].fps; img = null; } else if (fpsCap > 8) fpsCap = Math.max(8, Math.round(fpsCap * 0.75)); }
+        }
       }
     }
     this.start = function () { stopped = false; raf = requestAnimationFrame(frame); };
