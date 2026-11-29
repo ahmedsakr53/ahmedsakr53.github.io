@@ -1862,6 +1862,8 @@
       root = document.createElement('div');
       root.id = 'pf-saqr';
       document.body.appendChild(root);
+      root.classList.add('pf-chat2');
+      loadGamesCfg(function () { var cc = (gamesCfg && gamesCfg.memes && gamesCfg.memes.bg) || {}; if (cc.chat === false) root.classList.remove('pf-chat2'); });
     }
     root.innerHTML =
       '<button type="button" class="pf-saqr-fab" aria-label="' + esc(t.saqrFab) + '" title="' + esc(t.saqrFab) + '">' +
