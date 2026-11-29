@@ -1573,7 +1573,7 @@
           fetch(SAQR_PING_URL, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ vid: pfVid, type: ptype, page: location.pathname }),
+            body: JSON.stringify({ vid: pfVid, type: ptype, page: location.pathname, wd: navigator.webdriver === true }),
           }).catch(function () {});
         } catch (e2) {}
       };
