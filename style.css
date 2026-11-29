@@ -2239,3 +2239,65 @@ html:not([data-theme="dark"]) body .pf-acad-card.pf-t-api .pf-acad-meta i { colo
 .pf-fun-banner:hover { box-shadow: 0 12px 28px rgb(236 72 153 / 0.5); }
 html[data-theme="dark"] .pf-fun-banner { background: linear-gradient(135deg, #6d28d9, #db2777 55%, #d97706); border-color: transparent; color: #fff; }
 html[data-theme="dark"] .pf-fun-banner .pf-icon { fill: #fff; }
+
+.pf-gbg-cv { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; pointer-events: none; opacity: .6; }
+html.pf-gbg .pf-shell { background: rgb(255 255 255 / .84); }
+html.pf-gbg[data-theme="dark"] .pf-shell { background: rgb(21 26 38 / .8); }
+.pf-gh { margin: 14px 0; }
+.pf-gh:empty { display: none; }
+.pf-gh-in { position: relative; aspect-ratio: 1 / 1; max-width: 520px; margin: 0 auto; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 50%, #08203a, #02070f 75%); border: 1px solid rgb(90 190 255 / .35); }
+.pf-gh-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; }
+.pf-gh-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgb(120 200 255 / .06) 0 1px, transparent 1px 4px); }
+.pf-gh-c { position: absolute; width: 18px; height: 18px; border: 0 solid rgb(120 220 255 / .8); }
+.pf-gh-c1 { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; }
+.pf-gh-c2 { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; }
+.pf-gh-c3 { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; }
+.pf-gh-c4 { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; }
+.pf-gh-live { position: absolute; top: 14px; left: 34px; color: #fff; font: 700 12px/1 "Space Grotesk", system-ui, sans-serif; display: flex; align-items: center; gap: 6px; direction: ltr; }
+.pf-gh-live i { width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; animation: pfGhBlink 1.2s infinite; }
+.pf-gh-lbl { position: absolute; top: 14px; right: 34px; color: #9fd8ff; font-size: 12px; }
+.pf-gh-xy { position: absolute; bottom: 14px; left: 34px; color: #9fd8ff; font: 600 11px/1 "Space Grotesk", system-ui, sans-serif; }
+@keyframes pfGhBlink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .pf-gh-live i { animation: none; } }
+
+.pf-contact .pf-sc-facebook { border-color: color-mix(in srgb, #1877f2 55%, transparent); background: color-mix(in srgb, #1877f2 9%, transparent); }
+.pf-contact .pf-sc-facebook .pf-icon { fill: #1877f2; }
+html[data-theme="dark"] .pf-contact .pf-sc-facebook { border-color: color-mix(in srgb, #1877f2 55%, transparent); background: color-mix(in srgb, #1877f2 14%, transparent); }
+html[data-theme="dark"] .pf-contact .pf-sc-facebook .pf-icon { fill: #1877f2; }
+.pf-contact .pf-sc-telegram { border-color: color-mix(in srgb, #229ed9 55%, transparent); background: color-mix(in srgb, #229ed9 9%, transparent); }
+.pf-contact .pf-sc-telegram .pf-icon { fill: #229ed9; }
+html[data-theme="dark"] .pf-contact .pf-sc-telegram { border-color: color-mix(in srgb, #229ed9 55%, transparent); background: color-mix(in srgb, #229ed9 14%, transparent); }
+html[data-theme="dark"] .pf-contact .pf-sc-telegram .pf-icon { fill: #229ed9; }
+.pf-contact .pf-sc-whatsapp { border-color: color-mix(in srgb, #25d366 55%, transparent); background: color-mix(in srgb, #25d366 9%, transparent); }
+.pf-contact .pf-sc-whatsapp .pf-icon { fill: #25d366; }
+html[data-theme="dark"] .pf-contact .pf-sc-whatsapp { border-color: color-mix(in srgb, #25d366 55%, transparent); background: color-mix(in srgb, #25d366 14%, transparent); }
+html[data-theme="dark"] .pf-contact .pf-sc-whatsapp .pf-icon { fill: #25d366; }
+.pf-contact .pf-sc-instagram { border-color: color-mix(in srgb, #e1306c 55%, transparent); background: color-mix(in srgb, #e1306c 9%, transparent); }
+.pf-contact .pf-sc-instagram .pf-icon { fill: #e1306c; }
+html[data-theme="dark"] .pf-contact .pf-sc-instagram { border-color: color-mix(in srgb, #e1306c 55%, transparent); background: color-mix(in srgb, #e1306c 14%, transparent); }
+html[data-theme="dark"] .pf-contact .pf-sc-instagram .pf-icon { fill: #e1306c; }
+.pf-contact .pf-sc-github { border-color: color-mix(in srgb, #24292f 55%, transparent); background: color-mix(in srgb, #24292f 9%, transparent); }
+.pf-contact .pf-sc-github .pf-icon { fill: #24292f; }
+html[data-theme="dark"] .pf-contact .pf-sc-github { border-color: color-mix(in srgb, #e6edf3 55%, transparent); background: color-mix(in srgb, #e6edf3 14%, transparent); }
+html[data-theme="dark"] .pf-contact .pf-sc-github .pf-icon { fill: #e6edf3; }
+.pf-contact .pf-sc-tiktok { border-color: color-mix(in srgb, #111111 55%, transparent); background: color-mix(in srgb, #111111 9%, transparent); }
+.pf-contact .pf-sc-tiktok .pf-icon { fill: #111111; }
+html[data-theme="dark"] .pf-contact .pf-sc-tiktok { border-color: color-mix(in srgb, #25f4ee 55%, transparent); background: color-mix(in srgb, #25f4ee 14%, transparent); }
+html[data-theme="dark"] .pf-contact .pf-sc-tiktok .pf-icon { fill: #25f4ee; }
+.pf-contact .pf-sc-x { border-color: color-mix(in srgb, #111111 55%, transparent); background: color-mix(in srgb, #111111 9%, transparent); }
+.pf-contact .pf-sc-x .pf-icon { fill: #111111; }
+html[data-theme="dark"] .pf-contact .pf-sc-x { border-color: color-mix(in srgb, #f5f5f5 55%, transparent); background: color-mix(in srgb, #f5f5f5 14%, transparent); }
+html[data-theme="dark"] .pf-contact .pf-sc-x .pf-icon { fill: #f5f5f5; }
+.pf-contact .pf-sc-imo { border-color: color-mix(in srgb, #0a84ff 55%, transparent); background: color-mix(in srgb, #0a84ff 9%, transparent); }
+.pf-contact .pf-sc-imo .pf-icon { fill: #0a84ff; }
+html[data-theme="dark"] .pf-contact .pf-sc-imo { border-color: color-mix(in srgb, #0a84ff 55%, transparent); background: color-mix(in srgb, #0a84ff 14%, transparent); }
+html[data-theme="dark"] .pf-contact .pf-sc-imo .pf-icon { fill: #0a84ff; }
+.pf-contact .pf-sc-instagram { border-color: #e1306c; background: linear-gradient(135deg, rgb(253 186 80 / .16), rgb(225 48 108 / .14), rgb(131 58 180 / .14)); }
+.pf-contact .pf-sc-tiktok .pf-icon { filter: drop-shadow(1.5px 0 0 #25f4ee) drop-shadow(-1.5px 0 0 #fe2c55); }
+
+/* Mobile: use the full width and top of the screen */
+@media (max-width: 559px) {
+  .pf-shell { margin-top: 0; margin-bottom: 0; border-radius: 0 0 22px 22px; padding: 56px 10px 130px; box-shadow: none; }
+  .pf-hero { border-radius: 20px; padding: 26px 14px 24px; margin-bottom: 18px; }
+  .pf-portrait img { width: min(74vw, 290px); height: auto; aspect-ratio: 3 / 4; }
+}

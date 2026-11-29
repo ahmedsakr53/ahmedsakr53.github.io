@@ -212,7 +212,7 @@
       checkupTitle: 'الخلية',
       checkupIntro: 'أربع أدوات سريعة تقيس مستوى حمايتك على الإنترنت. كل شيء يعمل على جهازك أنت، ولا يُرسَل أو يُحفظ أي شيء تكتبه هنا.',
       checkupBannerT: 'الخلية',
-      checkupBannerS: 'فحص أمني شخصي وأدوات سيبرانية: كلمة السر، اللينكات، Base64، الشبكات الفرعية والهاش — كله على جهازك.',
+      checkupBannerS: 'أدوات أمان وسيبراني بتشتغل كلها على جهازك، من غير ما بياناتك تطلع',
       passTitle: 'اختبر قوة كلمة السر',
       passNote: 'اكتب كلمة سر تجريبية مشابهة لأسلوبك، وليست الحقيقية. لا تُحفظ ولا تغادر جهازك.',
       passPlaceholder: 'اكتب كلمة السر هنا',
@@ -456,7 +456,7 @@
       checkupTitle: 'The Hive',
       checkupIntro: 'Four quick tools that measure how protected you are online. Everything runs on your own device, and nothing you type is sent or saved anywhere.',
       checkupBannerT: 'The Hive',
-      checkupBannerS: 'A personal security check plus cyber tools: passwords, links, Base64, subnets and hashes. All on your device.',
+      checkupBannerS: 'Security and cyber tools that run fully on your device. Your data never leaves it.',
       passTitle: 'Test your password strength',
       passNote: 'Type a sample password similar to your style, not your real one. It is never saved or sent.',
       passPlaceholder: 'Type a password here',
@@ -938,12 +938,13 @@
 
   /* ===== Live visitor map: anonymous, country/city-level dots from the worker's presence data ===== */
   var PF_MAP = { cols: 144, rows: 56, top: 84, bot: -58, step: 2.5, data: "AAAAAAH+A/8AAAAAAAAAAAAAAAAAAHn3//+AAeAQAAcAAAAAAAAAEEOf//8AAsAAAAAAAAAAAAAAfN8Af/8AAAABgB/4AfAAAAAD5a8AP/4AAAAECP//8IAAAfgAHmf4P/gAAHAAG/////8Ag///1v5cH+AAA/8v+///////J/////h6HwHAB7z/////////A////+AIDgAAHv//////////B/v//8BwAgAAPl////////xgAGA//+B+AAAABj///////wGAAAAf//5/AAACEH///////AOAAAAP//5/wAALv////////4IAAAAH///9AAACf////////0AAAAAD///84AAB/////////wAAAAAD////AAAB//fn/////gAAAAAD///wAAAPjeBn////+MAAAAAD///AAAAPEt/3////YIAAAAAB//+AAAAPBF/z////MQAAAAAA///AAAAD8Gf/////FwAAAAAAf/8AAAAP+IP/////CAAAAAAAH/IAAAAP////////gAAAAAAAL4EAAAAf//v3////AAAAAAAAF4AAAAA///363///AAAAAAAAA4MAAAB///z/D/f8AAAAAAAAA4hAAAB///7+B+fgAAAAAAAAAfgAAAA///58B4PggAAAAAAAAB4AAAB///94AwHwgAAAAAAAAAYAAAB////AAwHwwAAAAAAAAAI/AAA////wAwEgQAAAAAAAAAF/AAAf///wAIAAYAAAAAAAAAB/4AAPP//gAAKDAAAAAAAAAAB/8AAAD//gAAEGAAAAAAAAAAD/8AAAD/+AAACOAAAAAAAAAAD//AAAD/8AAADOhQAAAAAAAAH//4AAB/8AAABAAcAAAAAAAAD//8AAB/8AAAAYAeAAAAAAAAB//8AAB/8AAAAAQBAAAAAAAAB//4AAB/8AAAAADgAAAAAAAAA//wAAB/8QAAAALEAAAAAAAAAf/wAAB/4wAAAAf8AAAAAAAAAP/wAAB/wwAAAA/+AAAAAAAAAP/gAAA/xgAAAD//AAAAAAAAAP+AAAA/wgAAAH//gAAAAAAAAP+AAAA/gAAAAD//gAAAAAAAAf8AAAAfAAAAAD//gAAAAAAAAf4AAAAfAAAAADx/gAAAAAAAAfwAAAAAAAAAACAfAAAAAAAAAfgAAAAAAAAAAAAPAAAAAAAAAeAAAAAAAAAAAAAAACAAAAAAA+AAAAAAAAAAAAACAEAAAAAAA8AAAAAAAAAAAAAAAQAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAEAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAA" };
+  window.pfLandMap = PF_MAP;
   var pfLiveTimer = 0;
   function renderMapPage(t) {
     var ar = lang === 'ar';
     return '<div class="pf-page">' + pageHead(ar ? 'LIVE' : 'LIVE', ar ? 'خريطة الزوار الحية' : 'Live visitor map') +
       '<p class="pf-para">' + esc(ar ? 'نقط مضيئة بتبيّن الدول والمدن اللي زوار آخر ٢٤ ساعة دخلوا منها، والنقطة الخضرا المنوّرة معناها حد أونلاين دلوقتي. بتتحدث تلقائي كل نص دقيقة.' : 'Glowing dots show where visitors from the last 24 hours came from. A bright green dot means someone is online right now. It refreshes every 30 seconds.') + '</p>' +
-      livePlaceholder() + '</div>';
+      '<div class="pf-gh" id="pf-gh"></div>' + livePlaceholder() + '</div>';
   }
   function livePlaceholder() {
     var ar = lang === 'ar';
@@ -1128,7 +1129,7 @@
       '<div class="pf-contact"><a class="pf-btn pf-btn-primary pf-btn-tg" href="https://t.me/sakrworld5" target="_blank" rel="noopener">' + icon('telegram') + esc(t.tgJoin) + '</a></div>' +
       '<h3 class="pf-h3">' + esc(t.followTitle) + '</h3>' +
       '<div class="pf-contact">' + socialLinks.map(function (href, i) {
-        return '<a class="pf-btn pf-btn-ghost pf-btn-social" href="' + href + '" target="_blank" rel="noopener">' + icon(socialIcons[i]) + esc(t.socials[i]) + '</a>';
+        return '<a class="pf-btn pf-btn-ghost pf-btn-social pf-sc-' + socialIcons[i] + '" href="' + href + '" target="_blank" rel="noopener">' + icon(socialIcons[i]) + esc(t.socials[i]) + '</a>';
       }).join('') + '</div>' +
       '<div class="pf-contact pf-contact-cv">' +
       '<a class="pf-btn pf-btn-primary" href="cv.pdf?v=2" target="_blank" rel="noopener">' + icon('doc') + esc(t.cvBtn) + '</a>' +
@@ -1231,6 +1232,29 @@
   ];
   var gamesCfg = null;
   function gameState(id) { var g = (gamesCfg && gamesCfg.games) || {}; return g[id] === 'hidden' || g[id] === 'soon' ? g[id] : ''; }
+  var globeLoading = 0;
+  function withGlobe(cb) {
+    if (window.pfGlobe) return cb();
+    if (globeLoading) return;
+    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=1'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
+  }
+  function globeCfg() { return (gamesCfg && gamesCfg.memes && gamesCfg.memes.bg) || {}; }
+  function startGlobeBg() {
+    loadGamesCfg(function () {
+      var b = globeCfg(); if (b.mode === 'off') return;
+      withGlobe(function () { window.pfGlobe.bg(b, SAQR_WORKER_URL.replace(/\/chat$/, '/live')); });
+    });
+  }
+  function startGlobeHud() {
+    loadGamesCfg(function () {
+      var b = globeCfg(); if (b.mode === 'off' || b.hud === false) return;
+      withGlobe(function () { var el = document.getElementById('pf-gh'); if (el) window.pfGlobe.hud(el, lang === 'ar', b, SAQR_WORKER_URL.replace(/\/chat$/, '/live')); });
+    });
+  }
+  (function () {
+    var go = function () { var run = function () { setTimeout(startGlobeBg, 2500); }; if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 }); else run(); };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  })();
   function loadGamesCfg(cb) {
     if (gamesCfg) return cb();
     var done = false, fin = function (c) { if (done) return; done = true; gamesCfg = c || {}; window.pfGamesCfg = gamesCfg; cb(); };
@@ -1262,7 +1286,7 @@
     var trd = window.pfTrendHidden ? '' : '<a class="pf-fun-half pf-fun-trd" href="#/trend"><span class="pf-fun-emo" aria-hidden="true">🔥</span><b>' + (ar ? 'تريند' : 'Trend') + '</b><span class="pf-fun-item">' + (ar ? 'أدوات سريعة' : 'Quick tools') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'أدوات خفيفة للبروفايل والكروت والأسماء.' : 'Light tools for profiles, cards and names.') + '</small></a>';
     var pcs = POD_CARDS.map(function (c) { var st = podCardState(c[0]); if (st === 'hidden') return ''; return '<a class="pf-fun-half pf-fun-pc pf-fun-pc-' + c[0] + (st === 'soon' ? ' soon' : '') + '" href="' + (st === 'soon' ? '#/fun' : '#/pod-' + c[0]) + '"><span class="pf-fun-emo" aria-hidden="true">' + c[1] + '</span><b>' + esc(ar ? c[2] : c[3]) + '</b><span class="pf-fun-item">' + esc(ar ? 'بودكاست' : 'Podcast') + '<i>' + (st === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + esc(ar ? c[4] : c[5]) + '</small></a>'; }).join('');
     return '<div class="pf-page pf-fun-page">' + pageHead('FUN', ar ? 'الألعاب والترفيه' : 'Games & fun') +
-      '<div class="pf-fun-split">' + games + pod + pcs + trd + memes + stk + qr + av + '</div></div>';
+      '<div class="pf-fun-split">' + games + pod + trd + memes + stk + qr + av + '</div></div>';
   }
   function renderGamesPage() {
     var ar = lang === 'ar';
@@ -1502,11 +1526,11 @@
     if (route === '#/xo') loadXO();
     document.documentElement.classList.toggle('pf-ingame', route.indexOf('#/g/') === 0 || route === '#/xo');
     if (route.indexOf('#/g/') === 0) loadGame(route.slice(4));
-    if (route === '#/podcast' || route.indexOf('#/pod-') === 0) { var podOnly = route === '#/podcast' ? '' : route.slice(6); var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar', podOnly); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=5'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
+    if (route === '#/podcast' || route.indexOf('#/pod-') === 0) { var podOnly = route === '#/podcast' ? '' : route.slice(6); var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar', podOnly); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=6'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
     if (route === '#/fun') wireFun();
     if (route.indexOf('#/academy') === 0) loadAcademy(route);
     if (route === '#/projects') loadProjExtra();
-    if (route === '#/map') wireLive(); else clearInterval(pfLiveTimer);
+    if (route === '#/map') { wireLive(); startGlobeHud(); } else clearInterval(pfLiveTimer);
     if (renderDone && window.goatcounter && window.goatcounter.count) {
       try { window.goatcounter.count({ path: location.hash.slice(1) || '/' }); } catch (e) {}
     }

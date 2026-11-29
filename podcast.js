@@ -11,8 +11,8 @@
     fetch(API + '/podcast/config', { signal: ctl.signal }).then(function (r) { return r.json(); }).then(function (d) {
       clearTimeout(to);
       var eps = (d && d.episodes) || [];
-      var shows0 = ((d && d.shows) || []).filter(function (x) { return only ? false : NEWIDS.indexOf(x.id) < 0; });
-      if (only) eps = eps.filter(function (e) { return e.show === only; }); else eps = eps.filter(function (e) { return NEWIDS.indexOf(e.show) < 0; });
+      var shows0 = ((d && d.shows) || []).filter(function (x) { return only ? false : true; });
+      if (only) eps = eps.filter(function (e) { return e.show === only; }); 
       if (!eps.length && !shows0.length) { el.innerHTML = '<div class="pf-card pf-pod-soon"><div class="pf-card-name">' + esc(T('الحلقة الأولى قريباً 🎙️', 'First episode coming soon 🎙️')) + '</div><div class="pf-card-detail">' + esc(T('جاري التجهيز. هتلاقيها هنا أول ما تنزل.', 'In the works. It will appear here as soon as it is out.')) + '</div></div>'; return; }
       var shows = shows0;
       var URLS = [];
