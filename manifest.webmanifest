@@ -1,7 +1,7 @@
 {
   "name": "عالم صقر | Sakr World",
   "short_name": "عالم صقر",
-  "description": "الموقع الشخصي لأحمد مختار صقر — مشاريع وشهادات وخدمات.",
+  "description": "الموقع الشخصي لأحمد صقر (Ahmed Sakr) — مشاريع وشهادات وخدمات.",
   "start_url": "./?src=pwa",
   "scope": "./",
   "display": "standalone",

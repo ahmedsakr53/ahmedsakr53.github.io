@@ -87,12 +87,12 @@
       nav: ['الرئيسية', 'التطبيق', 'نبذة عني', 'الشهادات', 'المشاريع', 'خدماتي', 'التواصل'],
       brandName: 'عالم صقر',
       heroAlt: 'أحمد صقر ببدلة كحلية رسمية على خلفية استوديو بسيطة',
-      verifiedTitle: 'الموقع الرسمي لأحمد مختار صقر',
+      verifiedTitle: 'الموقع الرسمي لأحمد صقر',
       nameAr: 'أحمد مختار عوض',
       engPrefix: 'المهندس',
       role: 'Junior Cybersecurity Analyst · Network Technician · Software & Games Designer',
       purposeTitle: 'هدف التطبيق',
-      tagline: 'الواجهة الرسمية للمهندس أحمد مختار صقر: خدماته ومشاريعه، وفحص أمان مجاني، وكورسات «صقر أكاديمي» بشهادة، وألعاب خفيفة.',
+      tagline: 'الواجهة الرسمية للمهندس أحمد صقر: خدماته ومشاريعه، وفحص أمان مجاني، وكورسات «صقر أكاديمي» بشهادة، وألعاب خفيفة.',
       visitsTitle: 'عدد زيارات الموقع',
       chips: ['طما، سوهاج، مصر', 'طالب هندسة كهرباء قسم اتصالات', 'الهدف: تدريب SOC'],
       ctaProjects: 'استعرض مشاريعي',
@@ -331,12 +331,12 @@
       nav: ['Home', 'The App', 'About', 'Certifications', 'Projects', 'Services', 'Contact'],
       brandName: 'Sakr World',
       heroAlt: 'Ahmed Sakr in a formal navy suit on a simple studio background',
-      verifiedTitle: "Ahmed Mokhtar Sakr's official website",
+      verifiedTitle: "Ahmed Sakr's official website",
       nameAr: 'أحمد مختار عوض',
       engPrefix: 'Eng.',
       role: 'Junior Cybersecurity Analyst · Network Technician · Software & Games Designer',
       purposeTitle: 'Purpose of the app',
-      tagline: "The official home of Eng. Ahmed Mokhtar Sakr: his services and projects, a free safety checkup, Sakr Academy courses with certificates, and light games.",
+      tagline: "The official home of Eng. Ahmed Sakr: his services and projects, a free safety checkup, Sakr Academy courses with certificates, and light games.",
       visitsTitle: 'Site visit count',
       chips: ['Tima, Sohag, Egypt', 'Electrical Engineering, Communications student', 'Goal: SOC internship'],
       ctaProjects: 'See my projects',
@@ -1444,7 +1444,7 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.dataset.theme = theme;
-    document.title = lang === 'ar' ? 'أحمد مختار صقر' : 'Ahmed Mokhtar Sakr';
+    document.title = lang === 'ar' ? 'أحمد صقر | Ahmed Sakr' : 'Ahmed Sakr | أحمد صقر';
     if (window.pfGStop) { try { window.pfGStop(); } catch (e) {} window.pfGStop = null; }
     var route = currentRoute();
     var ar0 = lang === 'ar';
