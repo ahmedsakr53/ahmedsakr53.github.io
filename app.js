@@ -618,8 +618,8 @@
 
   var lang = 'ar';
   try { lang = localStorage.getItem('pf-lang') === 'en' ? 'en' : 'ar'; } catch (e) {}
-  var theme = 'light';
-  try { theme = localStorage.getItem('pf-theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
+  var theme = 'dark';
+  try { theme = localStorage.getItem('pf-theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
   var langParam = (location.search.match(/[?&]lang=(ar|en)/) || [])[1];
   if (langParam) lang = langParam;
   var themeParam = (location.search.match(/[?&]theme=(light|dark)/) || [])[1];
