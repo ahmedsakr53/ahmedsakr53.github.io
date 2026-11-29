@@ -12,6 +12,7 @@
     websec: { code: 'WEB', en1: 'WEB APPLICATION SECURITY TRACK', en2: 'Web Application Security', ar2: 'شهادة إتمام مسار «أمن تطبيقات الويب»' },
     git: { code: 'GIT', en1: 'GIT AND GITHUB TRACK', en2: 'Git and GitHub from Scratch', ar2: 'شهادة إتمام مسار «جيت وجيت هاب من الصفر»' },
     sql: { code: 'SQL', en1: 'SQL DATABASES TRACK', en2: 'SQL Databases from Scratch', ar2: 'شهادة إتمام مسار «قواعد البيانات SQL من الصفر»' },
+    api: { code: 'API', en1: 'PYTHON API TRACK', en2: 'Building APIs with Python', ar2: 'شهادة إتمام مسار «بناء APIs بلغة بايثون»' },
     linux: { code: 'LNX', en1: 'LINUX TRACK', en2: 'Linux from Scratch', ar2: 'شهادة إتمام مسار «لينكس من الصفر»' }
   };
   var TRACK = 'cyber', LS = 'pf-cert-cyber', CODE = 'CYB';
