@@ -1237,12 +1237,12 @@
   function withGlobe(cb) {
     if (window.pfGlobe) return cb();
     if (globeLoading) return;
-    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=4'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
+    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=5'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
   }
   function globeCfg() { return (gamesCfg && gamesCfg.memes && gamesCfg.memes.bg) || {}; }
   function startGlobeBg() {
     loadGamesCfg(function () {
-      var b = globeCfg(); if (b.mode === 'off') return;
+      var b = globeCfg(); if (b.mode === 'off') { document.documentElement.classList.remove('pf-gbg-pre'); return; }
       withGlobe(function () { window.pfGlobe.bg(b, SAQR_WORKER_URL.replace(/\/chat$/, '/live')); });
     });
   }
@@ -1253,7 +1253,7 @@
     });
   }
   (function () {
-    var go = function () { var run = function () { setTimeout(startGlobeBg, 2500); }; if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 }); else run(); };
+    var go = function () { var run = function () { setTimeout(startGlobeBg, 700); }; if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 4000 }); else run(); };
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   })();
   function loadGamesCfg(cb) {

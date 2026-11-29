@@ -1,4 +1,4 @@
-var CACHE = 'pf-v5';
+var CACHE = 'pf-v6';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('message', function (e) { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('activate', function (e) {

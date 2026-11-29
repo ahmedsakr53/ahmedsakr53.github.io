@@ -2313,3 +2313,7 @@ html[data-theme="dark"] .pf-contact .pf-sc-imo .pf-icon { fill: #0a84ff; }
 .pf-about-link .pf-icon { width: 30px; height: 30px; fill: currentColor; }
 .pf-about-link-t { font-weight: 800; font-size: 16px; }
 .pf-about-link-s { font-size: 12px; opacity: .7; }
+
+html.pf-gbg-pre { background: #02040d; }
+html.pf-gbg-pre body { background: transparent; }
+html.pf-gbg-pre:not(.pf-gbg-live) body::before { content: ''; position: fixed; left: 50%; top: 40%; width: min(97vw, 75vh, 590px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; z-index: -1; pointer-events: none; background: radial-gradient(circle at 38% 34%, #3b78b8 0, #1d4c86 32%, #0b2349 62%, #040b1c 100%); box-shadow: 0 0 40px 6px rgb(70 140 255 / .28); opacity: .85; }
