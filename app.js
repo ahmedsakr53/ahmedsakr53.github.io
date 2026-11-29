@@ -1242,17 +1242,18 @@
   }
   function renderFun() {
     var ar = lang === 'ar', mst = gamesCfg && gamesCfg.memes && gamesCfg.memes.state;
-    var memes = mst === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-memes' + (mst === 'soon' ? ' soon' : '') + '" href="' + (mst === 'soon' ? '#/fun' : '#/memes') + '">' + icon('navLaugh') + '<b>' + (ar ? 'قوالب ميم' : 'Meme templates') + '</b>' +
+    var memes = mst === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-memes' + (mst === 'soon' ? ' soon' : '') + '" href="' + (mst === 'soon' ? '#/fun' : '#/memes') + '">' + '<span class="pf-fun-emo" aria-hidden="true">😂</span>' + '<b>' + (ar ? 'قوالب ميم' : 'Meme templates') + '</b>' +
       '<span class="pf-fun-item">' + (ar ? 'ميمز' : 'Memes') + '<i>' + (mst === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span>' +
       '<small>' + (ar ? 'اختار قالب واكتب كلامك وشارك.' : 'Pick a template, write and share.') + '</small></a>'
-    var stk = '<a class="pf-fun-half pf-fun-stk" href="#/stickers">' + icon('navLaugh') + '<b>' + (ar ? 'صانع استيكرز' : 'Sticker maker') + '</b><span class="pf-fun-item">' + (ar ? 'استيكرز' : 'Stickers') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'حوّل صورتك لاستيكر، وباكات مصرية جاهزة.' : 'Turn a photo into a sticker, plus Egyptian packs.') + '</small></a>';
+    var stk = '<a class="pf-fun-half pf-fun-stk" href="#/stickers">' + '<span class="pf-fun-emo" aria-hidden="true">🌟</span>' + '<b>' + (ar ? 'صانع استيكرز' : 'Sticker maker') + '</b><span class="pf-fun-item">' + (ar ? 'استيكرز' : 'Stickers') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'حوّل صورتك لاستيكر، وباكات مصرية جاهزة.' : 'Turn a photo into a sticker, plus Egyptian packs.') + '</small></a>';
     var qs = gamesCfg && gamesCfg.memes && gamesCfg.memes.qr && gamesCfg.memes.qr.state;
-    var qr = qs === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-qr' + (qs === 'soon' ? ' soon' : '') + '" href="' + (qs === 'soon' ? '#/fun' : '#/qr') + '">' + icon('navQr') + '<b>' + (ar ? 'QR وبطاقات' : 'QR & cards') + '</b><span class="pf-fun-item">' + (ar ? 'منشئ QR وبطاقات' : 'QR maker and cards') + '<i>' + (qs === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'اعمل QR لأي رابط أو واتساب أو واي فاي، وبطاقات معايدة ودعوة باسمك.' : 'Make a QR for a link, WhatsApp or Wi-Fi, plus greeting and invitation cards.') + '</small></a>';
+    var qr = qs === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-qr' + (qs === 'soon' ? ' soon' : '') + '" href="' + (qs === 'soon' ? '#/fun' : '#/qr') + '">' + '<span class="pf-fun-emo" aria-hidden="true">📲</span>' + '<b>' + (ar ? 'QR وبطاقات' : 'QR & cards') + '</b><span class="pf-fun-item">' + (ar ? 'منشئ QR وبطاقات' : 'QR maker and cards') + '<i>' + (qs === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'اعمل QR لأي رابط أو واتساب أو واي فاي، وبطاقات معايدة ودعوة باسمك.' : 'Make a QR for a link, WhatsApp or Wi-Fi, plus greeting and invitation cards.') + '</small></a>';
     var as = gamesCfg && gamesCfg.memes && gamesCfg.memes.av && gamesCfg.memes.av.state;
-    var av = as === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-av' + (as === 'soon' ? ' soon' : '') + '" href="' + (as === 'soon' ? '#/fun' : '#/avatar') + '">' + icon('navLaugh') + '<b>' + (ar ? 'صانع أفاتار' : 'Avatar maker') + '</b><span class="pf-fun-item">' + (ar ? 'أفاتار مرسوم' : 'Cartoon avatar') + '<i>' + (as === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'حوّل صورتك لأفاتار مرسوم بإطارات وخلفيات وإكسسوارات.' : 'Turn your photo into a cartoon avatar with frames, backgrounds and accessories.') + '</small></a>';
-    var games = '<a class="pf-fun-half pf-fun-games" id="pf-fun-games" href="#/games">' + icon('fun') + '<b>' + (ar ? 'الألعاب' : 'Games') + '</b><span class="pf-fun-item">' + (ar ? 'ألعاب خفيفة' : 'Quick games') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'ألعاب بتلعبها على موبايلك، ومعاها المتصدرين.' : 'Games you play on your phone, with leaderboards.') + '</small></a>';
+    var av = as === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-av' + (as === 'soon' ? ' soon' : '') + '" href="' + (as === 'soon' ? '#/fun' : '#/avatar') + '">' + '<span class="pf-fun-emo" aria-hidden="true">🦸</span>' + '<b>' + (ar ? 'صانع أفاتار' : 'Avatar maker') + '</b><span class="pf-fun-item">' + (ar ? 'أفاتار مرسوم' : 'Cartoon avatar') + '<i>' + (as === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'حوّل صورتك لأفاتار مرسوم بإطارات وخلفيات وإكسسوارات.' : 'Turn your photo into a cartoon avatar with frames, backgrounds and accessories.') + '</small></a>';
+    var games = '<a class="pf-fun-half pf-fun-games" id="pf-fun-games" href="#/games">' + '<span class="pf-fun-emo" aria-hidden="true">🎮</span>' + '<b>' + (ar ? 'الألعاب' : 'Games') + '</b><span class="pf-fun-item">' + (ar ? 'ألعاب خفيفة' : 'Quick games') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'ألعاب بتلعبها على موبايلك، ومعاها المتصدرين.' : 'Games you play on your phone, with leaderboards.') + '</small></a>';
+    var pod = '<a class="pf-fun-half pf-fun-pod" href="#/podcast"><span class="pf-fun-emo" aria-hidden="true">🎙️</span><b>' + (ar ? 'بودكاست' : 'Podcast') + '</b><span class="pf-fun-item">' + (ar ? 'حلقات' : 'Episodes') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'اسمع الحلقات في أي وقت.' : 'Listen to the episodes any time.') + '</small></a>';
     return '<div class="pf-page pf-fun-page">' + pageHead('FUN', ar ? 'الألعاب والترفيه' : 'Games & fun') +
-      '<div class="pf-fun-split">' + games + memes + stk + qr + av + '</div></div>';
+      '<div class="pf-fun-split">' + games + pod + memes + stk + qr + av + '</div></div>';
   }
   function renderGamesPage() {
     var ar = lang === 'ar';
@@ -1315,7 +1316,7 @@
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=17';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=19';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
@@ -1423,11 +1424,10 @@
       { href: navPaths[3], icon: navIcons[3], label: t.nav[3] },
       { href: navPaths[4], icon: navIcons[4], label: t.nav[4] },
       { href: '#/checkup', icon: 'navShield', label: t.checkupTitle },
-      { href: '#/podcast', icon: 'mic', label: ar0 ? 'بودكاست' : 'Podcast' },
       { href: '#/map', icon: 'navGlobe', label: ar0 ? 'خريطة الزوار' : 'Visitor map' }
     ];
     if (window.pfTrendHidden) moreItems = moreItems.filter(function (m) { return !m.trend; });
-    var moreActive = moreItems.some(function (m) { return m.href === route || (m.href === '#/fun' && (route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0); });
+    var moreActive = moreItems.some(function (m) { return m.href === route || (m.href === '#/fun' && (route === '#/podcast' || route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0); });
     var moreLabel = ar0 ? 'المزيد' : 'More';
     var nav = '<nav class="pf-nav" aria-label="' + esc(t.navAria) + '">' +
       mainIdx.map(function (i) {
