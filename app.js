@@ -190,7 +190,7 @@
       ],
       certsEyebrow: 'CERTIFICATIONS',
       certsTitle: 'شهادات معتمدة',
-      certsIntro: 'جميعها باسم Ahmed Mokhtar Awad. انقر على أي شهادة لعرضها كاملة.',
+      certsIntro: 'جميعها باسم Ahmed Mokhtar Awad. كل شهادة معروضة كاملة، وتقدر تضغط عليها للتكبير.',
       certIssuers: ['Cisco Networking Academy', 'Cisco Networking Academy', 'Cisco Networking Academy — شهادة إتمام المساق', 'منصة إدراك'],
       certDate: '١٣ نوفمبر ٢٠٢٦',
       certAlts: [
@@ -204,9 +204,9 @@
       projectsEyebrow: 'PROJECTS',
       projectsTitle: 'مشاريع نفذتها بنفسي',
       projects: [
-        { name: 'المطب الصناعي الذكي', detail: 'مشروع إنترنت أشياء باستخدام Arduino: مطب صناعي ذكي يستشعر الحركة ويتفاعل معها.', img: 'photos/speed-bump-640.webp', imgAlt: 'أحمد مع النموذج الأولي للمطب الصناعي الذكي أمام كلية الهندسة بجامعة سوهاج' },
-        { name: 'منصة تجارية', detail: 'تصميم وتنفيذ منصة تجارية لصالح عميل خاص — تفاصيل المشروع محفوظة التزاماً بسرية العمل مع العملاء.' },
-        { name: 'اجري يا صقر!', detail: 'لعبة جري لا نهائية برسوم كرتونية عالية الجودة وتجربة موبايل كاملة — في مراحلها الأخيرة، قريباً.', img: 'photos/game-cover-640.webp', imgAlt: 'الغلاف الرسمي للعبة اجري يا صقر: العريس يجري ووالد العروسة والعروسة وراءه في شوارع مصرية' }
+        { name: 'المطب الصناعي الذكي', detail: 'مشروع إنترنت أشياء باستخدام Arduino: مطب صناعي ذكي يستشعر الحركة ويتفاعل معها.', img: 'photos/proj-bump.webp', imgAlt: 'المطب الصناعي الذكي - Smart Speed Bump' },
+        { name: 'منصة تجارية', detail: 'تصميم وتنفيذ منصة تجارية لصالح عميل خاص — تفاصيل المشروع محفوظة التزاماً بسرية العمل مع العملاء.', img: 'photos/proj-commerce.webp', imgAlt: 'منصة تجارية - Commercial Platform' },
+        { name: 'اجري يا صقر!', detail: 'لعبة جري لا نهائية برسوم كرتونية عالية الجودة وتجربة موبايل كاملة — في مراحلها الأخيرة، قريباً.', img: 'photos/proj-run.webp', imgAlt: 'اجري يا صقر - Run Sakr' }
       ],
       checkupEyebrow: 'THE HIVE',
       checkupTitle: 'الخلية',
@@ -434,7 +434,7 @@
       ],
       certsEyebrow: 'CERTIFICATIONS',
       certsTitle: 'Certifications',
-      certsIntro: 'All awarded to Ahmed Mokhtar Awad. Click any certificate to view it in full.',
+      certsIntro: 'All awarded to Ahmed Mokhtar Awad. Each certificate is shown in full; tap one to zoom.',
       certIssuers: ['Cisco Networking Academy', 'Cisco Networking Academy', 'Cisco Networking Academy — course completion', 'Edraak platform'],
       certDate: 'November 13, 2026',
       certAlts: [
@@ -448,9 +448,9 @@
       projectsEyebrow: 'PROJECTS',
       projectsTitle: 'Things I built myself',
       projects: [
-        { name: 'The Smart Speed Bump', detail: 'An Arduino IoT project: a smart speed bump that senses motion and reacts.', img: 'photos/speed-bump-640.webp', imgAlt: 'Ahmed holding the Smart Speed Bump prototype at the Faculty of Engineering, Sohag University' },
-        { name: 'Commercial Platform', detail: 'Design and delivery of a commercial platform for a private client — project details kept confidential under client privacy.' },
-        { name: 'Run, Sakr! (اجري يا صقر)', detail: 'An endless-runner mobile game with high-quality cartoon art and a full gameplay experience — in final stages, coming soon.', img: 'photos/game-cover-640.webp', imgAlt: 'Official cover art of Run Sakr: the groom sprinting away from the bride and her father through Egyptian streets' }
+        { name: 'The Smart Speed Bump', detail: 'An Arduino IoT project: a smart speed bump that senses motion and reacts.', img: 'photos/proj-bump.webp', imgAlt: 'The Smart Speed Bump' },
+        { name: 'Commercial Platform', detail: 'Design and delivery of a commercial platform for a private client — project details kept confidential under client privacy.', img: 'photos/proj-commerce.webp', imgAlt: 'Commercial Platform' },
+        { name: 'Run, Sakr! (اجري يا صقر)', detail: 'An endless-runner mobile game with high-quality cartoon art and a full gameplay experience — in final stages, coming soon.', img: 'photos/proj-run.webp', imgAlt: 'Run Sakr' }
       ],
       checkupEyebrow: 'THE HIVE',
       checkupTitle: 'The Hive',
@@ -731,7 +731,7 @@
           return '<img src="' + esc(src) + '" alt="' + esc((p.imgAlts && p.imgAlts[k]) || p.name) + '" loading="lazy">';
         }).join('') + '</div>' +
         '<div class="pf-card-media-body">' + body + '</div></div>';
-      if (p.img) return '<div class="pf-card pf-card-media">' +
+      if (p.img) return '<div class="pf-card pf-card-media pf-card-xp">' +
         '<div class="pf-card-media-img"><img src="' + esc(p.img) + '" alt="' + esc(p.imgAlt || p.name) + '" loading="lazy"></div>' +
         '<div class="pf-card-media-body">' + body + '</div></div>';
       return '<div class="pf-card">' + body + '</div>';
@@ -1236,7 +1236,7 @@
   function withGlobe(cb) {
     if (window.pfGlobe) return cb();
     if (globeLoading) return;
-    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=1'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
+    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=2'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
   }
   function globeCfg() { return (gamesCfg && gamesCfg.memes && gamesCfg.memes.bg) || {}; }
   function startGlobeBg() {
@@ -1273,17 +1273,17 @@
   }
   function renderFun() {
     var ar = lang === 'ar', mst = gamesCfg && gamesCfg.memes && gamesCfg.memes.state;
-    var memes = mst === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-memes' + (mst === 'soon' ? ' soon' : '') + '" href="' + (mst === 'soon' ? '#/fun' : '#/memes') + '">' + '<span class="pf-fun-emo" aria-hidden="true">😂</span>' + '<b>' + (ar ? 'قوالب ميم' : 'Meme templates') + '</b>' +
+    var memes = mst === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-memes' + (mst === 'soon' ? ' soon' : '') + '" href="' + (mst === 'soon' ? '#/fun' : '#/memes') + '">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z" class="f"/><circle cx="9.2" cy="9.2" r=".6"/><circle cx="14.8" cy="9.2" r=".6"/><path d="M8.8 12.2c.8 1.1 1.9 1.6 3.2 1.6s2.4-.5 3.2-1.6"/></svg></span>' + '<b>' + (ar ? 'قوالب ميم' : 'Meme templates') + '</b>' +
       '<span class="pf-fun-item">' + (ar ? 'ميمز' : 'Memes') + '<i>' + (mst === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span>' +
       '<small>' + (ar ? 'اختار قالب واكتب كلامك وشارك.' : 'Pick a template, write and share.') + '</small></a>'
-    var stk = '<a class="pf-fun-half pf-fun-stk" href="#/stickers">' + '<span class="pf-fun-emo" aria-hidden="true">🌟</span>' + '<b>' + (ar ? 'صانع استيكرز' : 'Sticker maker') + '</b><span class="pf-fun-item">' + (ar ? 'استيكرز' : 'Stickers') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'حوّل صورتك لاستيكر، وباكات مصرية جاهزة.' : 'Turn a photo into a sticker, plus Egyptian packs.') + '</small></a>';
+    var stk = '<a class="pf-fun-half pf-fun-stk" href="#/stickers">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a1 1 0 0 1 1 1v9l-6 6H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" class="f"/><path d="M20 14h-5a1 1 0 0 0-1 1v5"/><path d="M10 7.8l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg></span>' + '<b>' + (ar ? 'صانع استيكرز' : 'Sticker maker') + '</b><span class="pf-fun-item">' + (ar ? 'استيكرز' : 'Stickers') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'حوّل صورتك لاستيكر، وباكات مصرية جاهزة.' : 'Turn a photo into a sticker, plus Egyptian packs.') + '</small></a>';
     var qs = gamesCfg && gamesCfg.memes && gamesCfg.memes.qr && gamesCfg.memes.qr.state;
-    var qr = qs === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-qr' + (qs === 'soon' ? ' soon' : '') + '" href="' + (qs === 'soon' ? '#/fun' : '#/qr') + '">' + '<span class="pf-fun-emo" aria-hidden="true">📲</span>' + '<b>' + (ar ? 'QR وبطاقات' : 'QR & cards') + '</b><span class="pf-fun-item">' + (ar ? 'منشئ QR وبطاقات' : 'QR maker and cards') + '<i>' + (qs === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'اعمل QR لأي رابط أو واتساب أو واي فاي، وبطاقات معايدة ودعوة باسمك.' : 'Make a QR for a link, WhatsApp or Wi-Fi, plus greeting and invitation cards.') + '</small></a>';
+    var qr = qs === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-qr' + (qs === 'soon' ? ' soon' : '') + '" href="' + (qs === 'soon' ? '#/fun' : '#/qr') + '">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" class="f"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" class="f"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" class="f"/><path d="M14 14h2.5v2.5H14zM19 14h1.5M14 19h2.5M18.5 17.5H21V21h-3.5"/></svg></span>' + '<b>' + (ar ? 'QR وبطاقات' : 'QR & cards') + '</b><span class="pf-fun-item">' + (ar ? 'منشئ QR وبطاقات' : 'QR maker and cards') + '<i>' + (qs === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'اعمل QR لأي رابط أو واتساب أو واي فاي، وبطاقات معايدة ودعوة باسمك.' : 'Make a QR for a link, WhatsApp or Wi-Fi, plus greeting and invitation cards.') + '</small></a>';
     var as = gamesCfg && gamesCfg.memes && gamesCfg.memes.av && gamesCfg.memes.av.state;
-    var av = as === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-av' + (as === 'soon' ? ' soon' : '') + '" href="' + (as === 'soon' ? '#/fun' : '#/avatar') + '">' + '<span class="pf-fun-emo" aria-hidden="true">🦸</span>' + '<b>' + (ar ? 'صانع أفاتار' : 'Avatar maker') + '</b><span class="pf-fun-item">' + (ar ? 'أفاتار مرسوم' : 'Cartoon avatar') + '<i>' + (as === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'حوّل صورتك لأفاتار مرسوم بإطارات وخلفيات وإكسسوارات.' : 'Turn your photo into a cartoon avatar with frames, backgrounds and accessories.') + '</small></a>';
-    var games = '<a class="pf-fun-half pf-fun-games" id="pf-fun-games" href="#/games">' + '<span class="pf-fun-emo" aria-hidden="true">🎮</span>' + '<b>' + (ar ? 'الألعاب' : 'Games') + '</b><span class="pf-fun-item">' + (ar ? 'ألعاب خفيفة' : 'Quick games') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'ألعاب بتلعبها على موبايلك، ومعاها المتصدرين.' : 'Games you play on your phone, with leaderboards.') + '</small></a>';
-    var pod = '<a class="pf-fun-half pf-fun-pod" href="#/podcast"><span class="pf-fun-emo" aria-hidden="true">🎙️</span><b>' + (ar ? 'بودكاست' : 'Podcast') + '</b><span class="pf-fun-item">' + (ar ? 'حلقات' : 'Episodes') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'اسمع الحلقات في أي وقت.' : 'Listen to the episodes any time.') + '</small></a>';
-    var trd = window.pfTrendHidden ? '' : '<a class="pf-fun-half pf-fun-trd" href="#/trend"><span class="pf-fun-emo" aria-hidden="true">🔥</span><b>' + (ar ? 'تريند' : 'Trend') + '</b><span class="pf-fun-item">' + (ar ? 'أدوات سريعة' : 'Quick tools') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'أدوات خفيفة للبروفايل والكروت والأسماء.' : 'Light tools for profiles, cards and names.') + '</small></a>';
+    var av = as === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-av' + (as === 'soon' ? ' soon' : '') + '" href="' + (as === 'soon' ? '#/fun' : '#/avatar') + '">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6" class="f"/><path d="M5 20.5c.6-3.7 3.5-5.7 7-5.7s6.4 2 7 5.7"/><path d="M19.2 3v3.6M17.4 4.8H21"/></svg></span>' + '<b>' + (ar ? 'صانع أفاتار' : 'Avatar maker') + '</b><span class="pf-fun-item">' + (ar ? 'أفاتار مرسوم' : 'Cartoon avatar') + '<i>' + (as === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'حوّل صورتك لأفاتار مرسوم بإطارات وخلفيات وإكسسوارات.' : 'Turn your photo into a cartoon avatar with frames, backgrounds and accessories.') + '</small></a>';
+    var games = '<a class="pf-fun-half pf-fun-games" id="pf-fun-games" href="#/games">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7.5h11a4.5 4.5 0 0 1 4.4 5.4l-.7 3.4a2.3 2.3 0 0 1-3.9 1.1L15.2 15H8.8l-2.1 2.4a2.3 2.3 0 0 1-3.9-1.1l-.7-3.4a4.5 4.5 0 0 1 4.4-5.4z" class="f"/><path d="M8 10.2v3.2M6.4 11.8h3.2"/><circle cx="15.6" cy="10.8" r=".7"/><circle cx="17.8" cy="12.8" r=".7"/></svg></span>' + '<b>' + (ar ? 'الألعاب' : 'Games') + '</b><span class="pf-fun-item">' + (ar ? 'ألعاب خفيفة' : 'Quick games') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'ألعاب بتلعبها على موبايلك، ومعاها المتصدرين.' : 'Games you play on your phone, with leaderboards.') + '</small></a>';
+    var pod = '<a class="pf-fun-half pf-fun-pod" href="#/podcast"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" class="f"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><b>' + (ar ? 'بودكاست' : 'Podcast') + '</b><span class="pf-fun-item">' + (ar ? 'حلقات' : 'Episodes') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'اسمع الحلقات في أي وقت.' : 'Listen to the episodes any time.') + '</small></a>';
+    var trd = window.pfTrendHidden ? '' : '<a class="pf-fun-half pf-fun-trd" href="#/trend"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.9 3.2 5 5.3 5 10a5 5 0 0 1-10 0c0-2 1-3.3 2.1-4.2.1 1.6.8 2.4 1.6 2.7C10.2 8.2 10.7 5.3 12 3z" class="f"/><path d="M12 19.6a2.3 2.3 0 0 1-2.3-2.3c0-1.5 1.4-2.1 2.3-3.5.9 1.4 2.3 2 2.3 3.5a2.3 2.3 0 0 1-2.3 2.3z"/></svg></span><b>' + (ar ? 'تريند' : 'Trend') + '</b><span class="pf-fun-item">' + (ar ? 'أدوات سريعة' : 'Quick tools') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'أدوات خفيفة للبروفايل والكروت والأسماء.' : 'Light tools for profiles, cards and names.') + '</small></a>';
     var pcs = POD_CARDS.map(function (c) { var st = podCardState(c[0]); if (st === 'hidden') return ''; return '<a class="pf-fun-half pf-fun-pc pf-fun-pc-' + c[0] + (st === 'soon' ? ' soon' : '') + '" href="' + (st === 'soon' ? '#/fun' : '#/pod-' + c[0]) + '"><span class="pf-fun-emo" aria-hidden="true">' + c[1] + '</span><b>' + esc(ar ? c[2] : c[3]) + '</b><span class="pf-fun-item">' + esc(ar ? 'بودكاست' : 'Podcast') + '<i>' + (st === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + esc(ar ? c[4] : c[5]) + '</small></a>'; }).join('');
     return '<div class="pf-page pf-fun-page">' + pageHead('FUN', ar ? 'الألعاب والترفيه' : 'Games & fun') +
       '<div class="pf-fun-split">' + games + pod + trd + memes + stk + qr + av + '</div></div>';
@@ -1349,7 +1349,7 @@
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=21';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=22';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
