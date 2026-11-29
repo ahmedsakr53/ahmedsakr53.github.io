@@ -3,15 +3,18 @@
   'use strict';
   var API = 'https://saqr-ahmed.ahmedsakr5326.workers.dev';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function mount(el, ar) {
+  var NEWIDS = ['crime', 'calam', 'horror', 'predict', 'curious', 'faith'];
+  function mount(el, ar, only) {
     var T = function (a, e) { return ar ? a : e; };
     el.innerHTML = '<p class="pf-para">' + esc(T('جاري التحميل...', 'Loading...')) + '</p>';
     var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 8000);
     fetch(API + '/podcast/config', { signal: ctl.signal }).then(function (r) { return r.json(); }).then(function (d) {
       clearTimeout(to);
       var eps = (d && d.episodes) || [];
-      if (!eps.length && !((d && d.shows) || []).length) { el.innerHTML = '<div class="pf-card pf-pod-soon"><div class="pf-card-name">' + esc(T('الحلقة الأولى قريباً 🎙️', 'First episode coming soon 🎙️')) + '</div><div class="pf-card-detail">' + esc(T('جاري التجهيز. هتلاقيها هنا أول ما تنزل.', 'In the works. It will appear here as soon as it is out.')) + '</div></div>'; return; }
-      var shows = (d && d.shows) || [];
+      var shows0 = ((d && d.shows) || []).filter(function (x) { return only ? false : NEWIDS.indexOf(x.id) < 0; });
+      if (only) eps = eps.filter(function (e) { return e.show === only; }); else eps = eps.filter(function (e) { return NEWIDS.indexOf(e.show) < 0; });
+      if (!eps.length && !shows0.length) { el.innerHTML = '<div class="pf-card pf-pod-soon"><div class="pf-card-name">' + esc(T('الحلقة الأولى قريباً 🎙️', 'First episode coming soon 🎙️')) + '</div><div class="pf-card-detail">' + esc(T('جاري التجهيز. هتلاقيها هنا أول ما تنزل.', 'In the works. It will appear here as soon as it is out.')) + '</div></div>'; return; }
+      var shows = shows0;
       var URLS = [];
       function card(e, n) {
         URLS.push(e.url);

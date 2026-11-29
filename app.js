@@ -656,9 +656,9 @@
       '</div>' +
       '<div class="pf-visits" title="' + esc(t.visitsTitle) + '"><img src="https://hits.sh/ahmedsakr53.github.io/hits.svg?label=%F0%9F%91%81&color=2f7fd4&style=flat" alt="' + esc(t.visitsTitle) + '" loading="lazy"></div>' +
       '</div></div></div>' +
+      '<a class="pf-checkup-banner pf-fun-banner" href="#/fun">' + icon('navPad') + '<span><b>' + esc(lang === 'ar' ? 'ألعاب وترفيه' : 'Games & fun') + '</b><small>' + esc(lang === 'ar' ? 'ألعاب خفيفة وميمز بتفتح وقت ما تحب' : 'Light games and memes, opened only when you want') + '</small></span></a>' +
       '<a class="pf-checkup-banner" href="#/checkup">' + icon('navShield') + '<span><b>' + esc(t.checkupBannerT) + '</b><small>' + esc(t.checkupBannerS) + '</small></span></a>' +
-      '<a class="pf-checkup-banner pf-map-banner" href="#/map">' + icon('navGlobe') + '<span><b>' + esc(lang === 'ar' ? 'الزوار دلوقتي على الخريطة' : 'Live visitor map') + '</b><small>' + esc(lang === 'ar' ? 'شوف مين بيتصفح الموقع دلوقتي ومن أنهي دولة' : 'See who is browsing the site right now, and from which countries') + '</small></span></a>' +
-      '<a class="pf-checkup-banner pf-fun-banner" href="#/fun">' + icon('navPad') + '<span><b>' + esc(lang === 'ar' ? 'ألعاب وترفيه' : 'Games & fun') + '</b><small>' + esc(lang === 'ar' ? 'ألعاب خفيفة وميمز بتفتح وقت ما تحب' : 'Light games and memes, opened only when you want') + '</small></span></a></div>';
+      '<a class="pf-checkup-banner pf-map-banner" href="#/map">' + icon('navGlobe') + '<span><b>' + esc(lang === 'ar' ? 'الزوار دلوقتي على الخريطة' : 'Live visitor map') + '</b><small>' + esc(lang === 'ar' ? 'شوف مين بيتصفح الموقع دلوقتي ومن أنهي دولة' : 'See who is browsing the site right now, and from which countries') + '</small></span></a></div>';
   }
 
   function renderApp(t) {
@@ -776,6 +776,13 @@
       '<div class="pf-contact"><span class="pf-btn pf-btn-ghost pf-btn-soon">' + icon('store') + esc(t.khamsatSoon) + '</span></div></div>';
   }
 
+  var POD_CARDS = [['crime','🕵️','ملف الجريمة','Crime file','قضايا حقيقية بتتحكي بهدوء من غير تفاصيل مؤذية.','Real cases told calmly, nothing graphic.','Cases'],['calam','🌪️','لحظة الكارثة','Disaster moment','لحظات كوارث غيّرت العالم، وإيه اللي اتعلمناه منها.','Disasters that changed the world and what we learned.','Disasters'],['horror','👻','ليل الرعب','Horror night','حكايات رعب خفيفة تتسمع بالليل.','Light horror stories for the night.','Horror'],['predict','🔮','نبوءات','Predictions','توقعات ونبوءات عن المستقبل وإيه اللي صدق منها.','Predictions about the future and which ones came true.','Predictions'],['curious','🤯','مش هتصدق','Unbelievable','حقايق غريبة وغامضة تخليك تقول مش معقول.','Strange and puzzling facts.','Curiosities'],['faith','🤲','نور وعبرة','Light and lessons','كلام في الدين بهدوء واحترام وبعيد عن الخلافات.','Respectful talk about faith, away from disputes.','Faith']];
+  function podCardState(id) { var p = gamesCfg && gamesCfg.memes && gamesCfg.memes.pc; var v = p && p[id]; return v === 'hidden' || v === 'soon' ? v : ''; }
+  function podCardInfo(id) { for (var i = 0; i < POD_CARDS.length; i++) if (POD_CARDS[i][0] === id) return POD_CARDS[i]; return null; }
+  function renderPodShow(id) {
+    var ar = lang === 'ar', c = podCardInfo(id); if (!c) return renderPodcast();
+    return '<div class="pf-page"><a class="pf-g-exit pf-g-back" href="#/fun">' + (ar ? 'رجوع' : 'Back') + '</a>' + pageHead('PODCAST', ar ? c[2] : c[3]) + '<p class="pf-para">' + esc(ar ? c[4] : c[5]) + '</p><div id="pf-pod"></div></div>';
+  }
   function renderPodcast() {
     var ar = lang === 'ar';
     return '<div class="pf-page">' + pageHead('PODCAST', ar ? 'بودكاست' : 'Podcast') +
@@ -1131,7 +1138,7 @@
 
   function currentRoute() {
     var h = location.hash || '#/';
-    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
+    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
     return h;
   }
 
@@ -1252,8 +1259,10 @@
     var av = as === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-av' + (as === 'soon' ? ' soon' : '') + '" href="' + (as === 'soon' ? '#/fun' : '#/avatar') + '">' + '<span class="pf-fun-emo" aria-hidden="true">🦸</span>' + '<b>' + (ar ? 'صانع أفاتار' : 'Avatar maker') + '</b><span class="pf-fun-item">' + (ar ? 'أفاتار مرسوم' : 'Cartoon avatar') + '<i>' + (as === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'حوّل صورتك لأفاتار مرسوم بإطارات وخلفيات وإكسسوارات.' : 'Turn your photo into a cartoon avatar with frames, backgrounds and accessories.') + '</small></a>';
     var games = '<a class="pf-fun-half pf-fun-games" id="pf-fun-games" href="#/games">' + '<span class="pf-fun-emo" aria-hidden="true">🎮</span>' + '<b>' + (ar ? 'الألعاب' : 'Games') + '</b><span class="pf-fun-item">' + (ar ? 'ألعاب خفيفة' : 'Quick games') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'ألعاب بتلعبها على موبايلك، ومعاها المتصدرين.' : 'Games you play on your phone, with leaderboards.') + '</small></a>';
     var pod = '<a class="pf-fun-half pf-fun-pod" href="#/podcast"><span class="pf-fun-emo" aria-hidden="true">🎙️</span><b>' + (ar ? 'بودكاست' : 'Podcast') + '</b><span class="pf-fun-item">' + (ar ? 'حلقات' : 'Episodes') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'اسمع الحلقات في أي وقت.' : 'Listen to the episodes any time.') + '</small></a>';
+    var trd = window.pfTrendHidden ? '' : '<a class="pf-fun-half pf-fun-trd" href="#/trend"><span class="pf-fun-emo" aria-hidden="true">🔥</span><b>' + (ar ? 'تريند' : 'Trend') + '</b><span class="pf-fun-item">' + (ar ? 'أدوات سريعة' : 'Quick tools') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'أدوات خفيفة للبروفايل والكروت والأسماء.' : 'Light tools for profiles, cards and names.') + '</small></a>';
+    var pcs = POD_CARDS.map(function (c) { var st = podCardState(c[0]); if (st === 'hidden') return ''; return '<a class="pf-fun-half pf-fun-pc pf-fun-pc-' + c[0] + (st === 'soon' ? ' soon' : '') + '" href="' + (st === 'soon' ? '#/fun' : '#/pod-' + c[0]) + '"><span class="pf-fun-emo" aria-hidden="true">' + c[1] + '</span><b>' + esc(ar ? c[2] : c[3]) + '</b><span class="pf-fun-item">' + esc(ar ? 'بودكاست' : 'Podcast') + '<i>' + (st === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + esc(ar ? c[4] : c[5]) + '</small></a>'; }).join('');
     return '<div class="pf-page pf-fun-page">' + pageHead('FUN', ar ? 'الألعاب والترفيه' : 'Games & fun') +
-      '<div class="pf-fun-split">' + games + pod + memes + stk + qr + av + '</div></div>';
+      '<div class="pf-fun-split">' + games + pod + pcs + trd + memes + stk + qr + av + '</div></div>';
   }
   function renderGamesPage() {
     var ar = lang === 'ar';
@@ -1316,7 +1325,7 @@
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=19';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=21';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
@@ -1418,7 +1427,6 @@
     var mainIdx = [0, 5, 6];
     var moreItems = [
       { href: '#/fun', icon: 'fun', label: ar0 ? 'الألعاب والترفيه' : 'Games & fun' },
-      { href: '#/trend', icon: 'trend', label: ar0 ? 'تريند' : 'Trend', trend: 1 },
       { href: navPaths[1], icon: navIcons[1], label: t.nav[1] },
       { href: navPaths[2], icon: navIcons[2], label: t.nav[2] },
       { href: navPaths[3], icon: navIcons[3], label: t.nav[3] },
@@ -1427,7 +1435,7 @@
       { href: '#/map', icon: 'navGlobe', label: ar0 ? 'خريطة الزوار' : 'Visitor map' }
     ];
     if (window.pfTrendHidden) moreItems = moreItems.filter(function (m) { return !m.trend; });
-    var moreActive = moreItems.some(function (m) { return m.href === route || (m.href === '#/fun' && (route === '#/podcast' || route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0); });
+    var moreActive = moreItems.some(function (m) { return m.href === route || (m.href === '#/fun' && (route === '#/podcast' || route === '#/trend' || route.indexOf('#/pod-') === 0 || route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0); });
     var moreLabel = ar0 ? 'المزيد' : 'More';
     var nav = '<nav class="pf-nav" aria-label="' + esc(t.navAria) + '">' +
       mainIdx.map(function (i) {
@@ -1462,6 +1470,7 @@
     else if (route === '#/checkup') page = renderCheckup(t);
     else if (route === '#/map') page = renderMapPage(t);
     else if (route === '#/podcast') page = renderPodcast();
+    else if (route.indexOf('#/pod-') === 0) page = renderPodShow(route.slice(6));
     else if (route === '#/fun') page = renderFun();
     else if (route.indexOf('#/g/') === 0) page = '<div class="pf-page" id="pf-game"></div>';
     else if (route === '#/xo') page = '<div class="pf-page" id="pf-xo"></div>';
@@ -1493,7 +1502,7 @@
     if (route === '#/xo') loadXO();
     document.documentElement.classList.toggle('pf-ingame', route.indexOf('#/g/') === 0 || route === '#/xo');
     if (route.indexOf('#/g/') === 0) loadGame(route.slice(4));
-    if (route === '#/podcast') { var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar'); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=4'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
+    if (route === '#/podcast' || route.indexOf('#/pod-') === 0) { var podOnly = route === '#/podcast' ? '' : route.slice(6); var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar', podOnly); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=5'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
     if (route === '#/fun') wireFun();
     if (route.indexOf('#/academy') === 0) loadAcademy(route);
     if (route === '#/projects') loadProjExtra();

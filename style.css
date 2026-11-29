@@ -2233,3 +2233,9 @@ html:not([data-theme="dark"]) body .pf-acad-card.pf-t-api small { color: #6d4fb3
 html:not([data-theme="dark"]) body .pf-acad-card.pf-t-api .pf-acad-ico .pf-icon { fill: #7c3aed; }
 html:not([data-theme="dark"]) body .pf-acad-card.pf-t-api .pf-acad-meta i { color: inherit; opacity: .85; }
 .pf-trk.pf-t-api .pf-ep-t, .pf-trk.pf-t-api p { color: #fff; }
+.pf-fun-banner { background: linear-gradient(135deg, #7c3aed, #ec4899 55%, #f59e0b); border-color: transparent; color: #fff; box-shadow: 0 8px 22px rgb(236 72 153 / 0.35); }
+.pf-fun-banner .pf-icon { fill: #fff; filter: none; }
+.pf-fun-banner small { opacity: .95; }
+.pf-fun-banner:hover { box-shadow: 0 12px 28px rgb(236 72 153 / 0.5); }
+html[data-theme="dark"] .pf-fun-banner { background: linear-gradient(135deg, #6d28d9, #db2777 55%, #d97706); border-color: transparent; color: #fff; }
+html[data-theme="dark"] .pf-fun-banner .pf-icon { fill: #fff; }

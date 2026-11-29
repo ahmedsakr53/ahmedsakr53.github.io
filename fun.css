@@ -212,3 +212,10 @@ a.pf-fun-half { text-decoration: none; color: #fff; }
 .pf-av-rg { width: 100%; margin: 4px 0 10px; accent-color: #7c3aed; }
 .pf-fun-emo { font-size: 46px; line-height: 1; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
 .pf-fun-pod { background: linear-gradient(135deg, #be123c, #7c3aed); }
+.pf-fun-pc-crime { background: linear-gradient(135deg, #7f1d1d, #0a0a0a); }
+.pf-fun-pc-calam { background: linear-gradient(135deg, #f97316, #4b5563); }
+.pf-fun-pc-horror { background: linear-gradient(135deg, #4c1d95, #0a0612); }
+.pf-fun-pc-predict { background: linear-gradient(135deg, #3b82f6, #312e81); }
+.pf-fun-pc-curious { background: linear-gradient(135deg, #14b8a6, #eab308); }
+.pf-fun-pc-faith { background: linear-gradient(135deg, #16a34a, #ca8a04); }
+.pf-fun-trd { background: linear-gradient(135deg, #84cc16, #0f766e); }
