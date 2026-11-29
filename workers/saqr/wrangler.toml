@@ -5,3 +5,7 @@ compatibility_date = "2026-11-25"
 [vars]
 # MODEL = "gemini-2.5-flash"   # optional override
 # Secret (never commit): wrangler secret put GEMINI_API_KEY
+
+[[kv_namespaces]]
+binding = "SAQR_CHATS"
+id = "3ef20d2782064b29a1ec69634167aa33"
