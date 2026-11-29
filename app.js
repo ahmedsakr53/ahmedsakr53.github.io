@@ -189,7 +189,7 @@
         ['الإنجليزية', 'مستوى B2']
       ],
       certsEyebrow: 'CERTIFICATIONS',
-      certsTitle: 'شهادات معتمدة',
+      certsTitle: 'شهاداتي',
       certsIntro: 'جميعها باسم Ahmed Mokhtar Awad. كل شهادة معروضة كاملة، وتقدر تضغط عليها للتكبير.',
       certIssuers: ['Cisco Networking Academy', 'Cisco Networking Academy', 'Cisco Networking Academy — شهادة إتمام المساق', 'منصة إدراك'],
       certDate: '١٣ نوفمبر ٢٠٢٦',
@@ -433,7 +433,7 @@
         ['English', 'B2 level']
       ],
       certsEyebrow: 'CERTIFICATIONS',
-      certsTitle: 'Certifications',
+      certsTitle: 'My Certificates',
       certsIntro: 'All awarded to Ahmed Mokhtar Awad. Each certificate is shown in full; tap one to zoom.',
       certIssuers: ['Cisco Networking Academy', 'Cisco Networking Academy', 'Cisco Networking Academy — course completion', 'Edraak platform'],
       certDate: 'November 13, 2026',
