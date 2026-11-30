@@ -585,6 +585,7 @@
     bar.querySelector('.pf-banner-x').addEventListener('click', function () { bar.remove(); });
     document.body.insertBefore(bar, document.body.firstChild);
   }
+  var cfgNameEn = '';
   fetch(SAQR_WORKER_URL.replace(/\/chat$/, '/chat/status'))
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (cfg) {
@@ -602,7 +603,8 @@
         }
         var changed = false;
         if (cfg.name_ar && T.ar) { T.ar.nameAr = String(cfg.name_ar); changed = true; }
-        if (cfg.name_en && T.en) { T.en.nameAr = String(cfg.name_en); changed = true; }
+        if (cfg.name_en && T.en) { T.en.nameAr = String(cfg.name_en); cfgNameEn = String(cfg.name_en); changed = true; }
+        if ((cfg.checkup === false && location.hash === '#/checkup') || (cfg.academy === false && location.hash.indexOf('#/academy') === 0)) location.hash = '#/';
         if (cfg.saqr_name) {
           var sn = String(cfg.saqr_name);
           ['saqrFab', 'saqrTitle', 'saqrGreeting'].forEach(function (k) {
@@ -643,7 +645,7 @@
       '<div class="pf-portrait"><img src="photos/about-studio-540.webp" width="250" height="330" decoding="async" alt="' + esc(t.heroAlt) + '" fetchpriority="high"></div>' +
       '<div class="pf-hero-text">' +
       '<div class="pf-brandline">' + esc(t.brandName) + '</div>' +
-      '<div class="pf-name-en">ENG. AHMED MOKHTAR AWAD <span class="pf-nick-en">SAKR</span></div>' +
+      '<div class="pf-name-en">' + (cfgNameEn ? esc(cfgNameEn) : 'ENG. AHMED MOKHTAR AWAD <span class="pf-nick-en">SAKR</span>') + '</div>' +
       '<h1 class="pf-name"><span class="pf-eng">' + esc(t.engPrefix) + '</span> ' + esc(t.nameAr) + ' <span class="pf-nickwrap"><span class="pf-nick">صقر</span> <span class="pf-verified" title="' + esc(t.verifiedTitle) + '" role="img" aria-label="' + esc(t.verifiedTitle) + '">' + icon('verified') + '</span></span></h1>' +
       '<div class="pf-role"><bdi>' + esc(t.role) + '</bdi></div>' +
       '<div class="pf-purpose-label">' + esc(t.purposeTitle) + '</div><p class="pf-tagline">' + esc(t.tagline) + '</p>' +
@@ -1350,7 +1352,7 @@
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=24';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=25';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
