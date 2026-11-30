@@ -4,18 +4,21 @@
   var API = 'https://saqr-ahmed.ahmedsakr5326.workers.dev';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mount(el, ar) {
+    function ptxt(p) { return p.price ? p.price + (ar ? ' جنيه' : ' EGP') : (ar ? 'مجاني' : 'Free'); }
+    var byId = {};
     var T = function (a, e) { return ar ? a : e; };
     el.innerHTML = '<p class="pf-para">' + esc(T('جاري تحميل المنتجات...', 'Loading products...')) + '</p>';
     var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 8000);
     fetch(API + '/store/config', { signal: ctl.signal }).then(function (r) { return r.json(); }).then(function (d) {
       clearTimeout(to);
       var ps = (d && d.products) || [];
+      ps.forEach(function (p) { byId[p.id] = p; });
       if (!ps.length) { el.innerHTML = '<p class="pf-para">' + esc(T('المنتجات الرقمية قريباً.', 'Digital products are coming soon.')) + '</p>'; return; }
       el.innerHTML = '<div class="pf-grid">' + ps.map(function (p) {
         return '<div class="pf-card pf-prod" data-pid="' + esc(p.id) + '"><div class="pf-card-name">' + esc(ar ? p.ar : (p.en || p.ar)) + '</div>' +
           '<div class="pf-card-detail">' + esc(ar ? p.dAr : (p.dEn || p.dAr)) + '</div>' +
           (p.discEnd > Date.now() ? '<div class="pf-prod-badge">' + esc(T('خصم 80% لفترة محدودة', '80% off for a limited time')) + '</div><div class="pf-prod-cd" data-end="' + p.discEnd + '" dir="ltr"></div>' : '') +
-          '<div class="pf-prod-price">' + esc(p.price ? p.price + (ar ? ' جنيه' : ' EGP') : T('مجاني', 'Free')) + '</div>' +
+          (p.discEnd > Date.now() ? '' : '<div class="pf-prod-price">' + esc(ptxt(p)) + '</div>') +
           '<button type="button" class="pf-btn pf-btn-primary pf-prod-buy">' + esc(T('اطلب الآن', 'Request now')) + '</button><div class="pf-prod-form" hidden></div></div>';
       }).join('') + '</div>';
       var cds = el.querySelectorAll('.pf-prod-cd');
@@ -23,7 +26,7 @@
         if (!el.isConnected) { clearInterval(iv); return; }
         Array.prototype.forEach.call(cds, function (c) {
           var ms = +c.getAttribute('data-end') - Date.now();
-          if (ms <= 0) { var bd = c.previousSibling; c.remove(); if (bd && bd.classList && bd.classList.contains('pf-prod-badge')) bd.remove(); return; }
+          if (ms <= 0) { var bd = c.previousSibling; c.remove(); if (bd && bd.classList && bd.classList.contains('pf-prod-badge')) bd.remove(); var cd = c.closest('.pf-prod'), pp = cd && byId[cd.getAttribute('data-pid')]; if (cd && pp && !cd.querySelector('.pf-prod-price')) { var pe = document.createElement('div'); pe.className = 'pf-prod-price'; pe.textContent = ptxt(pp); cd.insertBefore(pe, cd.querySelector('.pf-prod-buy')); } return; }
           var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60, z = function (n) { return (n < 10 ? '0' : '') + n; };
           c.textContent = (d ? d + 'd ' : '') + z(h) + ':' + z(m) + ':' + z(s);
         });
@@ -50,7 +53,7 @@
                 if (o && o.ok) {
                   var wa = 'https://wa.me/201154655875?text=' + encodeURIComponent(T('طلب رقم ', 'Order ') + o.id);
                   form.innerHTML = '<div class="pf-prod-ok"><b>' + esc(T('تم استلام طلبك ✅', 'Request received ✅')) + '</b><p>' + esc(T('رقم طلبك: ', 'Your order number: ')) + '<b dir="ltr">' + esc(o.id) + '</b></p>' +
-                    '<p>' + esc(T('الدفع كاش، أو تحويل على محفظة إيتصالات كاش: ', 'Pay in cash, or transfer to the Etisalat Cash wallet: ')) + '<b dir="ltr">' + esc(o.wallet || '') + '</b> (' + esc(o.price) + esc(T(' جنيه', ' EGP')) + ').</p>' +
+                    '<p>' + esc(T('الدفع كاش، أو تحويل على محفظة إيتصالات كاش: ', 'Pay in cash, or transfer to the Etisalat Cash wallet: ')) + '<b dir="ltr">' + esc(o.wallet || '') + '</b>' + ((byId[card.getAttribute('data-pid')] || {}).discEnd > Date.now() ? '' : ' (' + esc(o.price) + esc(T(' جنيه', ' EGP')) + ')') + '.</p>' +
                     '<p>' + esc(T('بعد الدفع ابعت رقم الطلب لأحمد، وهيأكد الدفع ويسلّمك الملف بنفسه.', 'After paying, send the order number to Ahmed. He will confirm the payment and deliver the file himself.')) + '</p>' +
                     '<a class="pf-btn pf-btn-primary" href="' + wa + '" target="_blank" rel="noopener">' + esc(T('ابعت الرقم على واتساب', 'Send on WhatsApp')) + '</a></div>';
                 } else { send.disabled = false; msg.textContent = o && o.err === 'rate' ? T('طلبات كتير، جرّب بعد شوية.', 'Too many requests, try again later.') : T('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.'); }
