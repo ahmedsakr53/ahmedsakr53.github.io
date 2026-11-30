@@ -556,7 +556,7 @@ function chatStyleBlock(st) {
 }
 
 const RETIRED_TERMS = ['\u0627\u062c\u0631\u064a \u064a\u0627 \u0635\u0642\u0631', 'Run, Sakr'];
-const GAME_AR = { xo: 'إكس أو', snake: 'الثعبان', mem: 'الذاكرة', g2048: '2048', mole: 'طرق الخلد', rps: 'حجر ورق مقص', guess: 'تخمين الرقم', ludo: 'لودو', domino: 'دومينو' };
+const GAME_AR = { xo: 'إكس أو', snake: 'الثعبان', mem: 'الذاكرة', g2048: '2048', mole: 'طرق الخلد', rps: 'حجر ورق مقص', guess: 'تخمين الرقم', ludo: 'لودو', domino: 'دومينو', story: 'قصة الأمان' };
 const TREND_AR = { card: 'كارت لاعبك', deco: 'زخرفة الأسماء', bio: 'مولد بايو', nick: 'مولد اسم مستعار', logo: 'لوجو اسمك' };
 async function liveAppBlock(env) {
   try {
@@ -2033,7 +2033,7 @@ async function handleWeeklyPost(request, origin) {
 // ===== end exam =====
 
 // ===== Games: config (show/soon/hide) + opt-in leaderboard. Writes only when a score enters a top 10. =====
-const GAME_IDS = ['xo', 'snake', 'mem', 'g2048', 'mole', 'rps', 'guess', 'ludo', 'domino'];
+const GAME_IDS = ['xo', 'snake', 'mem', 'g2048', 'mole', 'rps', 'guess', 'ludo', 'domino', 'story'];
 const STK_IDS = ['love', 'laugh', 'sad', 'sleep', 'study', 'nice', 'anger'];
 const MEME_IDS = ['drake', 'gb', 'db', 'fine', 'ds', 'woman-cat', 'spiderman', 'pooh', 'gru', 'cmm', 'os', 'mock', 'disaster', 'slap', 'blb', 'harold', 'rollsafe', 'aliens', 'oprah', 'skel', 'fry', 'grandma', 'skeptic', 'yall', 'pawn', 'imag'];
 const GAME_MAX = { snake: 224, mem: 300, g2048: 400000, mole: 45, rps: 200, guess: 100 };
