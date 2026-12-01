@@ -1142,7 +1142,7 @@
 
   function currentRoute() {
     var h = location.hash || '#/';
-    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
+    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
     return h;
   }
 
@@ -1285,12 +1285,14 @@
     var qr = qs === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-qr' + (qs === 'soon' ? ' soon' : '') + '" href="' + (qs === 'soon' ? '#/fun' : '#/qr') + '">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" class="f"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" class="f"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" class="f"/><path d="M14 14h2.5v2.5H14zM19 14h1.5M14 19h2.5M18.5 17.5H21V21h-3.5"/></svg></span>' + '<b>' + (ar ? 'QR وبطاقات' : 'QR & cards') + '</b><span class="pf-fun-item">' + (ar ? 'منشئ QR وبطاقات' : 'QR maker and cards') + '<i>' + (qs === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'اعمل QR لأي رابط أو واتساب أو واي فاي، وبطاقات معايدة ودعوة باسمك.' : 'Make a QR for a link, WhatsApp or Wi-Fi, plus greeting and invitation cards.') + '</small></a>';
     var as = gamesCfg && gamesCfg.memes && gamesCfg.memes.av && gamesCfg.memes.av.state;
     var av = as === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-av' + (as === 'soon' ? ' soon' : '') + '" href="' + (as === 'soon' ? '#/fun' : '#/avatar') + '">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6" class="f"/><path d="M5 20.5c.6-3.7 3.5-5.7 7-5.7s6.4 2 7 5.7"/><path d="M19.2 3v3.6M17.4 4.8H21"/></svg></span>' + '<b>' + (ar ? 'صانع أفاتار' : 'Avatar maker') + '</b><span class="pf-fun-item">' + (ar ? 'أفاتار مرسوم' : 'Cartoon avatar') + '<i>' + (as === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'حوّل صورتك لأفاتار مرسوم بإطارات وخلفيات وإكسسوارات.' : 'Turn your photo into a cartoon avatar with frames, backgrounds and accessories.') + '</small></a>';
+    var phs = gamesCfg && gamesCfg.memes && gamesCfg.memes.ph && gamesCfg.memes.ph.state;
+    var ph = phs === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-av' + (phs === 'soon' ? ' soon' : '') + '" href="' + (phs === 'soon' ? '#/fun' : '#/studio') + '">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" class="f"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.2 3-2.2 4 3.5"/></svg></span>' + '<b>' + (ar ? 'استوديو الصور' : 'Photo studio') + '</b><span class="pf-fun-item">' + (ar ? 'فلاتر وإطارات ولوجو' : 'Filters, frames, logo') + '<i>' + (phs === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'فلاتر وإطارات لصورتك، وصانع لوجو وغلاف.' : 'Filters and frames for your photo, plus a logo and cover maker.') + '</small></a>';
     var games = '<a class="pf-fun-half pf-fun-games" id="pf-fun-games" href="#/games">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7.5h11a4.5 4.5 0 0 1 4.4 5.4l-.7 3.4a2.3 2.3 0 0 1-3.9 1.1L15.2 15H8.8l-2.1 2.4a2.3 2.3 0 0 1-3.9-1.1l-.7-3.4a4.5 4.5 0 0 1 4.4-5.4z" class="f"/><path d="M8 10.2v3.2M6.4 11.8h3.2"/><circle cx="15.6" cy="10.8" r=".7"/><circle cx="17.8" cy="12.8" r=".7"/></svg></span>' + '<b>' + (ar ? 'الألعاب' : 'Games') + '</b><span class="pf-fun-item">' + (ar ? 'ألعاب خفيفة' : 'Quick games') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'ألعاب بتلعبها على موبايلك، ومعاها المتصدرين.' : 'Games you play on your phone, with leaderboards.') + '</small></a>';
     var pod = '<a class="pf-fun-half pf-fun-pod" href="#/podcast"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" class="f"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><b>' + (ar ? 'بودكاست' : 'Podcast') + '</b><span class="pf-fun-item">' + (ar ? 'حلقات' : 'Episodes') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'اسمع الحلقات في أي وقت.' : 'Listen to the episodes any time.') + '</small></a>';
     var trd = window.pfTrendHidden ? '' : '<a class="pf-fun-half pf-fun-trd" href="#/trend"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.9 3.2 5 5.3 5 10a5 5 0 0 1-10 0c0-2 1-3.3 2.1-4.2.1 1.6.8 2.4 1.6 2.7C10.2 8.2 10.7 5.3 12 3z" class="f"/><path d="M12 19.6a2.3 2.3 0 0 1-2.3-2.3c0-1.5 1.4-2.1 2.3-3.5.9 1.4 2.3 2 2.3 3.5a2.3 2.3 0 0 1-2.3 2.3z"/></svg></span><b>' + (ar ? 'تريند' : 'Trend') + '</b><span class="pf-fun-item">' + (ar ? 'أدوات سريعة' : 'Quick tools') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'أدوات خفيفة للبروفايل والكروت والأسماء.' : 'Light tools for profiles, cards and names.') + '</small></a>';
     var pcs = POD_CARDS.map(function (c) { var st = podCardState(c[0]); if (st === 'hidden') return ''; return '<a class="pf-fun-half pf-fun-pc pf-fun-pc-' + c[0] + (st === 'soon' ? ' soon' : '') + '" href="' + (st === 'soon' ? '#/fun' : '#/pod-' + c[0]) + '"><span class="pf-fun-emo" aria-hidden="true">' + c[1] + '</span><b>' + esc(ar ? c[2] : c[3]) + '</b><span class="pf-fun-item">' + esc(ar ? 'بودكاست' : 'Podcast') + '<i>' + (st === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + esc(ar ? c[4] : c[5]) + '</small></a>'; }).join('');
     return '<div class="pf-page pf-fun-page">' + pageHead('FUN', ar ? 'الألعاب والترفيه' : 'Games & fun') +
-      '<div class="pf-fun-split">' + games + pod + trd + memes + stk + qr + av + '</div></div>';
+      '<div class="pf-fun-split">' + games + pod + trd + memes + stk + qr + av + ph + '</div></div>';
   }
   function renderGamesPage() {
     var ar = lang === 'ar';
@@ -1325,6 +1327,18 @@
     if (window.pfAvatar) return go();
     var sc = document.createElement('script');
     sc.src = 'avatar.js?v=3'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+  }
+  function loadStudio() {
+    var host = document.getElementById('pf-studio'); if (!host) return;
+    if (!gamesCfg) return loadGamesCfg(function () { if (currentRoute() === '#/studio') loadStudio(); });
+    var ps = gamesCfg.memes && gamesCfg.memes.ph && gamesCfg.memes.ph.state; if (ps) { location.hash = '#/fun'; return; }
+    if (!window.pfStudio) host.innerHTML = '<div class="pf-g-skel"><i></i><span>' + (lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…') + '</span></div>';
+    var cssDone = false, jsDone = !!window.pfStudio;
+    var go = function () { if (cssDone && jsDone && window.pfStudio && currentRoute() === '#/studio' && document.getElementById('pf-studio')) window.pfStudio.render(document.getElementById('pf-studio')); };
+    funCss(function () { cssDone = true; go(); });
+    if (window.pfStudio) return go();
+    var sc = document.createElement('script');
+    sc.src = 'studio.js?v=1'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
   }
   function loadQR() {
     var host = document.getElementById('pf-qr'); if (!host) return;
@@ -1462,7 +1476,7 @@
       { href: '#/map', icon: 'navGlobe', label: ar0 ? 'خريطة الزوار' : 'Visitor map' }
     ];
     if (window.pfTrendHidden) moreItems = moreItems.filter(function (m) { return !m.trend; });
-    var moreActive = moreItems.some(function (m) { return m.href === nr || (m.href === '#/fun' && (route === '#/podcast' || route === '#/trend' || route.indexOf('#/pod-') === 0 || route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0); });
+    var moreActive = moreItems.some(function (m) { return m.href === nr || (m.href === '#/fun' && (route === '#/podcast' || route === '#/trend' || route.indexOf('#/pod-') === 0 || route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/studio' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0); });
     var moreLabel = ar0 ? 'المزيد' : 'More';
     var nav = '<nav class="pf-nav" aria-label="' + esc(t.navAria) + '">' +
       mainIdx.map(function (i) {
@@ -1474,7 +1488,7 @@
       '<div class="pf-sheet" id="pf-sheet" hidden><div class="pf-sheet-back" data-close="1"></div>' +
       '<div class="pf-sheet-panel" role="dialog" aria-label="' + esc(moreLabel) + '"><div class="pf-sheet-grip"></div>' +
       '<div class="pf-sheet-grid">' + moreItems.map(function (m) {
-        return '<a href="' + m.href + '"' + ((m.href === nr || (m.href === '#/fun' && (route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0)) ? ' aria-current="page"' : '') + '>' + icon(m.icon) + '<span>' + esc(m.label) + '</span></a>';
+        return '<a href="' + m.href + '"' + ((m.href === nr || (m.href === '#/fun' && (route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/studio' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0)) ? ' aria-current="page"' : '') + '>' + icon(m.icon) + '<span>' + esc(m.label) + '</span></a>';
       }).join('') + '</div></div></div>' +
       '<div class="pf-switch" role="navigation">' +
       '<a class="pf-sw-site' + (isAcad ? '' : ' pf-sw-on') + '" href="#/">' + icon('navGlobe') + esc(ar0 ? 'الموقع' : 'Site') + '</a>' +
@@ -1503,6 +1517,7 @@
     else if (route === '#/xo') page = '<div class="pf-page" id="pf-xo"></div>';
     else if (route === '#/memes') page = '<div class="pf-page" id="pf-memes"></div>';
     else if (route === '#/stickers') page = '<div class="pf-page" id="pf-stickers"></div>';
+    else if (route === '#/studio') page = '<div class="pf-page" id="pf-studio"></div>';
     else if (route === '#/avatar') page = '<div class="pf-page" id="pf-avatar"></div>';
     else if (route === '#/qr') page = '<div class="pf-page" id="pf-qr"></div>';
     else if (route === '#/games') page = renderGamesPage();
@@ -1524,6 +1539,7 @@
     if (route === '#/stickers') loadStickers();
     if (route === '#/qr') loadQR();
     if (route === '#/avatar') loadAvatar();
+    if (route === '#/studio') loadStudio();
     if (route === '#/games') wireGamesPage();
     if (route === '#/trend') loadTrend();
     if (route === '#/xo') loadXO();
