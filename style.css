@@ -2354,3 +2354,26 @@ html[data-theme="dark"] .pf-chat2 .pf-saqr-form { background: #121b2e; border-co
 .pf-chat2 .pf-saqr-fab { box-shadow: 0 10px 26px -6px rgb(14 110 150 / .55); }
 .pf-chat2 .pf-saqr-panel.pf-saqr-open { animation: pfSaqrIn .26s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { .pf-chat2 .pf-saqr-panel.pf-saqr-open { animation: none; } .pf-chat2 .pf-saqr-msgs { scroll-behavior: auto; } }
+
+/* ===== v165: boot card (never a blank screen), academy progress, resume bar ===== */
+.pf-boot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 62vh; padding: 24px; text-align: center; opacity: 0; transition: opacity .35s ease; }
+.pf-boot.on { opacity: 1; }
+.pf-boot p { margin: 0; font-size: 15px; color: var(--ds-ink-2); }
+.pf-boot-dot { width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #22d3ee, #1e3a8a 62%, #0b2349); box-shadow: 0 0 26px 4px rgb(34 211 238 / .3); animation: pf-boot-pulse 1.6s ease-in-out infinite; }
+@keyframes pf-boot-pulse { 0%, 100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1); opacity: 1; } }
+.pf-boot-btn { border: 1px solid var(--ds-hairline); background: rgb(255 255 255 / .08); color: var(--ds-ink); font: inherit; font-size: 14px; padding: 9px 22px; border-radius: 999px; cursor: pointer; }
+.pf-boot-btn:hover { border-color: var(--pf-a1); }
+@media (prefers-reduced-motion: reduce) { .pf-boot-dot { animation: none; } }
+.pf-acad-prog { display: block; height: 5px; margin-top: 2px; border-radius: 999px; background: rgb(128 128 128 / .22); overflow: hidden; }
+.pf-acad-prog > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--pf-a1), var(--pf-a2)); }
+body.pf-acad-world .pf-acad-prog > i { background: linear-gradient(90deg, #f59e0b, #e11d48); }
+.pf-acad-meta i.pf-acad-done { background: rgb(128 128 128 / .18); border-color: transparent; color: var(--ds-ink); font-weight: 700; }
+body.pf-acad-world .pf-acad-meta i.pf-acad-done { background: #fdeedd; color: #b45309; }
+.pf-resume { display: flex; flex-direction: column; gap: 3px; margin: 12px 0 4px; padding: 14px 16px; border: 1px solid var(--ds-hairline); border-radius: 16px; background: rgb(255 255 255 / .06); color: var(--ds-ink); text-decoration: none; }
+.pf-resume:hover { border-color: var(--pf-a1); }
+.pf-resume-k { font-size: 12px; font-weight: 700; color: var(--pf-a1); }
+.pf-resume b { font-size: 16px; }
+.pf-resume-s { font-size: 13px; color: var(--ds-ink-2); }
+body.pf-acad-world .pf-resume { background: #fff; border-color: #f0d6bd; }
+body.pf-acad-world .pf-resume-k { color: #c2410c; }
+html[data-theme="dark"] body.pf-acad-world .pf-resume { background: #28173f; border-color: #46306a; }

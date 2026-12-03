@@ -136,7 +136,7 @@
   function find(id) { for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === id) return TRACKS[i]; return null; }
   function n(x, ar) { return ar ? String(x).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : String(x); }
   var DEF = { 'py-1': 'academy/py-1.mp4', 'py-2': 'academy/py-2.mp4', 'py-3': 'academy/py-3.mp4', 'py-4': 'academy/py-4.mp4', 'py-5': 'academy/py-5.mp4', 'py-6': 'academy/py-6.mp4', 'py-7': 'academy/py-7.mp4', 'py-8': 'academy/py-8.mp4', 'py-9': 'academy/py-9.mp4', 'py-10': 'academy/py-10.mp4', 'linux-1': 'academy/linux-1.mp4', 'linux-2': 'academy/linux-2.mp4', 'linux-3': 'academy/linux-3.mp4', 'linux-4': 'academy/linux-4.mp4', 'linux-5': 'academy/linux-5.mp4', 'linux-6': 'academy/linux-6.mp4', 'linux-7': 'academy/linux-7.mp4', 'linux-8': 'academy/linux-8.mp4', 'linux-9': 'academy/linux-9.mp4', 'linux-10': 'academy/linux-10.mp4', 'code-1': 'academy/code-1.mp4', 'code-2': 'academy/code-2.mp4', 'code-3': 'academy/code-3.mp4', 'code-4': 'academy/code-4.mp4', 'code-5': 'academy/code-5.mp4', 'code-6': 'academy/code-6.mp4', 'code-7': 'academy/code-7.mp4', 'code-8': 'academy/code-8.mp4', 'code-9': 'academy/code-9.mp4', 'code-10': 'academy/code-10.mp4', 'git-1': 'academy/git-1.mp4', 'git-2': 'academy/git-2.mp4', 'git-3': 'academy/git-3.mp4', 'git-4': 'academy/git-4.mp4', 'git-5': 'academy/git-5.mp4', 'git-6': 'academy/git-6.mp4', 'git-7': 'academy/git-7.mp4', 'git-8': 'academy/git-8.mp4', 'git-9': 'academy/git-9.mp4', 'git-10': 'academy/git-10.mp4', 'websec-1': 'academy/websec-1.mp4', 'websec-2': 'academy/websec-2.mp4', 'websec-3': 'academy/websec-3.mp4', 'websec-4': 'academy/websec-4.mp4', 'websec-5': 'academy/websec-5.mp4', 'websec-6': 'academy/websec-6.mp4', 'websec-7': 'academy/websec-7.mp4', 'websec-8': 'academy/websec-8.mp4', 'websec-9': 'academy/websec-9.mp4', 'websec-10': 'academy/websec-10.mp4', 'net-1': 'academy/net-1.mp4', 'net-2': 'academy/net-2.mp4', 'net-3': 'academy/net-3.mp4', 'net-4': 'academy/net-4.mp4', 'net-5': 'academy/net-5.mp4', 'net-6': 'academy/net-6.mp4', 'net-7': 'academy/net-7.mp4', 'net-8': 'academy/net-8.mp4', 'net-9': 'academy/net-9.mp4', 'net-10': 'academy/net-10.mp4', 'cyber-1': 'academy/cyber-1.mp4', 'cyber-2': 'academy/cyber-2.mp4', 'cyber-3': 'academy/cyber-3.mp4', 'cyber-4': 'academy/cyber-4.mp4', 'cyber-5': 'academy/cyber-5.mp4', 'cyber-6': 'academy/cyber-6.mp4', 'cyber-7': 'academy/cyber-7.mp4', 'cyber-8': 'academy/cyber-8.mp4', 'cyber-9': 'academy/cyber-9.mp4', 'cyber-10': 'academy/cyber-10.mp4' , 'sql-1': 'academy/sql-1.mp4', 'sql-2': 'academy/sql-2.mp4', 'sql-3': 'academy/sql-3.mp4', 'sql-4': 'academy/sql-4.mp4', 'sql-5': 'academy/sql-5.mp4', 'sql-6': 'academy/sql-6.mp4', 'sql-7': 'academy/sql-7.mp4', 'sql-8': 'academy/sql-8.mp4', 'sql-9': 'academy/sql-9.mp4', 'sql-10': 'academy/sql-10.mp4', 'api-1': 'academy/api-1.mp4', 'api-2': 'academy/api-2.mp4', 'api-3': 'academy/api-3.mp4', 'api-4': 'academy/api-4.mp4', 'api-5': 'academy/api-5.mp4?v=2', 'api-6': 'academy/api-6.mp4?v=2', 'api-7': 'academy/api-7.mp4?v=2', 'api-8': 'academy/api-8.mp4?v=2', 'api-9': 'academy/api-9.mp4?v=2', 'api-10': 'academy/api-10.mp4' };
-  var CFG = null, SEL = 0;
+  var CFG = null, SEL = 0, SEL_T = '';
   function ep(tid, i) {
     var k = tid + '-' + (i + 1), e = (CFG && CFG.eps && CFG.eps[k]) || (DEF[k] ? { mp4: DEF[k] } : {});
     var has = !!(e.yt || e.mp4);
@@ -144,7 +144,7 @@
   }
   var NEED = 60, ARL = true;
   function prog(tid) { try { return JSON.parse(localStorage.getItem('pf-acad-' + tid) || '[]'); } catch (e) { return []; } }
-  function mark(tid, i) { var a = prog(tid); if (a.indexOf(i) === -1) { a.push(i); try { localStorage.setItem('pf-acad-' + tid, JSON.stringify(a)); } catch (e) {} try { fetch('https://saqr-ahmed.ahmedsakr5326.workers.dev/academy/view', { method: 'POST', body: JSON.stringify({ t: tid, i: i + 1 }), keepalive: true }); } catch (e) {} } return a; }
+  function mark(tid, i) { var a = prog(tid); if (a.indexOf(i) === -1) { a.push(i); try { localStorage.setItem('pf-acad-' + tid, JSON.stringify(a)); } catch (e) {} try { fetch('https://saqr-ahmed.ahmedsakr5326.workers.dev/academy/view', { method: 'POST', body: JSON.stringify({ t: tid, i: i + 1 }), keepalive: true }); } catch (e) {} } try { localStorage.setItem('pf-acad-last', JSON.stringify({ t: tid })); } catch (e) {} return a; }
   function unlocked(tid, i) { return i === 0 || prog(tid).indexOf(i - 1) !== -1; }
   function visible(t) { return !(CFG && CFG.tracks && CFG.tracks[t.id] && CFG.tracks[t.id].visible === false); }
   function liveList(t) { var a = []; for (var i = 0; i < t.eps.length; i++) { var e = ep(t.id, i); if (!e.hidden && e.live) a.push(i); } return a; }
@@ -200,21 +200,40 @@
     if (tr && !visible(tr)) tr = null;
     if (!tr) {
       var list = TRACKS.filter(visible);
-      return h.pageHead('ACADEMY', ar ? 'صقر أكاديمي' : 'Sakr Academy') +
+      var lastT = null; try { lastT = (JSON.parse(localStorage.getItem('pf-acad-last') || 'null') || {}).t; } catch (e) {}
+      var rtr = lastT ? find(lastT) : null; if (rtr && !visible(rtr)) rtr = null;
+      var resume = '';
+      if (rtr) {
+        var pr = prog(rtr.id), lr = liveList(rtr), nx = -1;
+        for (var q = 0; q < lr.length; q++) { if (pr.indexOf(lr[q]) === -1 && unlocked(rtr.id, lr[q])) { nx = lr[q]; break; } }
+        var doneAll = nx === -1 && pr.length >= 10;
+        if (nx !== -1 || doneAll) resume = '<a class="pf-resume" href="#/academy/' + rtr.id + '">' +
+          '<span class="pf-resume-k">' + esc(ar ? '▶ كمّل من حيث وقفت' : '▶ Pick up where you left off') + '</span>' +
+          '<b>' + esc(ar ? rtr.ar : rtr.en) + '</b>' +
+          '<span class="pf-resume-s">' + esc(doneAll ? (ar ? 'خلّصت الحلقات العشر — الاختبار مستنيك' : 'All 10 episodes done — the exam is waiting') : (ar ? 'الحلقة ' + n(nx + 1, ar) + ' جاهزة' : 'Episode ' + (nx + 1) + ' is ready')) + '</span></a>';
+      }
+      return h.pageHead('ACADEMY', ar ? 'صقر أكاديمي' : 'Sakr Academy') + resume +
         '<p class="pf-para">' + esc(ar ? 'عشرة مسارات مجانية، كل مسار ١٠ حلقات قصيرة بالصوت والصورة، وفي آخره اختبار وشهادة إتمام. نبدأ بمسار الأمن السيبراني، والباقي قريباً.' : 'Ten free tracks, each with 10 short video episodes, a final exam and a completion certificate. We start with the cybersecurity track, the rest are coming soon.') + '</p>' +
         '<div class="pf-acad-grid">' + list.map(function (t) {
-          var c = liveList(t).length;
+          var c = liveList(t).length, p = prog(t.id).length;
           return '<a class="pf-acad-card pf-t-' + t.id + '" href="#/academy/' + t.id + '">' +
             '<span class="pf-acad-ico">' + icon(t.ico) + '</span>' +
             '<b>' + esc(ar ? t.ar : t.en) + '</b>' +
             '<small>' + esc(ar ? t.dAr : t.dEn) + '</small>' +
             '<span class="pf-acad-meta"><i>' + esc(n(10, ar) + (ar ? ' حلقات' : ' episodes')) + '</i>' +
-            '<i class="' + (c ? 'pf-acad-on' : '') + '">' + esc(c ? (n(c, ar) + (ar ? ' متاح' : ' available')) : (ar ? 'قريباً' : 'Coming soon')) + '</i></span></a>';
+            '<i class="' + (c ? 'pf-acad-on' : '') + '">' + esc(c ? (n(c, ar) + (ar ? ' متاح' : ' available')) : (ar ? 'قريباً' : 'Coming soon')) + '</i>' +
+            (p ? '<i class="pf-acad-done">' + esc(ar ? 'خلّصت ' + n(p, ar) : p + ' done') + '</i>' : '') + '</span>' +
+            (p ? '<span class="pf-acad-prog"><i style="width:' + Math.min(100, p * 10) + '%"></i></span>' : '') + '</a>';
         }).join('') + '</div>';
     }
     var lv = liveList(tr);
     var okL = lv.filter(function (j) { return unlocked(tr.id, j); });
-    if (okL.indexOf(SEL) === -1) SEL = okL.length ? okL[0] : (lv.length ? lv[0] : 0);
+    if (SEL_T !== tr.id) { SEL = -1; SEL_T = tr.id; }
+    if (okL.indexOf(SEL) === -1) {
+      var pn = -1, pp = prog(tr.id);
+      for (var z = 0; z < okL.length; z++) { if (pp.indexOf(okL[z]) === -1) { pn = okL[z]; break; } }
+      SEL = pn !== -1 ? pn : (okL.length ? okL[0] : (lv.length ? lv[0] : 0));
+    }
     var rows = tr.eps.map(function (e, i) {
       var x = ep(tr.id, i);
       if (x.hidden) return '';

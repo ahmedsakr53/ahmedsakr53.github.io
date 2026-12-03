@@ -2,6 +2,16 @@
 (function () {
   'use strict';
 
+  // Every network call gets a deadline so a stuck request can never freeze the app.
+  function pfFetch(url, opt, ms) {
+    opt = opt || {};
+    if (!window.AbortController) return fetch(url, opt);
+    var ac = new AbortController();
+    var timer = setTimeout(function () { try { ac.abort(); } catch (e) {} }, ms || 9000);
+    opt.signal = ac.signal;
+    return fetch(url, opt).then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+  }
+
   var certNames = [
     'Network Technician Career Path Exam',
     'Junior Cybersecurity Analyst Career Path Exam',
@@ -586,7 +596,7 @@
     document.body.insertBefore(bar, document.body.firstChild);
   }
   var cfgNameEn = '';
-  fetch(SAQR_WORKER_URL.replace(/\/chat$/, '/chat/status'))
+  pfFetch(SAQR_WORKER_URL.replace(/\/chat$/, '/chat/status'), null, 8000)
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (cfg) {
       if (!cfg || typeof cfg !== 'object') return;
@@ -1184,7 +1194,7 @@
   }
 
   var acadCfg;
-  function acadPrefetch() { var u = 'academy.js?v=100'; if (window.pfAcademy || document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.appendChild(l); }
+  function acadPrefetch() { var u = 'academy.js?v=94'; if (window.pfAcademy || document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.appendChild(l); }
   document.addEventListener('pointerdown', function (e) { var a = e.target.closest && e.target.closest('a[href="#/academy"]'); if (a) acadPrefetch(); }, { passive: true });
   window.addEventListener('load', function () { setTimeout(acadPrefetch, 5000); });
   function loadAcademy(route) {
@@ -1205,7 +1215,7 @@
     if (host0 && !window.pfAcademy) host0.innerHTML = '<div class="pf-g-skel"><i></i><span>' + (lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…') + '</span></div>';
     var jsP = window.pfAcademy ? Promise.resolve() : new Promise(function (res) {
       var sc = document.createElement('script');
-      sc.src = 'academy.js?v=93';
+      sc.src = 'academy.js?v=94';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
@@ -2095,11 +2105,11 @@
     var history = saqrState.msgs.slice(-12).filter(function (m) { return m.content; }).map(function (m) {
       return { role: m.role === 'user' ? 'user' : 'model', content: m.content };
     });
-    fetch(SAQR_WORKER_URL, {
+    pfFetch(SAQR_WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ lang: lang, messages: history, consent: saqrConsent === '1', chatId: saqrConsent === '1' ? saqrChatId : undefined })
-    }).then(function (r) {
+    }, 40000).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
     }).then(function (data) {
