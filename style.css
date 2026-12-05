@@ -1711,8 +1711,8 @@ html[data-theme="dark"] body[data-palette="orange"] { --ds-teal: #f09a55; }
 html[data-theme="dark"] .pf-sheet-panel { background: #111622; }
 .pf-sheet-grip { width: 42px; height: 4px; border-radius: 4px; background: rgb(127 127 127 / .4); margin: 0 auto 14px; }
 .pf-sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.pf-sheet-grid a { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 16px; border: 1px solid var(--ds-hairline); color: var(--ds-ink); text-decoration: none; font-family: var(--ds-font-text); font-weight: 600; font-size: 13px; text-align: center; }
-.pf-sheet-grid a .pf-icon { width: 22px; height: 22px; fill: #0e8a9e; }
+.pf-sheet-grid a, .pf-sheet-grid .pf-sheet-sr { background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 16px; border: 1px solid var(--ds-hairline); color: var(--ds-ink); text-decoration: none; font-family: var(--ds-font-text); font-weight: 600; font-size: 13px; text-align: center; }
+.pf-sheet-grid a .pf-icon, .pf-sheet-grid .pf-sheet-sr .pf-icon { width: 22px; height: 22px; fill: #0e8a9e; }
 .pf-sheet-grid a[aria-current="page"] { background: linear-gradient(135deg, var(--pf-a1), var(--pf-a2)); color: #081018; border-color: transparent; }
 .pf-sheet-grid a[aria-current="page"] .pf-icon { fill: #081018; }
 @keyframes pfSheetUp { from { transform: translateY(100%); } to { transform: none; } }
