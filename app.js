@@ -1372,7 +1372,7 @@
   document.addEventListener('pointerdown', function (e) {
     var a = e.target.closest && e.target.closest('a.pf-gc'); if (!a) return;
     var m = /#\/g\/(\w+)/.exec(a.getAttribute('href') || ''); if (!m) return;
-    ['lb.js?v=6', 'g-' + m[1] + '.js?v=11'].forEach(function (u) { if (document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; l.as = 'script'; document.head.appendChild(l); });
+    ['lb.js?v=6', 'g-' + m[1] + '.js?v=12'].forEach(function (u) { if (document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; l.as = 'script'; document.head.appendChild(l); });
   }, { passive: true });
   var funCssP = null;
   function funCss(cb) {
@@ -1404,7 +1404,7 @@
       var sc = document.createElement('script'); sc.src = src; sc.async = true; sc.setAttribute('data-pf', key); sc.onload = run; sc.onerror = function () { sc.remove(); fail(); }; document.head.appendChild(sc);
     };
     funCss(function () { cssOk = true; run(); });
-    ld('lb.js?v=6', 'lb'); ld('g-' + id + '.js?v=11', 'g-' + id);
+    ld('lb.js?v=6', 'lb'); ld('g-' + id + '.js?v=12', 'g-' + id);
     run();
     loadGamesCfg(function () { if (currentRoute() === '#/g/' + id && gameState(id)) location.hash = '#/fun'; });
   }
