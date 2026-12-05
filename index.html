@@ -143,7 +143,7 @@
     document.body.appendChild(wrap);
   }
 
-  var BUILD = '2026-12-05-169'; var pending = false, dismissed = false, pendingWorker = null;
+  var BUILD = '2026-12-05-170'; var pending = false, dismissed = false, pendingWorker = null;
   function checkBuild(){
     fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       if (j && j.v && j.v !== BUILD) { pending = true; showUpdate(null); }
@@ -185,6 +185,20 @@
     t.appendChild(x);
     document.body.appendChild(t);
   }
+
+  (function () {
+    var p = null;
+    function st() {
+      if (navigator.onLine) { if (p) { p.remove(); p = null; } return; }
+      if (p || !document.body) return;
+      var en = false; try { en = localStorage.getItem('pf-lang') === 'en'; } catch (e) {}
+      p = document.createElement('div'); p.className = 'pf-offline';
+      p.textContent = en ? 'You are offline. Saved pages still work.' : 'أنت أوفلاين. الصفحات المحفوظة لسه شغالة.';
+      p.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:200;background:#111622;color:#fbbf24;border:1px solid rgb(251 191 36 / .4);padding:6px 14px;border-radius:999px;font:600 13px system-ui,sans-serif;pointer-events:none;white-space:nowrap';
+      document.body.appendChild(p);
+    }
+    window.addEventListener('online', st); window.addEventListener('offline', st); window.addEventListener('load', st);
+  })();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
