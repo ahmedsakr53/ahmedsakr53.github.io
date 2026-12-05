@@ -2377,3 +2377,8 @@ body.pf-acad-world .pf-acad-meta i.pf-acad-done { background: #fdeedd; color: #b
 body.pf-acad-world .pf-resume { background: #fff; border-color: #f0d6bd; }
 body.pf-acad-world .pf-resume-k { color: #c2410c; }
 html[data-theme="dark"] body.pf-acad-world .pf-resume { background: #28173f; border-color: #46306a; }
+.pf-sn-lv { display: flex; gap: 8px; justify-content: center; margin: 10px 0 4px; }
+.pf-sn-lv button { border: 1px solid var(--ds-hairline); background: rgb(255 255 255 / .06); color: var(--ds-ink); font: inherit; font-size: 14px; padding: 7px 18px; border-radius: 999px; cursor: pointer; }
+.pf-sn-lv button.on { background: linear-gradient(135deg, var(--pf-a1), var(--pf-a2)); color: #081018; border-color: transparent; font-weight: 700; }
+.pf-sn-note { text-align: center; font-size: 12px; color: var(--ds-ink-2); margin: 2px 0 6px; min-height: 0; }
+.pf-sn-note:empty { display: none; }
