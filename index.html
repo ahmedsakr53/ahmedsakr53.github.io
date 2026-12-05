@@ -57,7 +57,7 @@
   window.addEventListener('unhandledrejection', function(){ if (card()) showRetry(); });
 })();
 </script>
-<script src="app.js?v=242"></script>
+<script src="app.js?v=243"></script>
 <script data-goatcounter="https://ahmedsakr53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 (function(){
@@ -143,7 +143,7 @@
     document.body.appendChild(wrap);
   }
 
-  var BUILD = '2026-12-05-170'; var pending = false, dismissed = false, pendingWorker = null;
+  var BUILD = '2026-12-06-171'; var pending = false, dismissed = false, pendingWorker = null;
   function checkBuild(){
     fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
       if (j && j.v && j.v !== BUILD) { pending = true; showUpdate(null); }
