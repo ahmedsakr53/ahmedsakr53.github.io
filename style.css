@@ -2310,7 +2310,10 @@ html[data-theme="dark"] .pf-contact .pf-sc-imo .pf-icon { fill: #0a84ff; }
 @media (max-width: 559px) {
   .pf-shell { margin-top: 0; margin-bottom: 0; border-radius: 0 0 22px 22px; padding: 56px 10px 130px; box-shadow: none; }
   .pf-hero { border-radius: 20px; padding: 26px 14px 24px; margin-bottom: 18px; }
-  .pf-portrait img { width: min(74vw, 290px); height: auto; aspect-ratio: 3 / 4; }
+  .pf-portrait img { width: min(52vw, 200px); height: auto; aspect-ratio: 3 / 4; }
+  .pf-hero-inner { gap: 14px; }
+  .pf-checkup-banner { margin: 12px 4px 0; padding: 12px 14px; gap: 12px; }
+  .pf-checkup-banner .pf-icon { width: 26px; height: 26px; }
 }
 
 .pf-about-more { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
