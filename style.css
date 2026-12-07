@@ -2511,4 +2511,8 @@ html[data-theme="dark"] body.pf-acad-world .pf-resume { background: #28173f; bor
   .pf-name-en { margin-bottom: 4px; }
   .pf-name { margin-bottom: 6px; }
   .pf-role { padding-top: 3px; padding-bottom: 3px; }
+  /* first screen stays clean: floating pills and the update banner only appear after a ~200px scroll */
+  .pf-install-btn, .pf-saqr-fab { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px); transition: opacity .18s ease, transform .18s ease; }
+  body.pf-scrolled .pf-install-btn, body.pf-scrolled .pf-saqr-fab { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+  body:not(.pf-scrolled) .pf-update-toast { display: none; }
 }

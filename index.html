@@ -33,7 +33,7 @@
 <link rel="preload" as="image" href="photos/about-studio-540.webp" type="image/webp" fetchpriority="high">
 <link rel="preconnect" href="https://saqr-ahmed.ahmedsakr5326.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://saqr-ahmed.ahmedsakr5326.workers.dev">
-<link rel="stylesheet" href="style.css?v=140">
+<link rel="stylesheet" href="style.css?v=141">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('pf-theme')||'dark'}catch(e){}document.documentElement.classList.add('pf-gbg-pre')</script>
 </head>
 <body>
@@ -163,10 +163,21 @@
   window.addEventListener('hashchange', function(){ if (pending && !dismissed) showUpdate(pendingWorker); });
   setInterval(function(){ if (pending && !dismissed) showUpdate(pendingWorker); else if (!document.hidden) checkBuild(); }, 45000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) checkBuild(); });
+  (function(){
+    var onScroll = function(){
+      var y = window.scrollY || window.pageYOffset || 0;
+      if (document.body) document.body.classList.toggle('pf-scrolled', y > 200);
+      if (y > 200 && pending && !dismissed) showUpdate(pendingWorker);
+    };
+    window.addEventListener('scroll', onScroll, {passive: true});
+    window.addEventListener('load', onScroll);
+    onScroll();
+  })();
 
   function showUpdate(worker){
     pending = true; if (worker) pendingWorker = worker;
     if (dismissed || document.getElementById('pf-update')) return;
+    if ((window.scrollY || 0) < 200) return;
     var t = document.createElement('div');
     t.id = 'pf-update';
     t.className = 'pf-update-toast';
