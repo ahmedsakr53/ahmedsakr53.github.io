@@ -200,6 +200,41 @@ async function isAdmin(request, env) {
   return adminVerify(getCookie(request, 'saqr_admin_pin'), env.ADMIN_PASSWORD);
 }
 
+
+// ===== Feature flags for new sections (all OFF by default, edited from /admin/features) =====
+const FEAT_DEFAULT = {
+  lab: { on: false, ar: 'مختبر الشبكة', en: 'Network Lab', dar: 'شبكة صغيرة تجربها بنفسك: ضيف أجهزة، اربطهم بخطوط، وابعت باكيت وشوفه ماشي خطوة خطوة.', den: 'Build a small network: add devices, link them, send a packet and watch it travel hop by hop.' },
+  hero: {
+    line: { on: false, ar: 'أكاديمية مجانية وأدوات وألعاب — كل حاجة في مكان واحد.', en: 'A free academy, plus tools and games, all in one place.' },
+    b1: { on: false, ar: 'ابدأ من الأكاديمية', en: 'Start the academy', href: '#/academy' },
+    b2: { on: false, ar: 'الأدوات والألعاب', en: 'Tools and games', href: '#/fun' },
+  },
+  start: { on: false, ar: 'ابدأ من هنا', en: 'Start here' },
+};
+function featStr(v, max) { return typeof v === 'string' ? v.slice(0, max || 160) : ''; }
+function featHref(v) {
+  const h = featStr(v, 120).trim();
+  if (!h) return '';
+  if (/^(#\/|https:\/\/[^\s"'<>]+$)/.test(h)) return h;
+  return '';
+}
+async function featRaw(env) {
+  let raw = null;
+  try { raw = await env.SAQR_CHATS.get('cfg:features', 'json'); } catch { raw = null; }
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const d = FEAT_DEFAULT;
+  const out = {
+    lab: { on: !!((r.lab || {}).on), ar: featStr((r.lab || {}).ar, 60) || d.lab.ar, en: featStr((r.lab || {}).en, 60) || d.lab.en, dar: featStr((r.lab || {}).dar, 200) || d.lab.dar, den: featStr((r.lab || {}).den, 200) || d.lab.den },
+    hero: {
+      line: { on: !!((r.hero || {}).line || {}).on, ar: featStr(((r.hero || {}).line || {}).ar, 120) || d.hero.line.ar, en: featStr(((r.hero || {}).line || {}).en, 120) || d.hero.line.en },
+      b1: { on: !!((r.hero || {}).b1 || {}).on, ar: featStr(((r.hero || {}).b1 || {}).ar, 40) || d.hero.b1.ar, en: featStr(((r.hero || {}).b1 || {}).en, 40) || d.hero.b1.en, href: featHref(((r.hero || {}).b1 || {}).href) || d.hero.b1.href },
+      b2: { on: !!((r.hero || {}).b2 || {}).on, ar: featStr(((r.hero || {}).b2 || {}).ar, 40) || d.hero.b2.ar, en: featStr(((r.hero || {}).b2 || {}).en, 40) || d.hero.b2.en, href: featHref(((r.hero || {}).b2 || {}).href) || d.hero.b2.href },
+    },
+    start: { on: !!((r.start || {}).on), ar: featStr((r.start || {}).ar, 60) || d.start.ar, en: featStr((r.start || {}).en, 60) || d.start.en },
+  };
+  return out;
+}
+
 async function kvConfig(env) {
   const keys = ['cfg:saqr', 'cfg:checkup', 'cfg:banner', 'cfg:palette', 'cfg:appearance', 'cfg:name_ar', 'cfg:name_en', 'cfg:saqr_name', 'admin:lastseen'];
   const v = await Promise.all(keys.map((k) => env.SAQR_CHATS.get(k)));
@@ -410,6 +445,55 @@ function adminLoginPage(withError) {
 }
 
 const SESSION_GUARD = "(function(){try{if(location.search.indexOf('s=1')>-1){sessionStorage.setItem('adm','1');history.replaceState(null,'','/admin');}else if(!sessionStorage.getItem('adm')){location.replace('/admin/logout');}}catch(e){}})();";
+
+
+function adminFeaturesHtml(f) {
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const row = (label, name, val, ph) => '<label class="f"><span>' + label + '</span><input name="' + name + '" value="' + esc(val) + '" placeholder="' + esc(ph || '') + '"></label>';
+  const chk = (label, name, on) => '<label class="c"><input type="checkbox" name="' + name + '"' + (on ? ' checked' : '') + '><span>' + label + '</span></label>';
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>إضافات الموقع</title><style>'
+    + ':root{--teal:#22d3ee;--bg:#0b1220;--card:#111a2b;--ink:#e8edf7;--mut:#93a1bd;--hair:#26324a}*{box-sizing:border-box;margin:0;padding:0}'
+    + 'body{font-family:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:18px 14px 60px;line-height:1.6}'
+    + 'h1{font-size:19px;margin-bottom:4px}.sub{color:var(--mut);font-size:13px;margin-bottom:18px}'
+    + 'section{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:16px;margin-bottom:14px}'
+    + 'h2{font-size:15px;margin-bottom:10px;color:var(--teal)}'
+    + '.c{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;margin-bottom:12px}'
+    + '.c input{width:18px;height:18px;accent-color:var(--teal)}'
+    + '.f{display:block;margin-bottom:10px}.f span{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}'
+    + '.f input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--hair);background:#0d1524;color:var(--ink);font:inherit;font-size:13.5px}'
+    + '.f input:focus{outline:2px solid var(--teal);outline-offset:1px}'
+    + 'button{width:100%;padding:14px;border:0;border-radius:13px;background:var(--teal);color:#04121d;font:inherit;font-weight:800;font-size:15px;cursor:pointer}'
+    + '#msg{margin-top:10px;font-size:13px;text-align:center;min-height:18px}'
+    + 'a.back{display:block;text-align:center;margin-top:16px;color:var(--teal);font-size:13px;text-decoration:none}'
+    + '</style></head><body><h1>إضافات الموقع</h1><p class="sub">كل حاجة هنا مقفولة من الأول. شغّل اللي عايزه واحفظ.</p><form id="f">'
+    + '<section><h2>مختبر الشبكة</h2>' + chk('تشغيل مختبر الشبكة (بيظهر في «المزيد» على /#/lab)', 'lab.on', f.lab.on)
+    + row('العنوان بالعربي', 'lab.ar', f.lab.ar) + row('Title (English)', 'lab.en', f.lab.en)
+    + row('الوصف بالعربي', 'lab.dar', f.lab.dar) + row('Description (English)', 'lab.den', f.lab.den) + '</section>'
+    + '<section><h2>الهيرو</h2>' + chk('إظهار سطر «الموقع بيعمل إيه»', 'hero.line.on', f.hero.line.on)
+    + row('السطر بالعربي', 'hero.line.ar', f.hero.line.ar) + row('Line (English)', 'hero.line.en', f.hero.line.en)
+    + '<h2 style="margin-top:14px">الزر الأول</h2>' + chk('إظهار الزر الأول', 'hero.b1.on', f.hero.b1.on)
+    + row('نص الزر بالعربي', 'hero.b1.ar', f.hero.b1.ar) + row('Button text (English)', 'hero.b1.en', f.hero.b1.en) + row('اللينك', 'hero.b1.href', f.hero.b1.href, '#/academy')
+    + '<h2 style="margin-top:14px">الزر التاني</h2>' + chk('إظهار الزر التاني', 'hero.b2.on', f.hero.b2.on)
+    + row('نص الزر بالعربي', 'hero.b2.ar', f.hero.b2.ar) + row('Button text (English)', 'hero.b2.en', f.hero.b2.en) + row('اللينك', 'hero.b2.href', f.hero.b2.href, '#/fun') + '</section>'
+    + '<section><h2>شريط «ابدأ من هنا»</h2>' + chk('إظهار الشريط في الرئيسية', 'start.on', f.start.on)
+    + row('نص الشريط بالعربي', 'start.ar', f.start.ar) + row('Bar text (English)', 'start.en', f.start.en) + '</section>'
+    + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
+    + '<script>(function(){var f=document.getElementById("f"),m=document.getElementById("msg");'
+    + 'f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f),g=function(n){var v=d.get(n);return v==null?"":String(v)};'
+    + 'var body={lab:{on:!!d.get("lab.on"),ar:g("lab.ar"),en:g("lab.en"),dar:g("lab.dar"),den:g("lab.den")},'
+    + 'hero:{line:{on:!!d.get("hero.line.on"),ar:g("hero.line.ar"),en:g("hero.line.en")},'
+    + 'b1:{on:!!d.get("hero.b1.on"),ar:g("hero.b1.ar"),en:g("hero.b1.en"),href:g("hero.b1.href")},'
+    + 'b2:{on:!!d.get("hero.b2.on"),ar:g("hero.b2.ar"),en:g("hero.b2.en"),href:g("hero.b2.href")}},'
+    + 'start:{on:!!d.get("start.on"),ar:g("start.ar"),en:g("start.en")}};'
+    + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
+    + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
+}
+
+async function handleAdminFeatures(request, env) {
+  if (!(await isAdmin(request, env))) return Response.redirect(new URL('/admin', request.url).toString(), 302);
+  const f = await featRaw(env);
+  return new Response(adminFeaturesHtml(f), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
 
 async function handleAdminPage(request, env, url) {
   if (!env.ADMIN_PASSWORD) return new Response('Not found', { status: 404 });
@@ -1010,6 +1094,44 @@ async function handleAdminApi(request, env, ctx, url) {
   if (!env.ADMIN_PASSWORD) return new Response('Not found', { status: 404 });
   if (!(await isAdmin(request, env))) return Response.json({ ok: false, error: 'auth' }, { status: 401 });
 
+  if (url.pathname === '/admin/api/features' && request.method === 'GET') {
+    return Response.json({ ok: true, features: await featRaw(env) });
+  }
+  if (url.pathname === '/admin/api/features' && request.method === 'POST') {
+    let b;
+    try { b = await request.json(); } catch { return Response.json({ ok: false }, { status: 400 }); }
+    const cur = await featRaw(env);
+    const pick = (src, base) => {
+      const o = src && typeof src === 'object' ? src : {};
+      return {
+        on: typeof o.on === 'boolean' ? o.on : base.on,
+        ar: typeof o.ar === 'string' && o.ar.trim() ? o.ar.trim().slice(0, 120) : base.ar,
+        en: typeof o.en === 'string' && o.en.trim() ? o.en.trim().slice(0, 120) : base.en,
+      };
+    };
+    const labBase = { on: cur.lab.on, ar: cur.lab.ar, en: cur.lab.en };
+    const lab = pick(b.lab, labBase);
+    lab.dar = typeof (b.lab || {}).dar === 'string' && b.lab.dar.trim() ? b.lab.dar.trim().slice(0, 200) : cur.lab.dar;
+    lab.den = typeof (b.lab || {}).den === 'string' && b.lab.den.trim() ? b.lab.den.trim().slice(0, 200) : cur.lab.den;
+    const hb = b.hero || {};
+    const hero = {
+      line: pick(hb.line, cur.hero.line),
+      b1: Object.assign(pick(hb.b1, cur.hero.b1), { href: featHref(hb.b1 && hb.b1.href) || cur.hero.b1.href }),
+      b2: Object.assign(pick(hb.b2, cur.hero.b2), { href: featHref(hb.b2 && hb.b2.href) || cur.hero.b2.href }),
+    };
+    const start = pick(b.start, cur.start);
+    const out = { lab, hero, start };
+    await env.SAQR_CHATS.put('cfg:features', JSON.stringify(out));
+    const on = [];
+    if (lab.on !== cur.lab.on) on.push(lab.on ? 'مختبر الشبكة اتفتح' : 'مختبر الشبكة اتقفل');
+    if (hero.line.on !== cur.hero.line.on) on.push(hero.line.on ? 'سطر الهيرو الجديد ظهر' : 'سطر الهيرو اتشال');
+    if (hero.b1.on !== cur.hero.b1.on) on.push(hero.b1.on ? 'زر الهيرو الأول ظهر' : 'زر الهيرو الأول اتشال');
+    if (hero.b2.on !== cur.hero.b2.on) on.push(hero.b2.on ? 'زر الهيرو التاني ظهر' : 'زر الهيرو التاني اتشال');
+    if (start.on !== cur.start.on) on.push(start.on ? 'شريط «ابدأ من هنا» ظهر' : 'شريط «ابدأ من هنا» اتشال');
+    (on.length ? on : ['إعدادات الإضافات الجديدة اتحدّثت']).forEach((c) => logActivity(env, ctx, 'config', c));
+    return Response.json({ ok: true, features: await featRaw(env) });
+  }
+
   if (url.pathname === '/admin/api/config' && request.method === 'GET') {
     return Response.json({ ok: true, config: await kvConfig(env) });
   }
@@ -1510,7 +1632,7 @@ async function handleAcademyPublic(env, origin) {
 async function handleStatus(env, origin) {
   const cfg = await kvConfig(env);
   return Response.json(
-    { saqr: cfg.saqr, checkup: cfg.checkup, banner: cfg.banner, palette: cfg.palette, appearance: cfg.appearance, name_ar: cfg.name_ar, name_en: cfg.name_en, saqr_name: cfg.saqr_name, academy: (await academyRaw(env)).enabled },
+    { saqr: cfg.saqr, checkup: cfg.checkup, banner: cfg.banner, palette: cfg.palette, appearance: cfg.appearance, name_ar: cfg.name_ar, name_en: cfg.name_en, saqr_name: cfg.saqr_name, academy: (await academyRaw(env)).enabled, features: await featRaw(env) },
     { headers: { ...corsHeaders(origin), 'cache-control': 'no-store' } },
   );
 }
@@ -2247,6 +2369,7 @@ export default {
       return Response.json({ ok: true }, { headers: corsHeaders(origin) });
     }
     if (url.pathname === '/admin') return handleAdminPage(request, env, url);
+    if (url.pathname === '/admin/features') return handleAdminFeatures(request, env);
     if (url.pathname === '/admin/') return handleAdminPage(request, env, url);
     if (url.pathname === '/admin/pin' && request.method === 'POST') return handleAdminPin(request, env, ctx);
     if (url.pathname === '/admin/otp' && request.method === 'POST') return handleAdminOtp(request, env, ctx);

@@ -597,6 +597,10 @@
     document.body.insertBefore(bar, document.body.firstChild);
   }
   var cfgNameEn = '';
+  var PF_FEAT = null, PF_FEAT_DRAWN = 0;
+  try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window.PF_FEAT_SEED) { PF_FEAT = window.PF_FEAT_SEED; PF_FEAT_DRAWN = 1; } } catch (e) {}
+  function feat(k) { return (PF_FEAT && PF_FEAT[k]) || null; }
+  function labOn() { var f = feat('lab'); return !!(f && f.on); }
   pfFetch(SAQR_WORKER_URL.replace(/\/chat$/, '/chat/status'), null, 8000)
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (cfg) {
@@ -606,6 +610,10 @@
         if (cfg.checkup === false) document.body.classList.add('pf-hide-checkup');
         if (cfg.academy === false) document.body.classList.add('pf-hide-academy');
         if (cfg.banner) pfShowBanner(String(cfg.banner));
+        if (cfg.features && typeof cfg.features === 'object') {
+          PF_FEAT = cfg.features;
+          if (!PF_FEAT_DRAWN) { PF_FEAT_DRAWN = 1; try { render(); } catch (e) {} }
+        }
         if (cfg.palette && cfg.palette !== 'teal') document.body.setAttribute('data-palette', String(cfg.palette));
         if (cfg.appearance === 'dark' || cfg.appearance === 'light') {
           var storedTheme = null;
@@ -650,7 +658,14 @@
   }
 
   function renderHome(t) {
-    return '<div class="pf-page"><div class="pf-hero">' +
+    var st = feat('start');
+    var startBar = (st && st.on)
+      ? '<div class="pf-startbar" id="pf-startbar"><span class="pf-startbar-t">' + esc(lang === 'ar' ? st.ar : st.en) + '</span>' +
+        '<a class="pf-startbar-a" href="' + esc((feat('hero') && feat('hero').b1 && feat('hero').b1.href) || '#/academy') + '">' + esc(lang === 'ar' ? 'الأكاديمية' : 'Academy') + '</a>' +
+        '<a class="pf-startbar-a" href="' + esc((feat('hero') && feat('hero').b2 && feat('hero').b2.href) || '#/fun') + '">' + esc(lang === 'ar' ? 'الأدوات' : 'Tools') + '</a>' +
+        '<button type="button" class="pf-startbar-x" id="pf-startbar-x" aria-label="' + esc(lang === 'ar' ? 'إغلاق' : 'Close') + '">\u00d7</button></div>'
+      : '';
+    return '<div class="pf-page">' + startBar + '<div class="pf-hero">' +
       '<div class="pf-hero-glow pf-glow-a"></div><div class="pf-hero-glow pf-glow-b"></div>' +
       '<div class="pf-hero-inner">' +
       '<div class="pf-portrait"><img src="photos/about-studio-540.webp" width="250" height="330" decoding="async" alt="' + esc(t.heroAlt) + '" fetchpriority="high"></div>' +
@@ -659,6 +674,17 @@
       '<div class="pf-name-en">' + (cfgNameEn ? esc(cfgNameEn) : 'ENG. AHMED MOKHTAR AWAD <span class="pf-nick-en">SAKR</span>') + '</div>' +
       '<h1 class="pf-name"><span class="pf-eng">' + esc(t.engPrefix) + '</span> ' + esc(t.nameAr) + ' <span class="pf-nickwrap"><span class="pf-nick">صقر</span> <span class="pf-verified" title="' + esc(t.verifiedTitle) + '" role="img" aria-label="' + esc(t.verifiedTitle) + '">' + icon('verified') + '</span></span></h1>' +
       '<div class="pf-role"><bdi>' + esc(t.role) + '</bdi></div>' +
+      (function () {
+        var h = feat('hero') || {};
+        var line = h.line && h.line.on ? '<p class="pf-hero-line">' + esc(lang === 'ar' ? h.line.ar : h.line.en) + '</p>' : '';
+        var btns = '';
+        ['b1', 'b2'].forEach(function (k, i) {
+          var b = h[k];
+          if (!b || !b.on) return;
+          btns += '<a class="pf-btn pf-btn-xl ' + (i === 0 ? 'pf-btn-primary' : 'pf-btn-ghost') + '" href="' + esc(b.href) + '">' + icon(i === 0 ? 'navCap' : 'navPad') + esc(lang === 'ar' ? b.ar : b.en) + '</a>';
+        });
+        return line + (btns ? '<div class="pf-cta-main">' + btns + '</div>' : '');
+      })() +
       '<div class="pf-purpose-label">' + esc(t.purposeTitle) + '</div><p class="pf-tagline">' + esc(t.tagline) + '</p>' +
       '<div class="pf-chips">' + t.chips.map(function (c) { return '<span class="pf-chip">' + esc(c) + '</span>'; }).join('') + '</div>' +
       '<div class="pf-cta">' +
@@ -1153,7 +1179,7 @@
 
   function currentRoute() {
     var h = location.hash || '#/';
-    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/new' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
+    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/new' && h !== '#/lab' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
     return h;
   }
 
@@ -1241,6 +1267,18 @@
       sc.onerror = function () { var h = document.getElementById('pf-new-acad'); if (h) h.textContent = ar ? 'مش قادرين نحمّل الجديد. جرّب تاني.' : 'Could not load what is new. Try again.'; };
       document.head.appendChild(sc);
     }
+  }
+
+  function loadLab() {
+    var el = document.getElementById('pf-lab'); if (!el) return;
+    var ar = lang === 'ar', f = feat('lab') || {};
+    try { el.insertAdjacentHTML('beforebegin', pageHead('LAB', (ar ? f.ar : f.en) || (ar ? 'مختبر الشبكة' : 'Network Lab')) + '<p class="pf-para">' + esc((ar ? f.dar : f.den) || '') + '</p>'); } catch (e) {}
+    var go = function () { if (window.pfLab) window.pfLab.mount(el, ar); };
+    if (window.pfLab) return go();
+    var sc = document.createElement('script'); sc.src = 'lab.js?v=1';
+    sc.onload = go;
+    sc.onerror = function () { el.textContent = ar ? 'مش قادرين نحمّل المختبر. جرّب تاني.' : 'Could not load the lab. Try again.'; };
+    document.head.appendChild(sc);
   }
 
   function acadPrefetch() { var u = 'academy.js?v=96'; if (window.pfAcademy || document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.appendChild(l); }
@@ -1530,11 +1568,13 @@
     var moreItems = [
       { href: '#/fun', icon: 'fun', label: ar0 ? 'الألعاب والترفيه' : 'Games & fun' },
       { href: '#/new', icon: 'navGrid', label: ar0 ? 'جديد' : "What's new" },
+      (labOn() ? { href: '#/lab', icon: 'navGlobe', label: esc((feat('lab') && (ar0 ? feat('lab').ar : feat('lab').en)) || (ar0 ? 'مختبر الشبكة' : 'Network Lab')) } : null),
       { href: navPaths[1], icon: navIcons[1], label: t.nav[1] },
       { href: navPaths[2], icon: navIcons[2], label: t.nav[2] },
       { href: '#/checkup', icon: 'navShield', label: t.checkupTitle },
       { href: '#/map', icon: 'navGlobe', label: ar0 ? 'خريطة الزوار' : 'Visitor map' }
     ];
+    moreItems = moreItems.filter(Boolean);
     if (window.pfTrendHidden) moreItems = moreItems.filter(function (m) { return !m.trend; });
     var moreActive = moreItems.some(function (m) { return m.href === nr || (m.href === '#/fun' && (route === '#/podcast' || route === '#/trend' || route.indexOf('#/pod-') === 0 || route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/studio' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0); });
     var moreLabel = ar0 ? 'المزيد' : 'More';
@@ -1582,6 +1622,7 @@
     else if (route === '#/qr') page = '<div class="pf-page" id="pf-qr"></div>';
     else if (route === '#/games') page = renderGamesPage();
     else if (route === '#/trend') page = '<div class="pf-page">' + '<a class="pf-g-exit pf-x-trd" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a>' + pageHead('TREND', lang === 'ar' ? 'تريند' : 'Trend') + '<p class="pf-para">' + esc(lang === 'ar' ? 'أدوات سريعة وممتعة لحسابك واسمك. كل حاجة بتشتغل على جهازك.' : 'Quick fun tools for your profile and name. Everything runs on your device.') + '</p><div id="pf-trend"></div></div>';
+    else if (route === '#/lab') page = labOn() ? '<div class="pf-page" id="pf-lab"></div>' : renderHome(t);
     else if (route === '#/new') page = '<div class="pf-page" id="pf-new"></div>';
     else if (route === '#/contact') page = renderContact(t);
     else if (route.indexOf('#/academy') === 0) page = '<div class="pf-page" id="pf-acad"></div>';
@@ -1609,6 +1650,8 @@
     if (route === '#/podcast' || route.indexOf('#/pod-') === 0) { funCss(function () {}); var podOnly = route === '#/podcast' ? '' : route.slice(6); var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar', podOnly); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=6'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
     if (route === '#/fun') wireFun();
     if (route === '#/new') loadNew();
+    if (route === '#/') wireStartbar();
+    if (route === '#/lab') loadLab();
     if (route.indexOf('#/academy') === 0) loadAcademy(route);
     if (route === '#/certifications' || route === '#/projects') funCss(function () {});
     if (route === '#/projects') loadProjExtra();
@@ -1664,9 +1707,17 @@
     }
   } catch (e3) {}
 
+  function wireStartbar() {
+    var b = document.getElementById('pf-startbar'); if (!b) return;
+    try { if (localStorage.getItem('pf-startbar') === '0') { b.hidden = true; return; } } catch (e) {}
+    var x = document.getElementById('pf-startbar-x');
+    if (x) x.addEventListener('click', function () { b.hidden = true; try { localStorage.setItem('pf-startbar', '0'); } catch (e) {} });
+  }
+
   function setupReveal() {
-    var els = document.querySelectorAll('.pf-card, .pf-fact, .pf-lang, .pf-skill, .pf-timeline-item, .pf-contact .pf-btn, .pf-pagehead, .pf-para, .pf-h3, .pf-closing');
     if (!('IntersectionObserver' in window)) return;
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+    var els = document.querySelectorAll('.pf-card, .pf-fact, .pf-lang, .pf-skill, .pf-timeline-item, .pf-contact .pf-btn, .pf-pagehead, .pf-para, .pf-h3, .pf-closing, .pf-hero-line, .pf-cta-main, .pf-startbar');
     var dirs = ['pf-reveal-l', 'pf-reveal-r', 'pf-reveal-b'];
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
