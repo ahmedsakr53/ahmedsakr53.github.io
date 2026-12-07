@@ -95,7 +95,7 @@
     setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
     // Academy data arrives after first paint on a cold start: rebuild once when it lands.
     if (!window.pfAcademy) {
-      var sc = document.createElement('script'); sc.src = 'academy.js?v=95';
+      var sc = document.createElement('script'); sc.src = 'academy.js?v=96';
       sc.onload = function () { if (document.getElementById('pf-sr')) { idx = build(X); draw(); } };
       document.head.appendChild(sc);
     }

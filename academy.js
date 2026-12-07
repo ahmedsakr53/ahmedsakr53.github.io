@@ -309,5 +309,17 @@
       li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
     });
   }
-  window.pfAcademy = { render: render, wire: wire, tracks: TRACKS };
+  function latest(cfg) {
+    var save = CFG; if (cfg) CFG = cfg;
+    var out = [];
+    TRACKS.forEach(function (t) {
+      if (!visible(t)) return;
+      var lv = liveList(t); if (!lv.length) return;
+      var last = lv[lv.length - 1], p = prog(t.id);
+      out.push({ id: t.id, ar: t.ar, en: t.en, live: lv.length, done: p.length, lastAr: t.eps[last][0], lastEn: t.eps[last][1] });
+    });
+    CFG = save;
+    return out.reverse();
+  }
+  window.pfAcademy = { render: render, wire: wire, tracks: TRACKS, latest: latest };
 })();

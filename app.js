@@ -1153,7 +1153,7 @@
 
   function currentRoute() {
     var h = location.hash || '#/';
-    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
+    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/new' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
     return h;
   }
 
@@ -1206,7 +1206,44 @@
   }
 
   var acadCfg;
-  function acadPrefetch() { var u = 'academy.js?v=95'; if (window.pfAcademy || document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.appendChild(l); }
+  function newNum(x) { return lang === 'ar' ? String(x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }) : String(x); }
+  function loadNew() {
+    var el = document.getElementById('pf-new'); if (!el) return;
+    var ar = lang === 'ar';
+    var chip = function (href, ic, label) { return '<a class="pf-new-chip" href="' + href + '">' + icon(ic) + '<span>' + esc(label) + '</span></a>'; };
+    el.innerHTML = pageHead('NEW', ar ? 'جديد' : "What's new") +
+      '<p class="pf-para">' + esc(ar ? 'آخر اللي نزل في عالم صقر، كله في صفحة واحدة.' : 'The latest on Sakr World, all in one page.') + '</p>' +
+      '<h3 class="pf-new-h">' + esc(ar ? 'صقر أكاديمي' : 'Sakr Academy') + '</h3>' +
+      '<div class="pf-new-list" id="pf-new-acad"><p class="pf-new-wait">' + esc(ar ? 'لحظة...' : 'One moment...') + '</p></div>' +
+      '<h3 class="pf-new-h">' + esc(ar ? 'أدوات وألعاب' : 'Tools and games') + '</h3>' +
+      '<div class="pf-new-chips">' + chip('#/games', 'navPad', ar ? 'الألعاب' : 'Games') + chip('#/fun', 'navGrid', ar ? 'كل الأدوات' : 'All tools') + chip('#/academy', 'navCap', ar ? 'كل المسارات' : 'All tracks') + '</div>';
+    var draw = function (cfg) {
+      var host = document.getElementById('pf-new-acad'); if (!host) return;
+      if (cfg && cfg.enabled === false) { host.innerHTML = '<p class="pf-new-wait">' + esc(ar ? 'صقر أكاديمي بيتجهّز.' : 'Sakr Academy is getting ready.') + '</p>'; return; }
+      var items = (window.pfAcademy && window.pfAcademy.latest) ? window.pfAcademy.latest(cfg || null) : [];
+      if (!items.length) { host.innerHTML = '<p class="pf-new-wait">' + esc(ar ? 'الحلقات جاية قريب.' : 'Episodes are coming soon.') + '</p>'; return; }
+      host.innerHTML = items.map(function (t) {
+        var pr = t.done ? (ar ? 'خلصت ' + newNum(t.done) + ' من ' + newNum(t.live) : t.done + ' of ' + t.live + ' done') : (ar ? 'لسه ما بدأتش' : 'Not started');
+        return '<a class="pf-new-item" href="#/academy/' + t.id + '">' +
+          '<span class="pf-new-ico">' + icon('navCap') + '</span>' +
+          '<span class="pf-new-tx"><b>' + esc(ar ? t.ar : t.en) + '</b>' +
+          '<small>' + esc(ar ? 'آخر حلقة: ' + t.lastAr : 'Latest: ' + t.lastEn) + '</small></span>' +
+          '<span class="pf-new-meta"><i>' + esc(pr) + '</i><i class="pf-new-go">' + esc(ar ? 'افتح' : 'Open') + '</i></span></a>';
+      }).join('');
+    };
+    var go = function () {
+      fetch(SAQR_WORKER_URL.replace(/\/chat$/, '/academy/config')).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(draw);
+    };
+    if (window.pfAcademy && window.pfAcademy.latest) go();
+    else {
+      var sc = document.createElement('script'); sc.src = 'academy.js?v=96';
+      sc.onload = go;
+      sc.onerror = function () { var h = document.getElementById('pf-new-acad'); if (h) h.textContent = ar ? 'مش قادرين نحمّل الجديد. جرّب تاني.' : 'Could not load what is new. Try again.'; };
+      document.head.appendChild(sc);
+    }
+  }
+
+  function acadPrefetch() { var u = 'academy.js?v=96'; if (window.pfAcademy || document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.appendChild(l); }
   document.addEventListener('pointerdown', function (e) { var a = e.target.closest && e.target.closest('a[href="#/academy"]'); if (a) acadPrefetch(); }, { passive: true });
   window.addEventListener('load', function () { setTimeout(acadPrefetch, 5000); });
   function loadAcademy(route) {
@@ -1227,7 +1264,7 @@
     if (host0 && !window.pfAcademy) host0.innerHTML = '<div class="pf-g-skel"><i></i><span>' + (lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…') + '</span></div>';
     var jsP = window.pfAcademy ? Promise.resolve() : new Promise(function (res) {
       var sc = document.createElement('script');
-      sc.src = 'academy.js?v=95';
+      sc.src = 'academy.js?v=96';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
@@ -1492,6 +1529,7 @@
     var mainIdx = [0, 5, 6];
     var moreItems = [
       { href: '#/fun', icon: 'fun', label: ar0 ? 'الألعاب والترفيه' : 'Games & fun' },
+      { href: '#/new', icon: 'navGrid', label: ar0 ? 'جديد' : "What's new" },
       { href: navPaths[1], icon: navIcons[1], label: t.nav[1] },
       { href: navPaths[2], icon: navIcons[2], label: t.nav[2] },
       { href: '#/checkup', icon: 'navShield', label: t.checkupTitle },
@@ -1544,6 +1582,7 @@
     else if (route === '#/qr') page = '<div class="pf-page" id="pf-qr"></div>';
     else if (route === '#/games') page = renderGamesPage();
     else if (route === '#/trend') page = '<div class="pf-page">' + '<a class="pf-g-exit pf-x-trd" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a>' + pageHead('TREND', lang === 'ar' ? 'تريند' : 'Trend') + '<p class="pf-para">' + esc(lang === 'ar' ? 'أدوات سريعة وممتعة لحسابك واسمك. كل حاجة بتشتغل على جهازك.' : 'Quick fun tools for your profile and name. Everything runs on your device.') + '</p><div id="pf-trend"></div></div>';
+    else if (route === '#/new') page = '<div class="pf-page" id="pf-new"></div>';
     else if (route === '#/contact') page = renderContact(t);
     else if (route.indexOf('#/academy') === 0) page = '<div class="pf-page" id="pf-acad"></div>';
     else page = renderHome(t);
@@ -1569,6 +1608,7 @@
     if (route.indexOf('#/g/') === 0) loadGame(route.slice(4));
     if (route === '#/podcast' || route.indexOf('#/pod-') === 0) { funCss(function () {}); var podOnly = route === '#/podcast' ? '' : route.slice(6); var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar', podOnly); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=6'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
     if (route === '#/fun') wireFun();
+    if (route === '#/new') loadNew();
     if (route.indexOf('#/academy') === 0) loadAcademy(route);
     if (route === '#/certifications' || route === '#/projects') funCss(function () {});
     if (route === '#/projects') loadProjExtra();
