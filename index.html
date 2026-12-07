@@ -33,7 +33,8 @@
 <link rel="preload" as="image" href="photos/about-studio-540.webp" type="image/webp" fetchpriority="high">
 <link rel="preconnect" href="https://saqr-ahmed.ahmedsakr5326.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://saqr-ahmed.ahmedsakr5326.workers.dev">
-<link rel="stylesheet" href="style.css?v=141">
+<meta name="pf-build" content="2026-12-07-179">
+<link rel="stylesheet" href="style.css?v=142">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('pf-theme')||'dark'}catch(e){}document.documentElement.classList.add('pf-gbg-pre')</script>
 </head>
 <body>
@@ -143,10 +144,16 @@
     document.body.appendChild(wrap);
   }
 
-  var BUILD = '2026-12-07-173'; var pending = false, dismissed = false, pendingWorker = null;
+  var BUILD = (document.querySelector('meta[name="pf-build"]') || {}).content || '2026-12-07-179';
+  var pending = false, dismissed = false, pendingWorker = null, latestVer = null;
+  function updatedTo(){ try { return localStorage.getItem('pf-updated-to') || ''; } catch (e) { return ''; } }
   function checkBuild(){
     fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
-      if (j && j.v && j.v !== BUILD) { pending = true; showUpdate(null); }
+      if (!j || !j.v) return;
+      // same build, or a build the user already updated to: nothing to do
+      if (j.v === BUILD) { try { if (updatedTo() && updatedTo() !== BUILD) localStorage.removeItem('pf-updated-to'); } catch (e) {} return; }
+      if (j.v === updatedTo()) return;
+      latestVer = j.v; pending = true; showUpdate(null);
     }).catch(function(){});
   }
   var reloading = false;
@@ -187,7 +194,7 @@
     btn.className = 'pf-update-btn';
     btn.type = 'button';
     btn.textContent = s('refresh');
-    btn.addEventListener('click', function(){ btn.disabled = true; btn.textContent = '...'; try { if (worker && worker.state === 'installed') worker.postMessage('SKIP_WAITING'); } catch (e) {} hardRefresh(); });
+    btn.addEventListener('click', function(){ btn.disabled = true; btn.textContent = '...'; try { if (latestVer) localStorage.setItem('pf-updated-to', latestVer); } catch (e) {} try { if (worker && worker.state === 'installed') worker.postMessage('SKIP_WAITING'); } catch (e) {} hardRefresh(); });
     var x = document.createElement('button');
     x.type = 'button'; x.className = 'pf-update-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '\u00d7';
     x.addEventListener('click', function(){ dismissed = true; t.remove(); document.body.classList.remove('pf-toast-on'); });

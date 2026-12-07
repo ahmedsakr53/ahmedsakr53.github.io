@@ -1,4 +1,4 @@
-var CACHE = 'pf-v7';
+var CACHE = 'pf-v8';
 var WAIT_MS = 5000; // slow network: fall back to the saved copy after this long
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('message', function (e) { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
