@@ -1777,9 +1777,9 @@ body.pf-not-home .pf-fabs .pf-lang-toggle { display: none; }
 .pf-switch a .pf-icon { width: 16px; height: 16px; fill: currentColor; }
 .pf-sw-site { background: rgb(255 255 255 / .86); color: #0e7490; }
 html[data-theme="dark"] .pf-sw-site { background: rgb(17 22 34 / .86); color: #9ef0fb; }
-.pf-sw-acad { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; border-color: transparent !important; box-shadow: 0 6px 18px rgb(239 68 68 / .3); }
+.pf-sw-acad { background: linear-gradient(135deg, var(--pf-a1), var(--pf-a3)); color: var(--pf-on-a1); border-color: transparent !important; box-shadow: 0 6px 18px rgba(var(--pf-a1-rgb), .3); }
 .pf-switch a.pf-sw-on { outline: 2px solid var(--pf-a1); outline-offset: 1px; }
-.pf-sw-acad.pf-sw-on { outline-color: #fff; }
+.pf-sw-acad.pf-sw-on { outline-color: var(--pf-on-a1); }
 .pf-install-btn { top: auto !important; bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; left: 12px !important; }
 @media (max-width: 380px) { .pf-switch a { padding: 0 10px; font-size: 12px; } }
 body.pf-hide-academy .pf-sw-acad { display: none; }
@@ -2493,4 +2493,14 @@ html[data-theme="dark"] body.pf-acad-world .pf-resume { background: #28173f; bor
 .pf-startbar { border-inline-start: 3px solid rgba(var(--pf-warm-rgb), .5); }
 @media (prefers-reduced-motion: reduce) {
   .pf-reveal, .pf-reveal-l, .pf-reveal-r, .pf-reveal-b { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* v176: floating pills stay in the strip above the bottom nav, clear of the hero photo and text */
+@media (max-width: 559px) {
+  .pf-install-btn { top: auto !important; bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; left: auto !important; right: auto !important; inset-inline-start: 12px !important; font-size: 12px; padding: 9px 13px; box-shadow: 0 6px 18px rgba(var(--pf-a1-rgb), .3); }
+  .pf-saqr-fab { top: auto !important; bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; font-size: .8rem; gap: 4px; padding: 9px 8px 9px 11px; border-start-start-radius: 12px; border-end-start-radius: 12px; box-shadow: -4px 6px 16px rgb(14 138 158 / .32); }
+  .pf-update-toast { left: 10px; right: 10px; inset-inline: 10px; transform: none; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; justify-content: center; border-radius: 14px; padding: 10px 12px; gap: 8px; font-size: 12px; }
+  body.pf-toast-on .pf-saqr-fab { display: none; }
+  .pf-update-btn { font-size: 12px; padding: 6px 11px; }
+  body.pf-toast-on .pf-install-btn { display: none; }
 }

@@ -33,7 +33,7 @@
 <link rel="preload" as="image" href="photos/about-studio-540.webp" type="image/webp" fetchpriority="high">
 <link rel="preconnect" href="https://saqr-ahmed.ahmedsakr5326.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://saqr-ahmed.ahmedsakr5326.workers.dev">
-<link rel="stylesheet" href="style.css?v=138">
+<link rel="stylesheet" href="style.css?v=139">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('pf-theme')||'dark'}catch(e){}document.documentElement.classList.add('pf-gbg-pre')</script>
 </head>
 <body>
@@ -179,11 +179,18 @@
     btn.addEventListener('click', function(){ btn.disabled = true; btn.textContent = '...'; try { if (worker && worker.state === 'installed') worker.postMessage('SKIP_WAITING'); } catch (e) {} hardRefresh(); });
     var x = document.createElement('button');
     x.type = 'button'; x.className = 'pf-update-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '\u00d7';
-    x.addEventListener('click', function(){ dismissed = true; t.remove(); });
+    x.addEventListener('click', function(){ dismissed = true; t.remove(); document.body.classList.remove('pf-toast-on'); });
     t.appendChild(span);
     t.appendChild(btn);
     t.appendChild(x);
     document.body.appendChild(t);
+    document.body.classList.add('pf-toast-on');
+    setTimeout(function(){
+      if (dismissed) return;
+      dismissed = true;
+      try { t.remove(); } catch (e) {}
+      document.body.classList.remove('pf-toast-on');
+    }, 9000);
   }
 
   (function () {
