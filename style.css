@@ -2503,4 +2503,12 @@ html[data-theme="dark"] body.pf-acad-world .pf-resume { background: #28173f; bor
   body.pf-toast-on .pf-saqr-fab { display: none; }
   .pf-update-btn { font-size: 12px; padding: 6px 11px; }
   body.pf-toast-on .pf-install-btn { display: none; }
+  /* keep the hero role line (Junior Cybersecurity Analyst ...) clear of the floating strip */
+  .pf-startbar { margin-bottom: 8px; }
+  .pf-hero { padding-top: 8px; }
+  .pf-portrait { margin-bottom: 8px; }
+  .pf-brandline { margin-bottom: 3px; }
+  .pf-name-en { margin-bottom: 4px; }
+  .pf-name { margin-bottom: 6px; }
+  .pf-role { padding-top: 3px; padding-bottom: 3px; }
 }
