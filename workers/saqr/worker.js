@@ -210,6 +210,7 @@ const FEAT_DEFAULT = {
     b2: { on: false, ar: 'الأدوات والألعاب', en: 'Tools and games', href: '#/fun' },
   },
   start: { on: false, ar: 'ابدأ من هنا', en: 'Start here' },
+  gpa: { on: true, ar: 'حاسبة المعدل', en: 'GPA calculator', dar: 'احسب معدل الفصل والمعدل التراكمي بالنسبة والنقاط، وبيتحفظ على جهازك.', den: 'Work out your term and cumulative GPA in percent and points, saved on your device.' },
 };
 function featStr(v, max) { return typeof v === 'string' ? v.slice(0, max || 160) : ''; }
 function featHref(v) {
@@ -231,6 +232,7 @@ async function featRaw(env) {
       b2: { on: !!((r.hero || {}).b2 || {}).on, ar: featStr(((r.hero || {}).b2 || {}).ar, 40) || d.hero.b2.ar, en: featStr(((r.hero || {}).b2 || {}).en, 40) || d.hero.b2.en, href: featHref(((r.hero || {}).b2 || {}).href) || d.hero.b2.href },
     },
     start: { on: !!((r.start || {}).on), ar: featStr((r.start || {}).ar, 60) || d.start.ar, en: featStr((r.start || {}).en, 60) || d.start.en },
+    gpa: { on: r.gpa && typeof r.gpa.on === 'boolean' ? r.gpa.on : d.gpa.on, ar: featStr((r.gpa || {}).ar, 60) || d.gpa.ar, en: featStr((r.gpa || {}).en, 60) || d.gpa.en, dar: featStr((r.gpa || {}).dar, 200) || d.gpa.dar, den: featStr((r.gpa || {}).den, 200) || d.gpa.den },
   };
   return out;
 }
@@ -477,6 +479,9 @@ function adminFeaturesHtml(f) {
     + row('نص الزر بالعربي', 'hero.b2.ar', f.hero.b2.ar) + row('Button text (English)', 'hero.b2.en', f.hero.b2.en) + row('اللينك', 'hero.b2.href', f.hero.b2.href, '#/fun') + '</section>'
     + '<section><h2>شريط «ابدأ من هنا»</h2>' + chk('إظهار الشريط في الرئيسية', 'start.on', f.start.on)
     + row('نص الشريط بالعربي', 'start.ar', f.start.ar) + row('Bar text (English)', 'start.en', f.start.en) + '</section>'
+    + '<section><h2>حاسبة المعدل</h2>' + chk('إظهار الحاسبة في صفحة الأدوات', 'gpa.on', f.gpa.on)
+    + row('الاسم بالعربي', 'gpa.ar', f.gpa.ar) + row('Title (English)', 'gpa.en', f.gpa.en)
+    + row('الوصف بالعربي', 'gpa.dar', f.gpa.dar) + row('Description (English)', 'gpa.den', f.gpa.den) + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
     + '<script>(function(){var f=document.getElementById("f"),m=document.getElementById("msg");'
     + 'f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f),g=function(n){var v=d.get(n);return v==null?"":String(v)};'
@@ -484,7 +489,8 @@ function adminFeaturesHtml(f) {
     + 'hero:{line:{on:!!d.get("hero.line.on"),ar:g("hero.line.ar"),en:g("hero.line.en")},'
     + 'b1:{on:!!d.get("hero.b1.on"),ar:g("hero.b1.ar"),en:g("hero.b1.en"),href:g("hero.b1.href")},'
     + 'b2:{on:!!d.get("hero.b2.on"),ar:g("hero.b2.ar"),en:g("hero.b2.en"),href:g("hero.b2.href")}},'
-    + 'start:{on:!!d.get("start.on"),ar:g("start.ar"),en:g("start.en")}};'
+    + 'start:{on:!!d.get("start.on"),ar:g("start.ar"),en:g("start.en")},'
+    + 'gpa:{on:!!d.get("gpa.on"),ar:g("gpa.ar"),en:g("gpa.en"),dar:g("gpa.dar"),den:g("gpa.den")}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
 }
@@ -1120,7 +1126,10 @@ async function handleAdminApi(request, env, ctx, url) {
       b2: Object.assign(pick(hb.b2, cur.hero.b2), { href: featHref(hb.b2 && hb.b2.href) || cur.hero.b2.href }),
     };
     const start = pick(b.start, cur.start);
-    const out = { lab, hero, start };
+    const gpa = pick(b.gpa, cur.gpa);
+    gpa.dar = typeof (b.gpa || {}).dar === 'string' && b.gpa.dar.trim() ? b.gpa.dar.trim().slice(0, 200) : cur.gpa.dar;
+    gpa.den = typeof (b.gpa || {}).den === 'string' && b.gpa.den.trim() ? b.gpa.den.trim().slice(0, 200) : cur.gpa.den;
+    const out = { lab, hero, start, gpa };
     await env.SAQR_CHATS.put('cfg:features', JSON.stringify(out));
     const on = [];
     if (lab.on !== cur.lab.on) on.push(lab.on ? 'مختبر الشبكة اتفتح' : 'مختبر الشبكة اتقفل');
@@ -1128,6 +1137,7 @@ async function handleAdminApi(request, env, ctx, url) {
     if (hero.b1.on !== cur.hero.b1.on) on.push(hero.b1.on ? 'زر الهيرو الأول ظهر' : 'زر الهيرو الأول اتشال');
     if (hero.b2.on !== cur.hero.b2.on) on.push(hero.b2.on ? 'زر الهيرو التاني ظهر' : 'زر الهيرو التاني اتشال');
     if (start.on !== cur.start.on) on.push(start.on ? 'شريط «ابدأ من هنا» ظهر' : 'شريط «ابدأ من هنا» اتشال');
+    if (gpa.on !== cur.gpa.on) on.push(gpa.on ? 'حاسبة المعدل ظهرت' : 'حاسبة المعدل اتقفلت');
     (on.length ? on : ['إعدادات الإضافات الجديدة اتحدّثت']).forEach((c) => logActivity(env, ctx, 'config', c));
     return Response.json({ ok: true, features: await featRaw(env) });
   }

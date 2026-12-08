@@ -1179,7 +1179,7 @@
 
   function currentRoute() {
     var h = location.hash || '#/';
-    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/new' && h !== '#/lab' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
+    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/new' && h !== '#/lab' && h !== '#/gpa' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
     return h;
   }
 
@@ -1386,10 +1386,12 @@
     var ph = phs === 'hidden' ? '' : '<a class="pf-fun-half pf-fun-av' + (phs === 'soon' ? ' soon' : '') + '" href="' + (phs === 'soon' ? '#/fun' : '#/studio') + '">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" class="f"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.2 3-2.2 4 3.5"/></svg></span>' + '<b>' + (ar ? 'استوديو الصور' : 'Photo studio') + '</b><span class="pf-fun-item">' + (ar ? 'فلاتر وإطارات ولوجو' : 'Filters, frames, logo') + '<i>' + (phs === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + (ar ? 'فلاتر وإطارات لصورتك، وصانع لوجو وغلاف.' : 'Filters and frames for your photo, plus a logo and cover maker.') + '</small></a>';
     var games = '<a class="pf-fun-half pf-fun-games" id="pf-fun-games" href="#/games">' + '<span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7.5h11a4.5 4.5 0 0 1 4.4 5.4l-.7 3.4a2.3 2.3 0 0 1-3.9 1.1L15.2 15H8.8l-2.1 2.4a2.3 2.3 0 0 1-3.9-1.1l-.7-3.4a4.5 4.5 0 0 1 4.4-5.4z" class="f"/><path d="M8 10.2v3.2M6.4 11.8h3.2"/><circle cx="15.6" cy="10.8" r=".7"/><circle cx="17.8" cy="12.8" r=".7"/></svg></span>' + '<b>' + (ar ? 'الألعاب' : 'Games') + '</b><span class="pf-fun-item">' + (ar ? 'ألعاب خفيفة' : 'Quick games') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'ألعاب بتلعبها على موبايلك، ومعاها المتصدرين.' : 'Games you play on your phone, with leaderboards.') + '</small></a>';
     var pod = '<a class="pf-fun-half pf-fun-pod" href="#/podcast"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" class="f"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><b>' + (ar ? 'بودكاست' : 'Podcast') + '</b><span class="pf-fun-item">' + (ar ? 'حلقات' : 'Episodes') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'اسمع الحلقات في أي وقت.' : 'Listen to the episodes any time.') + '</small></a>';
+    var gpaF = feat('gpa');
+    var gpa = (gpaF && gpaF.on) ? '<a class="pf-fun-half pf-fun-gpa" href="#/gpa"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="12" width="3.4" height="4.5" rx="1"/><rect x="12.2" y="9" width="3.4" height="7.5" rx="1"/><rect x="17.4" y="6" width="3.4" height="10.5" rx="1"/></svg></span><b>' + (ar ? 'حاسبة المعدل' : 'GPA') + '</b><span class="pf-fun-item">' + (ar ? 'حساب المعدل' : 'GPA') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'احسب معدل الفصل والتراكمي بالنسبة والنقاط.' : 'Term and cumulative GPA in percent and points.') + '</small></a>' : '';
     var trd = window.pfTrendHidden ? '' : '<a class="pf-fun-half pf-fun-trd" href="#/trend"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.9 3.2 5 5.3 5 10a5 5 0 0 1-10 0c0-2 1-3.3 2.1-4.2.1 1.6.8 2.4 1.6 2.7C10.2 8.2 10.7 5.3 12 3z" class="f"/><path d="M12 19.6a2.3 2.3 0 0 1-2.3-2.3c0-1.5 1.4-2.1 2.3-3.5.9 1.4 2.3 2 2.3 3.5a2.3 2.3 0 0 1-2.3 2.3z"/></svg></span><b>' + (ar ? 'تريند' : 'Trend') + '</b><span class="pf-fun-item">' + (ar ? 'أدوات سريعة' : 'Quick tools') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'أدوات خفيفة للبروفايل والكروت والأسماء.' : 'Light tools for profiles, cards and names.') + '</small></a>';
     var pcs = POD_CARDS.map(function (c) { var st = podCardState(c[0]); if (st === 'hidden') return ''; return '<a class="pf-fun-half pf-fun-pc pf-fun-pc-' + c[0] + (st === 'soon' ? ' soon' : '') + '" href="' + (st === 'soon' ? '#/fun' : '#/pod-' + c[0]) + '"><span class="pf-fun-emo" aria-hidden="true">' + c[1] + '</span><b>' + esc(ar ? c[2] : c[3]) + '</b><span class="pf-fun-item">' + esc(ar ? 'بودكاست' : 'Podcast') + '<i>' + (st === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + esc(ar ? c[4] : c[5]) + '</small></a>'; }).join('');
     return '<div class="pf-page pf-fun-page">' + pageHead('FUN', ar ? 'الألعاب والترفيه' : 'Games & fun') +
-      '<div class="pf-fun-split">' + games + pod + trd + memes + stk + qr + av + ph + '</div></div>';
+      '<div class="pf-fun-split">' + games + pod + trd + gpa + memes + stk + qr + av + ph + '</div></div>';
   }
   function renderGamesPage() {
     var ar = lang === 'ar';
@@ -1464,7 +1466,7 @@
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=26';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=27';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
@@ -1540,6 +1542,16 @@
     funCss(function () { cssDone = true; go(); });
     if (window.pfTrend) return go();
     var sc = document.createElement('script'); sc.src = 'trend.js?v=1'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الصفحة. جرّب تاني.' : 'Could not load. Try again.'; }; document.head.appendChild(sc);
+  }
+  function gpaOn() { var f = feat('gpa'); return !!(f && f.on); }
+  function loadGpa() {
+    var host = document.getElementById('pf-gpa'); if (!host) return;
+    host.innerHTML = '<div class="pf-g-skel"><i></i><span>' + (lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…') + '</span></div>';
+    var cssDone = false, jsDone = !!window.pfGpa;
+    var go = function () { var h = document.getElementById('pf-gpa'); if (cssDone && jsDone && window.pfGpa && currentRoute() === '#/gpa' && h) window.pfGpa.mount(h, lang === 'ar'); };
+    funCss(function () { cssDone = true; go(); });
+    if (window.pfGpa) return go();
+    var sc = document.createElement('script'); sc.src = 'gpa.js?v=1'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الحاسبة. جرّب تاني.' : 'Could not load the calculator. Try again.'; }; document.head.appendChild(sc);
   }
   setTimeout(function () {
     fetch(SAQR_WORKER_URL.replace(/\/chat$/, '/trend/config')).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) { if (c && c.state === 'hidden' && !window.pfTrendHidden) { window.pfTrendHidden = true; render(); } }).catch(function () { });
@@ -1623,6 +1635,7 @@
     else if (route === '#/games') page = renderGamesPage();
     else if (route === '#/trend') page = '<div class="pf-page">' + '<a class="pf-g-exit pf-x-trd" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a>' + pageHead('TREND', lang === 'ar' ? 'تريند' : 'Trend') + '<p class="pf-para">' + esc(lang === 'ar' ? 'أدوات سريعة وممتعة لحسابك واسمك. كل حاجة بتشتغل على جهازك.' : 'Quick fun tools for your profile and name. Everything runs on your device.') + '</p><div id="pf-trend"></div></div>';
     else if (route === '#/lab') page = labOn() ? '<div class="pf-page" id="pf-lab"></div>' : renderHome(t);
+    else if (route === '#/gpa') page = (!(feat('gpa') && feat('gpa').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-gpa" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a>' + pageHead('GPA', lang === 'ar' ? 'حاسبة المعدل' : 'GPA calculator') + '<p class="pf-para">' + esc(lang === 'ar' ? 'اكتب درجاتك وعدد الساعات، والحاسبة تطلعلك معدل الفصل والمعدل التراكمي بالنسبة والنقاط. بتتحفظ على جهازك بس.' : 'Enter your grades and credit hours to get your term and cumulative GPA in both percentage and points. Saved on your device only.') + '</p><div id="pf-gpa"></div></div>' : renderHome(t);
     else if (route === '#/new') page = '<div class="pf-page" id="pf-new"></div>';
     else if (route === '#/contact') page = renderContact(t);
     else if (route.indexOf('#/academy') === 0) page = '<div class="pf-page" id="pf-acad"></div>';
@@ -1644,6 +1657,7 @@
     if (route === '#/studio') loadStudio();
     if (route === '#/games') wireGamesPage();
     if (route === '#/trend') loadTrend();
+    if (route === '#/gpa') loadGpa();
     if (route === '#/xo') loadXO();
     document.documentElement.classList.toggle('pf-ingame', route.indexOf('#/g/') === 0 || route === '#/xo');
     if (route.indexOf('#/g/') === 0) loadGame(route.slice(4));

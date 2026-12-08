@@ -246,3 +246,40 @@ a.pf-fun-half { text-decoration: none; color: #fff; }
 .pf-st-f b { margin-inline-end: 6px; }
 .pf-st-nx { width: 100%; }
 .pf-st-big { font-size: 40px; color: var(--pf-a1); }
+
+/* ==== حاسبة المعدل (GPA) ==== */
+.pf-gpa { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.pf-gpa-sum { position: relative; overflow: hidden; border-radius: 18px; padding: 16px 16px 14px; border: 1px solid rgba(var(--pf-a1-rgb), .28); background: linear-gradient(180deg, rgba(var(--pf-a1-rgb), .12), rgba(var(--pf-a1-rgb), .04)); }
+.pf-gpa-big { display: flex; align-items: baseline; gap: 6px; direction: ltr; }
+.pf-gpa-big b { font-size: 40px; line-height: 1; font-weight: 800; color: var(--ds-ink); letter-spacing: -.02em; }
+.pf-gpa-big i { font-style: normal; font-size: 15px; font-weight: 700; color: var(--ds-ink-2); }
+.pf-gpa-meta { display: flex; gap: 10px; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--pf-a1); direction: ltr; }
+.pf-gpa-cap { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ds-ink-2); }
+.pf-gpa-sem { border: 1px solid var(--ds-hairline); border-radius: 16px; padding: 12px; background: transparent; }
+.pf-gpa-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.pf-gpa-sname { flex: 1; font: inherit; font-size: 14px; font-weight: 700; color: var(--ds-ink); background: transparent; border: 0; border-bottom: 1px dashed var(--ds-hairline); padding: 4px 2px; }
+.pf-gpa-sname:focus { outline: none; border-bottom-color: var(--pf-a1); }
+.pf-gpa-sdel, .pf-gpa-rm { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--ds-hairline); border-radius: 9px; background: transparent; color: var(--ds-ink-2); cursor: pointer; transition: color .15s ease, border-color .15s ease, background .15s ease; }
+.pf-gpa-sdel svg, .pf-gpa-rm svg { width: 14px; height: 14px; }
+.pf-gpa-sdel:hover, .pf-gpa-rm:hover { color: #f87171; border-color: rgba(248, 113, 113, .5); background: rgba(248, 113, 113, .08); }
+.pf-gpa-rows { display: flex; flex-direction: column; gap: 8px; }
+.pf-gpa-row { display: grid; grid-template-columns: minmax(0, 1fr) 62px 46px 30px; gap: 6px; align-items: center; }
+.pf-gpa-row input { font: inherit; font-size: 13.5px; color: var(--ds-ink); background: rgba(255, 255, 255, .04); border: 1px solid var(--ds-hairline); border-radius: 10px; padding: 9px 10px; min-width: 0; }
+html:not([data-theme="dark"]) .pf-gpa-row input { background: #fff; }
+.pf-gpa-row input::placeholder { color: var(--ds-ink-2); opacity: .8; }
+.pf-gpa-row input:focus { outline: none; border-color: var(--pf-a1); box-shadow: 0 0 0 3px rgba(var(--pf-a1-rgb), .16); }
+.pf-gpa-row input[type="number"] { text-align: center; -moz-appearance: textfield; }
+.pf-gpa-row input[type="number"]::-webkit-outer-spin-button, .pf-gpa-row input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pf-gpa-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.pf-gpa-addc { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--pf-a1); background: rgba(var(--pf-a1-rgb), .1); border: 1px solid rgba(var(--pf-a1-rgb), .3); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+.pf-gpa-addc svg { width: 13px; height: 13px; }
+.pf-gpa-addc:hover { background: rgba(var(--pf-a1-rgb), .18); }
+.pf-gpa-semres { font-size: 12px; font-weight: 700; color: var(--ds-ink-2); }
+.pf-gpa-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-gpa-btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 700; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--ds-hairline); background: transparent; color: var(--ds-ink); cursor: pointer; transition: transform .15s ease, border-color .15s ease, background .15s ease; }
+.pf-gpa-btn svg { width: 15px; height: 15px; }
+.pf-gpa-btn:hover { transform: translateY(-1px); border-color: rgba(var(--pf-a1-rgb), .55); }
+.pf-gpa-primary { border-color: transparent; background: linear-gradient(180deg, var(--pf-g1), var(--pf-g2)); color: var(--pf-on-a1); box-shadow: 0 8px 20px rgba(var(--pf-a1-rgb), .24); }
+.pf-gpa-ghost { color: var(--ds-ink-2); }
+.pf-gpa-note { font-size: 11.5px; line-height: 1.6; color: var(--ds-ink-2); margin: 0; }
+@media (max-width: 380px) { .pf-gpa-row { grid-template-columns: minmax(0, 1fr) 56px 42px 28px; gap: 5px; } .pf-gpa-big b { font-size: 34px; } }
