@@ -283,3 +283,8 @@ html:not([data-theme="dark"]) .pf-gpa-row input { background: #fff; }
 .pf-gpa-ghost { color: var(--ds-ink-2); }
 .pf-gpa-note { font-size: 11.5px; line-height: 1.6; color: var(--ds-ink-2); margin: 0; }
 @media (max-width: 380px) { .pf-gpa-row { grid-template-columns: minmax(0, 1fr) 56px 42px 28px; gap: 5px; } .pf-gpa-big b { font-size: 34px; } }
+
+/* v183: intro panel so the copy never sits on the globe photo */
+.pf-gpa-intro { position: relative; z-index: 2; border: 1px solid var(--ds-hairline); border-radius: 18px; padding: 12px 14px 14px; margin: 0 0 14px; background: rgba(7, 12, 22, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.pf-gpa-intro .pf-para { margin: 6px 0 0; }
+[data-theme="light"] .pf-gpa-intro { background: rgba(255, 255, 255, .93); }

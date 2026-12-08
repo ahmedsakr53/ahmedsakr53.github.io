@@ -1466,7 +1466,7 @@
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=27';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=28';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
@@ -1635,7 +1635,7 @@
     else if (route === '#/games') page = renderGamesPage();
     else if (route === '#/trend') page = '<div class="pf-page">' + '<a class="pf-g-exit pf-x-trd" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a>' + pageHead('TREND', lang === 'ar' ? 'تريند' : 'Trend') + '<p class="pf-para">' + esc(lang === 'ar' ? 'أدوات سريعة وممتعة لحسابك واسمك. كل حاجة بتشتغل على جهازك.' : 'Quick fun tools for your profile and name. Everything runs on your device.') + '</p><div id="pf-trend"></div></div>';
     else if (route === '#/lab') page = labOn() ? '<div class="pf-page" id="pf-lab"></div>' : renderHome(t);
-    else if (route === '#/gpa') page = (!(feat('gpa') && feat('gpa').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-gpa" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a>' + pageHead('GPA', lang === 'ar' ? 'حاسبة المعدل' : 'GPA calculator') + '<p class="pf-para">' + esc(lang === 'ar' ? 'اكتب درجاتك وعدد الساعات، والحاسبة تطلعلك معدل الفصل والمعدل التراكمي بالنسبة والنقاط. بتتحفظ على جهازك بس.' : 'Enter your grades and credit hours to get your term and cumulative GPA in both percentage and points. Saved on your device only.') + '</p><div id="pf-gpa"></div></div>' : renderHome(t);
+    else if (route === '#/gpa') page = (!(feat('gpa') && feat('gpa').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-gpa" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-gpa-intro">' + pageHead('GPA', lang === 'ar' ? 'حاسبة المعدل' : 'GPA calculator') + '<p class="pf-para">' + esc(lang === 'ar' ? 'اكتب درجاتك وعدد الساعات، وتطلعلك الحاسبة معدل الفصل والتراكمي بالنسبة والنقاط. الحساب كله على جهازك.' : 'Enter your grades and credit hours to get your term and cumulative GPA in percent and points. All on your device.') + '</p></div><div id="pf-gpa"></div></div>' : renderHome(t);
     else if (route === '#/new') page = '<div class="pf-page" id="pf-new"></div>';
     else if (route === '#/contact') page = renderContact(t);
     else if (route.indexOf('#/academy') === 0) page = '<div class="pf-page" id="pf-acad"></div>';
