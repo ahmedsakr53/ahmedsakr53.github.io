@@ -442,3 +442,7 @@ html:not([data-theme="dark"]) .pf-gpa-row input { background: #fff; }
 .pf-td-stat span { font-size: 11px; color: var(--ds-ink-2); }
 .pf-td-note { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ds-ink-2); }
 [data-theme="light"] .pf-td-item, [data-theme="light"] .pf-td-stat, [data-theme="light"] .pf-td-live { background: rgba(255, 255, 255, .9); }
+
+/* v188: كارت الجلسة مايتغطاش بشريط التنقّل */
+.pf-td-live { scroll-margin-bottom: 96px; }
+.pf-td { padding-bottom: 10px; }

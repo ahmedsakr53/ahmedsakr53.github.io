@@ -57,6 +57,20 @@
 
   function mount(host, ar) {
     var tick = null;
+    /* كارت الجلسة الشغالة لازم يبان كامل فوق شريط التنقّل الثابت */
+    function focusLive() {
+      try {
+        var el = host.querySelector('.pf-td-live');
+        if (!el) return;
+        var nav = document.querySelector('.pf-nav');
+        var navH = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
+        var r = el.getBoundingClientRect();
+        var safeBottom = window.innerHeight - navH - 16;
+        if (r.bottom <= safeBottom && r.top >= 8) return;
+        var target = window.scrollY + r.top - Math.max(12, (window.innerHeight - navH - r.height) / 2);
+        window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+      } catch (e) { }
+    }
     function T() { return read(TKEY) || { focus: 25, brk: 5, mode: 'focus', running: false, endAt: 0, left: 25 * 60000, log: {}, sess: {} }; }
     function saveT(o) { write(TKEY, o); }
     function mmss(ms) { var t = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
@@ -158,6 +172,7 @@
         s.left = s.focus * 60000; s.endAt = Date.now() + s.left;
         s.task = { si: si, n: p.subs[si].n || '', list: list };
         saveT(s); startLoop(); paint();
+        focusLive();
         return;
       }
       if (tk) {
@@ -175,7 +190,7 @@
     /* استكمال جلسة كانت شغالة (حتى لو خلصت وهو بره) */
     var cur = T();
     if (cur.task && cur.running && cur.endAt && Date.now() >= cur.endAt) { complete(); }
-    else { paint(); if (cur.task && cur.running) startLoop(); }
+    else { paint(); if (cur.task && cur.running) { startLoop(); focusLive(); } }
     window.pfTodayStop = stopLoop;
   }
   window.pfToday = { mount: mount };
