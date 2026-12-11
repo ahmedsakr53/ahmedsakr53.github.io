@@ -167,6 +167,7 @@
     step(clr).then(function(){ return step(rev); }).then(function(){ clearTimeout(t); goReload(); });
   }
   window.addEventListener('load', function(){ setTimeout(checkBuild, 1500); });
+  window.addEventListener('online', function(){ try { checkBuild(); } catch (e) {} });
   window.addEventListener('hashchange', function(){ if (pending && !dismissed) showUpdate(pendingWorker); });
   setInterval(function(){ if (pending && !dismissed) showUpdate(pendingWorker); else if (!document.hidden) checkBuild(); }, 45000);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) checkBuild(); });
