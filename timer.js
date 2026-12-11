@@ -10,7 +10,7 @@
   };
   var DAY = 86400000;
   function dkey(d) { var x = d || new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
-  function blank() { return { focus: 25, brk: 5, mode: 'focus', running: false, endAt: 0, left: 25 * 60000, log: {}, sess: {} }; }
+  function blank() { return { focus: 25, brk: 5, mode: 'focus', running: false, endAt: 0, left: 25 * 60000, log: {}, sess: {}, task: null }; }
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
@@ -23,6 +23,7 @@
           s.sess = o.sess && typeof o.sess === 'object' ? o.sess : {};
           if (!(s.focus > 0)) s.focus = 25;
           if (!(s.brk > 0)) s.brk = 5;
+          s.task = o.task && typeof o.task === 'object' && o.task.list && o.task.list.length ? o.task : null;
           return s;
         }
       }
@@ -33,6 +34,19 @@
 
   var state = null;
   var timer = null;
+  /* لو الجلسة جاية من شاشة «النهاردة» بنعلّم بند الخطة لما تخلص */
+  function markPlan(task) {
+    try {
+      var raw = localStorage.getItem('pf-plan-v1'); if (!raw) return;
+      var p = JSON.parse(raw); if (!p || !p.subs || !p.subs.length) return;
+      var sub = p.subs[task.si];
+      if (!sub || (task.n && sub.n && sub.n !== task.n)) { for (var i = 0; i < p.subs.length; i++) { if (p.subs[i].n === task.n) { sub = p.subs[i]; break; } } }
+      if (!sub) return;
+      if (!sub.done || typeof sub.done !== 'object') sub.done = {};
+      (task.list || []).forEach(function (k) { sub.done[k] = true; });
+      localStorage.setItem('pf-plan-v1', JSON.stringify(p));
+    } catch (e) { }
+  }
 
   function mount(host, ar) {
     state = load();
@@ -99,6 +113,7 @@
         var k = dkey();
         state.log[k] = (state.log[k] || 0) + state.focus;
         state.sess[k] = (state.sess[k] || 0) + 1;
+        if (state.task) { markPlan(state.task); state.task = null; }
       }
       state.mode = state.mode === 'focus' ? 'break' : 'focus';
       state.running = false;

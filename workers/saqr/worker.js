@@ -214,6 +214,7 @@ const FEAT_DEFAULT = {
   plan: { on: true, ar: 'خطة المذاكرة', en: 'Study planner', dar: 'حدد لكل مادة تاريخ امتحانها وعدد الفصول، والخطة تقسمهم على الأيام الباقية.', den: 'Add each subject with its exam date and topic count; the planner spreads the topics over the days left.' },
   target: { on: true, ar: 'حاسبة النجاح', en: 'Target score', dar: 'اكتب درجتك الكلية واللي جبته، وتطلعلك الدرجة اللي محتاجها في الباقي.', den: 'Enter the course total and the marks you have to see what you need in the rest.' },
   timer: { on: false, ar: 'مؤقت المذاكرة', en: 'Study timer', dar: 'جلسة تركيز وراحة، والمؤقت بيحسب ساعات مذاكرتك على جهازك.', den: 'Focus and break sessions, with your study minutes counted on your device.' },
+  today: { on: false, ar: 'النهاردة', en: 'Today', dar: 'بنود خطة المذاكرة النهاردة، وكل بند تبدأ عليه جلسة تركيز وتتعلّم لوحدها.', den: "Today's items from your plan, each with a focus session that ticks the item off." },
 };
 function featStr(v, max) { return typeof v === 'string' ? v.slice(0, max || 160) : ''; }
 function featHref(v) {
@@ -239,6 +240,7 @@ async function featRaw(env) {
     plan: { on: r.plan && typeof r.plan.on === 'boolean' ? r.plan.on : d.plan.on, ar: featStr((r.plan || {}).ar, 60) || d.plan.ar, en: featStr((r.plan || {}).en, 60) || d.plan.en, dar: featStr((r.plan || {}).dar, 200) || d.plan.dar, den: featStr((r.plan || {}).den, 200) || d.plan.den },
     target: { on: r.target && typeof r.target.on === 'boolean' ? r.target.on : d.target.on, ar: featStr((r.target || {}).ar, 60) || d.target.ar, en: featStr((r.target || {}).en, 60) || d.target.en, dar: featStr((r.target || {}).dar, 200) || d.target.dar, den: featStr((r.target || {}).den, 200) || d.target.den },
     timer: { on: r.timer && typeof r.timer.on === 'boolean' ? r.timer.on : d.timer.on, ar: featStr((r.timer || {}).ar, 60) || d.timer.ar, en: featStr((r.timer || {}).en, 60) || d.timer.en, dar: featStr((r.timer || {}).dar, 200) || d.timer.dar, den: featStr((r.timer || {}).den, 200) || d.timer.den },
+    today: { on: r.today && typeof r.today.on === 'boolean' ? r.today.on : d.today.on, ar: featStr((r.today || {}).ar, 60) || d.today.ar, en: featStr((r.today || {}).en, 60) || d.today.en, dar: featStr((r.today || {}).dar, 200) || d.today.dar, den: featStr((r.today || {}).den, 200) || d.today.den },
   };
   return out;
 }
@@ -497,6 +499,9 @@ function adminFeaturesHtml(f) {
     + '<section><h2>مؤقت المذاكرة</h2>' + chk('إظهار مؤقت المذاكرة في صفحة الأدوات', 'timer.on', f.timer.on)
     + row('الاسم بالعربي', 'timer.ar', f.timer.ar) + row('Title (English)', 'timer.en', f.timer.en)
     + row('الوصف بالعربي', 'timer.dar', f.timer.dar) + row('Description (English)', 'timer.den', f.timer.den) + '</section>'
+    + '<section><h2>شاشة النهاردة</h2>' + chk('إظهار «النهاردة» في صفحة الأدوات', 'today.on', f.today.on)
+    + row('الاسم بالعربي', 'today.ar', f.today.ar) + row('Title (English)', 'today.en', f.today.en)
+    + row('الوصف بالعربي', 'today.dar', f.today.dar) + row('Description (English)', 'today.den', f.today.den) + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
     + '<script>(function(){var f=document.getElementById("f"),m=document.getElementById("msg");'
     + 'f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f),g=function(n){var v=d.get(n);return v==null?"":String(v)};'
@@ -508,7 +513,8 @@ function adminFeaturesHtml(f) {
     + 'gpa:{on:!!d.get("gpa.on"),ar:g("gpa.ar"),en:g("gpa.en"),dar:g("gpa.dar"),den:g("gpa.den")},'
     + 'plan:{on:!!d.get("plan.on"),ar:g("plan.ar"),en:g("plan.en"),dar:g("plan.dar"),den:g("plan.den")},'
     + 'target:{on:!!d.get("target.on"),ar:g("target.ar"),en:g("target.en"),dar:g("target.dar"),den:g("target.den")},'
-    + 'timer:{on:!!d.get("timer.on"),ar:g("timer.ar"),en:g("timer.en"),dar:g("timer.dar"),den:g("timer.den")}};'
+    + 'timer:{on:!!d.get("timer.on"),ar:g("timer.ar"),en:g("timer.en"),dar:g("timer.dar"),den:g("timer.den")},'
+    + 'today:{on:!!d.get("today.on"),ar:g("today.ar"),en:g("today.en"),dar:g("today.dar"),den:g("today.den")}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
 }
@@ -1156,7 +1162,10 @@ async function handleAdminApi(request, env, ctx, url) {
     const timer = pick(b.timer, cur.timer);
     timer.dar = typeof (b.timer || {}).dar === 'string' && b.timer.dar.trim() ? b.timer.dar.trim().slice(0, 200) : cur.timer.dar;
     timer.den = typeof (b.timer || {}).den === 'string' && b.timer.den.trim() ? b.timer.den.trim().slice(0, 200) : cur.timer.den;
-    const out = { lab, hero, start, gpa, plan, target, timer };
+    const today = pick(b.today, cur.today);
+    today.dar = typeof (b.today || {}).dar === 'string' && b.today.dar.trim() ? b.today.dar.trim().slice(0, 200) : cur.today.dar;
+    today.den = typeof (b.today || {}).den === 'string' && b.today.den.trim() ? b.today.den.trim().slice(0, 200) : cur.today.den;
+    const out = { lab, hero, start, gpa, plan, target, timer, today };
     await env.SAQR_CHATS.put('cfg:features', JSON.stringify(out));
     const on = [];
     if (lab.on !== cur.lab.on) on.push(lab.on ? 'مختبر الشبكة اتفتح' : 'مختبر الشبكة اتقفل');
@@ -1168,6 +1177,7 @@ async function handleAdminApi(request, env, ctx, url) {
     if (plan.on !== cur.plan.on) on.push(plan.on ? 'خطة المذاكرة ظهرت' : 'خطة المذاكرة اتقفلت');
     if (target.on !== cur.target.on) on.push(target.on ? 'حاسبة النجاح ظهرت' : 'حاسبة النجاح اتقفلت');
     if (timer.on !== cur.timer.on) on.push(timer.on ? 'مؤقت المذاكرة ظهر' : 'مؤقت المذاكرة اتقفل');
+    if (today.on !== cur.today.on) on.push(today.on ? 'شاشة النهاردة ظهرت' : 'شاشة النهاردة اتقفلت');
     (on.length ? on : ['إعدادات الإضافات الجديدة اتحدّثت']).forEach((c) => logActivity(env, ctx, 'config', c));
     return Response.json({ ok: true, features: await featRaw(env) });
   }

@@ -403,3 +403,42 @@ html:not([data-theme="dark"]) .pf-gpa-row input { background: #fff; }
 .pf-tm-bar-w span { font-size: 10px; color: var(--ds-ink-2); }
 .pf-tm-note { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ds-ink-2); }
 [data-theme="light"] .pf-tm-today, [data-theme="light"] .pf-tm-week { background: rgba(255, 255, 255, .9); }
+
+/* v187: شاشة النهاردة */
+.pf-gpa-intro, .pf-pl-intro, .pf-tg-intro, .pf-tm-intro, .pf-td-intro { position: relative; z-index: 2; border: 1px solid var(--ds-hairline); border-radius: 18px; padding: 12px 14px 14px; margin: 0 0 14px; background: rgba(7, 12, 22, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.pf-td-intro .pf-para { margin: 6px 0 0; }
+[data-theme="light"] .pf-td-intro { background: rgba(255, 255, 255, .93); }
+.pf-g-exit.pf-x-td { background: #1d4ed8; border-color: #93c5fd; }
+.pf-td { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.pf-td-sum { border: 1px solid rgba(var(--pf-a1-rgb), .28); border-radius: 18px; padding: 14px 16px; background: linear-gradient(180deg, rgba(var(--pf-a1-rgb), .12), rgba(var(--pf-a1-rgb), .04)); }
+.pf-td-cap { display: block; font-size: 11.5px; color: var(--ds-ink-2); }
+.pf-td-sum b { display: block; font-size: 32px; font-weight: 800; color: var(--ds-ink); line-height: 1.1; margin: 2px 0 8px; }
+.pf-td-bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.pf-td-bar i { display: block; height: 100%; border-radius: 99px; background: var(--pf-a1); transition: width .25s ease; }
+.pf-td-hint { display: block; margin-top: 8px; font-size: 12px; color: var(--ds-ink-2); }
+.pf-td-live { border: 1px solid rgba(var(--pf-a1-rgb), .4); border-radius: 18px; padding: 14px 16px; background: rgba(7, 12, 22, .8); }
+.pf-td-live-top { display: flex; flex-direction: column; gap: 2px; }
+.pf-td-live-top span { font-size: 11px; color: var(--ds-ink-2); }
+.pf-td-live-top b { font-size: 15px; color: var(--ds-ink); }
+.pf-td-live-top i { font-style: normal; font-size: 12px; color: var(--pf-a1); }
+.pf-td-clock { font-size: 40px; font-weight: 800; color: var(--ds-ink); text-align: center; font-variant-numeric: tabular-nums; margin: 8px 0 10px; letter-spacing: -.02em; }
+.pf-td-live-acts { display: flex; gap: 8px; }
+.pf-td-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 700; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--ds-hairline); background: transparent; color: var(--ds-ink); cursor: pointer; }
+.pf-td-btn svg { width: 15px; height: 15px; }
+.pf-td-primary { flex: 1; background: rgba(var(--pf-a1-rgb), .18); border-color: rgba(var(--pf-a1-rgb), .38); color: var(--pf-a1); }
+.pf-td-ghost { color: var(--ds-ink-2); }
+.pf-td-list { display: flex; flex-direction: column; gap: 10px; }
+.pf-td-item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--ds-hairline); border-radius: 16px; padding: 10px 12px; background: rgba(7, 12, 22, .72); }
+.pf-td-item-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pf-td-item-b b { font-size: 14px; color: var(--ds-ink); }
+.pf-td-item-b span { font-size: 12px; color: var(--ds-ink-2); }
+.pf-td-start { flex: 0 0 auto; font-size: 12.5px; color: var(--pf-a1); background: rgba(var(--pf-a1-rgb), .14); border-color: rgba(var(--pf-a1-rgb), .32); padding: 8px 12px; }
+.pf-td-tick { flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--ds-hairline); background: transparent; color: var(--ds-ink-2); cursor: pointer; }
+.pf-td-tick svg { width: 15px; height: 15px; }
+.pf-td-empty { margin: 0; font-size: 12.5px; color: var(--ds-ink-2); line-height: 1.6; }
+.pf-td-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pf-td-stat { border: 1px solid var(--ds-hairline); border-radius: 16px; padding: 12px; background: rgba(7, 12, 22, .72); text-align: center; }
+.pf-td-stat b { display: block; font-size: 24px; font-weight: 800; color: var(--ds-ink); line-height: 1.1; }
+.pf-td-stat span { font-size: 11px; color: var(--ds-ink-2); }
+.pf-td-note { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ds-ink-2); }
+[data-theme="light"] .pf-td-item, [data-theme="light"] .pf-td-stat, [data-theme="light"] .pf-td-live { background: rgba(255, 255, 255, .9); }
