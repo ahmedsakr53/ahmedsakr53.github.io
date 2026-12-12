@@ -80,6 +80,7 @@
       '<b id="pf-td-count" dir="ltr">0/0</b>' +
       '<div class="pf-td-bar"><i id="pf-td-fill" style="width:0%"></i></div>' +
       '<span class="pf-td-hint" id="pf-td-hint"></span></div>' +
+      '<div id="pf-td-empty"></div>' +
       '<div id="pf-td-active"></div>' +
       '<div class="pf-td-list" id="pf-td-list"></div>' +
       '<div class="pf-td-stats"><div class="pf-td-stat"><b id="pf-td-min">0</b><span>' + (ar ? 'دقيقة النهاردة' : 'minutes today') + '</span></div>' +
@@ -126,6 +127,37 @@
           saveT(s); stopLoop(); paint();
         });
       }
+
+      /* الحالات الفاضية: مفيش خطة، خطة قديمة، أو خلصت النهاردة */
+      var emptyEl = host.querySelector('#pf-td-empty');
+      var futureSub = false, pastSub = false, withTopics = 0;
+      if (p) {
+        p.subs.forEach(function (sb) {
+          if (topics(sb) > 0) withTopics++;
+          var l = leftDays(sb);
+          if (l != null && l >= 0) futureSub = true;
+          if (l != null && l < 0) pastSub = true;
+        });
+      }
+      var empty = '';
+      if (!p || !withTopics) {
+        empty = '<div class="pf-td-empty-card"><b>' + (ar ? 'لسه مفيش خطة' : 'No plan yet') + '</b>' +
+          '<p>' + (ar ? 'اعمل خطتك في 30 ثانية: اكتب اسم كل مادة وتاريخ امتحانها وعدد الفصول، والخطة هتتقسم على الأيام لوحدها.' : 'Set your plan up in 30 seconds: add each subject with its exam date and topic count, and the plan spreads itself over the days.') + '</p>' +
+          '<a class="pf-td-cta" href="#/plan">' + (ar ? 'اعمل خطتك في 30 ثانية' : 'Build your plan in 30 seconds') + '</a>' +
+          '<ol class="pf-td-steps"><li>' + (ar ? 'المادة وتاريخ امتحانها' : 'Subject and exam date') + '</li><li>' + (ar ? 'عدد الفصول' : 'Topic count') + '</li><li>' + (ar ? 'ابدأ جلسة من هنا' : 'Start a session here') + '</li></ol></div>';
+      } else if (!its.length && !futureSub && pastSub) {
+        empty = '<div class="pf-td-empty-card"><b>' + (ar ? 'خطتك قديمة' : 'Your plan is out of date') + '</b>' +
+          '<p>' + (ar ? 'كل الامتحانات اللي في خططتك عدّت. حدّث التواريخ أو ضيف مواد الفصل الجديد عشان الشاشة ترجع تشتغل.' : 'Every exam in your plan has passed. Update the dates or add the new term\'s subjects and this screen comes back to life.') + '</p>' +
+          '<a class="pf-td-cta" href="#/plan">' + (ar ? 'حدّث التواريخ' : 'Update the dates') + '</a></div>';
+      } else if (!its.length) {
+        empty = '<div class="pf-td-empty-card pf-td-empty-ok"><b>' + (ar ? 'خلصت بنود النهاردة كلها' : "All of today's items are done") + '</b>' +
+          '<p>' + (ar ? 'شغل النهاردة خلص. لو عايز تكمل، افتح المؤقت وخد جلسة زيادة، أو راجع اللي خلصته.' : 'Today is done. Want more? Open the timer for an extra session, or review what you finished.') + '</p>' +
+          '<a class="pf-td-cta pf-td-cta-soft" href="#/timer">' + (ar ? 'جلسة زيادة' : 'One more session') + '</a></div>';
+      }
+      emptyEl.innerHTML = empty;
+      var sumEl = host.querySelector('.pf-td-sum');
+      if (sumEl) sumEl.style.display = empty ? 'none' : '';
+      if (empty && !its.length) listEl.innerHTML = '';
 
       listEl.innerHTML = its.length ? its.map(function (it) {
         var lab = it.list.length === 1 ? (ar ? 'فصل ' : 'topic ') + it.list[0] : (ar ? 'فصول ' : 'topics ') + it.list.join('، ');
