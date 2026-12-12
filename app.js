@@ -1559,7 +1559,7 @@
     var go = function () { var h = document.getElementById('pf-today'); if (cssDone && jsDone && window.pfToday && currentRoute() === '#/today' && h) window.pfToday.mount(h, lang === 'ar'); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfToday) return go();
-    var sc = document.createElement('script'); sc.src = 'today.js?v=3'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الشاشة. جرّب تاني.' : 'Could not load this screen. Try again.'; }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'today.js?v=4'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الشاشة. جرّب تاني.' : 'Could not load this screen. Try again.'; }; document.head.appendChild(sc);
   }
   function loadTimer() {
     var host = document.getElementById('pf-timer'); if (!host) return;

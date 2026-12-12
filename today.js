@@ -157,7 +157,6 @@
       emptyEl.innerHTML = empty;
       var sumEl = host.querySelector('.pf-td-sum');
       if (sumEl) sumEl.style.display = empty ? 'none' : '';
-      if (empty && !its.length) listEl.innerHTML = '';
 
       listEl.innerHTML = its.length ? its.map(function (it) {
         var lab = it.list.length === 1 ? (ar ? 'فصل ' : 'topic ') + it.list[0] : (ar ? 'فصول ' : 'topics ') + it.list.join('، ');
@@ -165,6 +164,7 @@
           '<button type="button" class="pf-td-btn pf-td-start" data-si="' + it.si + '">' + svg.play + '<span>' + (ar ? 'ابدأ' : 'Start') + '</span></button>' +
           '<button type="button" class="pf-td-tick" data-si="' + it.si + '" aria-label="' + (ar ? 'علّم كخلصت' : 'Mark done') + '">' + svg.check + '</button></div>';
       }).join('') : '<p class="pf-td-empty">' + (ar ? (p ? 'مفيش بنود النهاردة — راجع خطة المذاكرة.' : 'لسه مفيش خطة. افتح «خطة المذاكرة» وضيف موادك.') : (p ? 'Nothing for today - check your plan.' : 'No plan yet. Open the study planner and add your subjects.')) + '</p>';
+      if (empty && !its.length) listEl.innerHTML = '';
     }
 
     function complete() {
