@@ -1219,6 +1219,14 @@
     if (window.pfSearch) return go();
     var sc = document.createElement('script'); sc.src = 'search.js?v=1'; sc.onload = go; document.head.appendChild(sc);
   }
+  function wireSearch() {
+    var b = document.getElementById('pf-search-btn'); if (!b) return;
+    b.addEventListener('click', function () {
+      var go = function () { try { window.pfSearch.open(lang === 'ar'); } catch (e) { } };
+      if (window.pfSearch) return go();
+      var sc = document.createElement('script'); sc.src = 'search.js?v=1'; sc.onload = go; document.head.appendChild(sc);
+    });
+  }
   function wireNavSheet() {
     var btn = document.getElementById('pf-more-btn'), sheet = document.getElementById('pf-sheet');
     if (!btn || !sheet) return;
@@ -1652,6 +1660,7 @@
       '<a class="pf-sw-site' + (isAcad ? '' : ' pf-sw-on') + '" href="#/">' + icon('navGlobe') + esc(ar0 ? 'الموقع' : 'Site') + '</a>' +
       '<a class="pf-sw-acad' + (isAcad ? ' pf-sw-on' : '') + '" href="#/academy">' + icon('navCap') + esc(ar0 ? 'صقر أكاديمي' : 'Sakr Academy') + '</a></div>' +
       '<div class="pf-fabs">' +
+      ((feat('search') && feat('search').on) ? '<button type="button" class="pf-search-btn" id="pf-search-btn" aria-label="' + esc(ar0 ? 'بحث' : 'Search') + '">' + icon('search') + '</button>' : '') +
       '<button type="button" class="pf-lang-toggle" aria-label="' + esc(t.toggleLabel) + '">' +
       '<span class="pf-lang-toggle-thumb" aria-hidden="true"></span>' +
       '<span class="pf-lang-toggle-opt' + (lang === 'ar' ? ' pf-lang-toggle-active' : '') + '">ع</span>' +
@@ -1698,6 +1707,7 @@
     setupReveal();
     setupTilt();
     wireNavSheet();
+    wireSearch();
     if (route === '#/services') { var stEl = document.getElementById('pf-store'); if (stEl) { var goS = function () { window.pfStore.mount(stEl, lang === 'ar'); }; if (window.pfStore) goS(); else { var ss = document.createElement('script'); ss.src = 'store.js?v=3'; ss.onload = goS; ss.onerror = function () { stEl.textContent = ''; }; document.head.appendChild(ss); } } }
     if (route === '#/checkup') wireCheckup(t);
     if (route === '#/memes') loadMemes();
