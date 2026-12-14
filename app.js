@@ -1179,7 +1179,7 @@
 
   function currentRoute() {
     var h = location.hash || '#/';
-    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/new' && h !== '#/lab' && h !== '#/gpa' && h !== '#/plan' && h !== '#/target' && h !== '#/timer' && h !== '#/today' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
+    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/new' && h !== '#/lab' && h !== '#/gpa' && h !== '#/plan' && h !== '#/target' && h !== '#/timer' && h !== '#/today' && h !== '#/cards' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
     return h;
   }
 
@@ -1217,14 +1217,14 @@
       loadGamesCfg(done);
     };
     if (window.pfSearch) return go();
-    var sc = document.createElement('script'); sc.src = 'search.js?v=1'; sc.onload = go; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'search.js?v=2'; sc.onload = go; document.head.appendChild(sc);
   }
   function wireSearch() {
     var b = document.getElementById('pf-search-btn'); if (!b) return;
     b.addEventListener('click', function () {
       var go = function () { try { window.pfSearch.open(lang === 'ar'); } catch (e) { } };
       if (window.pfSearch) return go();
-      var sc = document.createElement('script'); sc.src = 'search.js?v=1'; sc.onload = go; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'search.js?v=2'; sc.onload = go; document.head.appendChild(sc);
     });
   }
   function wireNavSheet() {
@@ -1399,15 +1399,17 @@
     var planF = feat('plan');
     var planTile = (planF && planF.on) ? '<a class="pf-fun-half pf-fun-plan" href="#/plan"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 9.5h16"/><path d="M8.5 13.5l2 2 4-4"/></svg></span><b>' + (ar ? 'خطة المذاكرة' : 'Study planner') + '</b><span class="pf-fun-item">' + (ar ? 'خطط لامتحاناتك' : 'Plan your exams') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'قسم فصول كل مادة على الأيام الباقية قبل الامتحان.' : 'Spread each subject over the days left before its exam.') + '</small></a>' : '';
     var tgF = feat('target');
-    var tgTile = (tgF && tgF.on) ? '<a class="pf-fun-half pf-fun-tg" href="#/target"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span><b>' + (ar ? 'حاسبة النجاح' : 'Target score') + '</b><span class="pf-fun-item">' + (ar ? 'محتاج كام في الباقي' : 'What you need') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'احسب الدرجة اللي محتاجها في الباقي عشان توصل لهدفك.' : 'Work out the score you need in the rest to hit your target.') + '</small></a>' : '';
+    var tgTile = (tgF && tgF.on) ? '<a class="pf-fun-half pf-fun-tg" href="#/target"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle class="nf" cx="12" cy="12" r="8.5"/><circle class="nf" cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span><b>' + (ar ? 'حاسبة النجاح' : 'Target score') + '</b><span class="pf-fun-item">' + (ar ? 'محتاج كام في الباقي' : 'What you need') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'احسب الدرجة اللي محتاجها في الباقي عشان توصل لهدفك.' : 'Work out the score you need in the rest to hit your target.') + '</small></a>' : '';
     var tmF = feat('timer');
-    var tmTile = (tmF && tmF.on) ? '<a class="pf-fun-half pf-fun-tm" href="#/timer"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.6M9 3h6M12 3v2.5"/></svg></span><b>' + (ar ? 'مؤقت المذاكرة' : 'Study timer') + '</b><span class="pf-fun-item">' + (ar ? 'جلسات تركيز' : 'Focus sessions') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? '25 دقيقة تركيز و5 راحة، ومعاهم ساعات مذاكرتك.' : '25 minutes of focus, 5 of rest, and your study hours.') + '</small></a>' : '';
+    var tmTile = (tmF && tmF.on) ? '<a class="pf-fun-half pf-fun-tm" href="#/timer"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle class="nf" cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.6M9 3h6M12 3v2.5"/></svg></span><b>' + (ar ? 'مؤقت المذاكرة' : 'Study timer') + '</b><span class="pf-fun-item">' + (ar ? 'جلسات تركيز' : 'Focus sessions') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? '25 دقيقة تركيز و5 راحة، ومعاهم ساعات مذاكرتك.' : '25 minutes of focus, 5 of rest, and your study hours.') + '</small></a>' : '';
     var tdF = feat('today');
     var tdTile = (tdF && tdF.on) ? '<a class="pf-fun-half pf-fun-td" href="#/today"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 9.5h16"/><path d="M8.5 14l2 2 4-4"/></svg></span><b>' + (ar ? 'النهاردة' : 'Today') + '</b><span class="pf-fun-item">' + (ar ? 'خطتك في شاشة' : 'Your day in one screen') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'بنود النهاردة، وابدأ جلسة على أي بند بضغطة.' : 'Today\'s items, with a focus session one tap away.') + '</small></a>' : '';
+    var cdF = feat('cards');
+    var cdTile = (cdF && cdF.on) ? '<a class="pf-fun-half pf-fun-cd" href="#/cards"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3.5" width="13" height="15" rx="2.5" class="f" transform="rotate(6 13.5 11)"/><rect x="4" y="6" width="12.5" height="15" rx="2.5"/><path d="M7 11h6.5M7 14.5h4"/></svg></span><b>' + (ar ? 'كروت المراجعة' : 'Flashcards') + '</b><span class="pf-fun-item">' + (ar ? 'اسأل نفسك' : 'Test yourself') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'كروت سؤال وإجابة تراجع بيها، واللي مش عارفه بيرجعلك تاني.' : 'Question and answer cards; whatever you miss comes back.') + '</small></a>' : '';
     var trd = window.pfTrendHidden ? '' : '<a class="pf-fun-half pf-fun-trd" href="#/trend"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.9 3.2 5 5.3 5 10a5 5 0 0 1-10 0c0-2 1-3.3 2.1-4.2.1 1.6.8 2.4 1.6 2.7C10.2 8.2 10.7 5.3 12 3z" class="f"/><path d="M12 19.6a2.3 2.3 0 0 1-2.3-2.3c0-1.5 1.4-2.1 2.3-3.5.9 1.4 2.3 2 2.3 3.5a2.3 2.3 0 0 1-2.3 2.3z"/></svg></span><b>' + (ar ? 'تريند' : 'Trend') + '</b><span class="pf-fun-item">' + (ar ? 'أدوات سريعة' : 'Quick tools') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'أدوات خفيفة للبروفايل والكروت والأسماء.' : 'Light tools for profiles, cards and names.') + '</small></a>';
     var pcs = POD_CARDS.map(function (c) { var st = podCardState(c[0]); if (st === 'hidden') return ''; return '<a class="pf-fun-half pf-fun-pc pf-fun-pc-' + c[0] + (st === 'soon' ? ' soon' : '') + '" href="' + (st === 'soon' ? '#/fun' : '#/pod-' + c[0]) + '"><span class="pf-fun-emo" aria-hidden="true">' + c[1] + '</span><b>' + esc(ar ? c[2] : c[3]) + '</b><span class="pf-fun-item">' + esc(ar ? 'بودكاست' : 'Podcast') + '<i>' + (st === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + esc(ar ? c[4] : c[5]) + '</small></a>'; }).join('');
     return '<div class="pf-page pf-fun-page">' + pageHead('FUN', ar ? 'الألعاب والترفيه' : 'Games & fun') +
-      '<div class="pf-fun-split">' + games + pod + trd + gpa + planTile + tgTile + tmTile + tdTile + memes + stk + qr + av + ph + '</div></div>';
+      '<div class="pf-fun-split">' + games + pod + trd + gpa + planTile + tgTile + tmTile + tdTile + cdTile + memes + stk + qr + av + ph + '</div></div>';
   }
   function renderGamesPage() {
     var ar = lang === 'ar';
@@ -1482,7 +1484,7 @@
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=34';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=35';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
@@ -1596,6 +1598,15 @@
     if (window.pfPlan) return go();
     var sc = document.createElement('script'); sc.src = 'plan.js?v=1'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الخطة. جرّب تاني.' : 'Could not load the planner. Try again.'; }; document.head.appendChild(sc);
   }
+  function loadCards() {
+    var host = document.getElementById('pf-cards'); if (!host) return;
+    host.innerHTML = '<div class="pf-g-skel"><i></i><span>' + (lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…') + '</span></div>';
+    var cssDone = false, jsDone = !!window.pfCards;
+    var go = function () { var h = document.getElementById('pf-cards'); if (cssDone && jsDone && window.pfCards && currentRoute() === '#/cards' && h) window.pfCards.mount(h, lang === 'ar'); };
+    funCss(function () { cssDone = true; go(); });
+    if (window.pfCards) return go();
+    var sc = document.createElement('script'); sc.src = 'cards.js?v=1'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الكروت. جرّب تاني.' : 'Could not load the cards. Try again.'; }; document.head.appendChild(sc);
+  }
   function loadGpa() {
     var host = document.getElementById('pf-gpa'); if (!host) return;
     host.innerHTML = '<div class="pf-g-skel"><i></i><span>' + (lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…') + '</span></div>';
@@ -1695,6 +1706,7 @@
     else if (route === '#/target') page = (!(feat('target') && feat('target').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-tg" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-tg-intro">' + pageHead('TARGET', lang === 'ar' ? 'حاسبة النجاح' : 'Target calculator') + '<p class="pf-para">' + esc(lang === 'ar' ? 'اكتب درجتك الكلية واللي جبته لحد دلوقتي والدرجة اللي عايزها، وتطلعلك الدرجة اللي محتاجها في الباقي.' : 'Enter the course total, the marks you have and the score you want, and see exactly what you need in what is left.') + '</p></div><div id="pf-target"></div></div>' : renderHome(t);
     else if (route === '#/timer') page = (!(feat('timer') && feat('timer').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-tm" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-tm-intro">' + pageHead('TIMER', lang === 'ar' ? 'مؤقت المذاكرة' : 'Study timer') + '<p class="pf-para">' + esc(lang === 'ar' ? 'جلسة تركيز 25 دقيقة وراحة 5، والمؤقت بيحسبلك ساعات المذاكرة النهاردة وآخر أسبوع.' : 'A 25-minute focus block and a 5-minute break, with your study minutes for today and the last week.') + '</p></div><div id="pf-timer"></div></div>' : renderHome(t);
     else if (route === '#/today') page = (!(feat('today') && feat('today').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-td" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-td-intro">' + pageHead('TODAY', lang === 'ar' ? 'النهاردة' : 'Today') + '<p class="pf-para">' + esc(lang === 'ar' ? 'بنود خطة المذاكرة بتاعة النهاردة، وكل بند جنبه زرار يبدأ جلسة تركيز عليه. أول ما الجلسة تخلص البند بيتعلّم لوحده.' : "Today's items from your study plan, each with a button that starts a focus session on it. The item ticks itself off when the session ends.") + '</p></div><div id="pf-today"></div></div>' : renderHome(t);
+    else if (route === '#/cards') page = (!(feat('cards') && feat('cards').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-cd" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-cd-intro">' + pageHead('CARDS', lang === 'ar' ? 'كروت المراجعة' : 'Flashcards') + '<p class="pf-para">' + esc(lang === 'ar' ? 'اكتب سؤالك وإجابته، وراجع: الكارت بيوريك السؤال، وتدوس تشوف الإجابة وتقول عرفتها ولا لأ. اللي مش عارفه بيرجعلك تاني، وكل حاجة على جهازك.' : 'Write a question and its answer, then review: the card shows the question, you reveal the answer and say whether you knew it. Missed cards come back at the end of the session, and everything stays on your device.') + '</p></div><div id="pf-cards"></div></div>' : renderHome(t);
     else if (route === '#/new') page = '<div class="pf-page" id="pf-new"></div>';
     else if (route === '#/contact') page = renderContact(t);
     else if (route.indexOf('#/academy') === 0) page = '<div class="pf-page" id="pf-acad"></div>';
@@ -1722,6 +1734,7 @@
     if (route === '#/target') loadTarget();
     if (route === '#/timer') loadTimer();
     if (route === '#/today') loadToday();
+    if (route === '#/cards') loadCards();
     if (route === '#/xo') loadXO();
     document.documentElement.classList.toggle('pf-ingame', route.indexOf('#/g/') === 0 || route === '#/xo');
     if (route.indexOf('#/g/') === 0) loadGame(route.slice(4));

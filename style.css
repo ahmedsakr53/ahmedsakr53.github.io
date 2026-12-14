@@ -1934,6 +1934,13 @@ html[data-theme="dark"] .pf-acad-back { background: #3a2a10; color: #fcd34d; }
 .pf-fun-half { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 16px; border-radius: 22px; text-align: center; color: #fff; text-decoration: none; }
 .pf-fun-games { background: linear-gradient(135deg, #6d28d9, #4f46e5); }
 .pf-fun-memes { background: linear-gradient(135deg, #f97316, #e11d48); }
+.pf-fun-gpa { background: linear-gradient(135deg, #0f766e, #22d3ee); }
+.pf-fun-plan { background: linear-gradient(135deg, #4338ca, #0ea5e9); }
+.pf-fun-tg { background: linear-gradient(135deg, #b45309, #f59e0b); }
+.pf-fun-tm { background: linear-gradient(135deg, #be185d, #f472b6); }
+.pf-fun-td { background: linear-gradient(135deg, #15803d, #84cc16); }
+.pf-fun-cd { background: linear-gradient(135deg, #7c3aed, #db2777); }
+.pf-fun-ico svg .nf { fill: none !important; stroke: currentColor; }
 .pf-fun-half .pf-icon { width: 44px; height: 44px; fill: #fff; }
 .pf-fun-half b { font-size: 24px; }
 .pf-fun-half small { font-size: 13px; opacity: .9; }

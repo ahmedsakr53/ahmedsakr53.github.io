@@ -216,6 +216,7 @@ const FEAT_DEFAULT = {
   timer: { on: false, ar: 'مؤقت المذاكرة', en: 'Study timer', dar: 'جلسة تركيز وراحة، والمؤقت بيحسب ساعات مذاكرتك على جهازك.', den: 'Focus and break sessions, with your study minutes counted on your device.' },
   today: { on: false, ar: 'النهاردة', en: 'Today', dar: 'بنود خطة المذاكرة النهاردة، وكل بند تبدأ عليه جلسة تركيز وتتعلّم لوحدها.', den: "Today's items from your plan, each with a focus session that ticks the item off." },
   search: { on: false, ar: 'بحث', en: 'Search', dar: 'دوّر بسرعة على أي أداة أو صفحة في الموقع.', den: 'Quickly find any tool or page on the site.' },
+  cards: { on: false, ar: 'كروت المراجعة', en: 'Flashcards', dar: 'كروت سؤال وإجابة تراجع بيها، واللي مش عارفه بيرجعلك تاني في نفس الجلسة.', den: 'Question and answer cards; whatever you miss comes back in the same session.' },
 };
 function featStr(v, max) { return typeof v === 'string' ? v.slice(0, max || 160) : ''; }
 function featHref(v) {
@@ -243,6 +244,7 @@ async function featRaw(env) {
     timer: { on: r.timer && typeof r.timer.on === 'boolean' ? r.timer.on : d.timer.on, ar: featStr((r.timer || {}).ar, 60) || d.timer.ar, en: featStr((r.timer || {}).en, 60) || d.timer.en, dar: featStr((r.timer || {}).dar, 200) || d.timer.dar, den: featStr((r.timer || {}).den, 200) || d.timer.den },
     today: { on: r.today && typeof r.today.on === 'boolean' ? r.today.on : d.today.on, ar: featStr((r.today || {}).ar, 60) || d.today.ar, en: featStr((r.today || {}).en, 60) || d.today.en, dar: featStr((r.today || {}).dar, 200) || d.today.dar, den: featStr((r.today || {}).den, 200) || d.today.den },
     search: { on: r.search && typeof r.search.on === 'boolean' ? r.search.on : d.search.on, ar: featStr((r.search || {}).ar, 60) || d.search.ar, en: featStr((r.search || {}).en, 60) || d.search.en, dar: featStr((r.search || {}).dar, 200) || d.search.dar, den: featStr((r.search || {}).den, 200) || d.search.den },
+    cards: { on: r.cards && typeof r.cards.on === 'boolean' ? r.cards.on : d.cards.on, ar: featStr((r.cards || {}).ar, 60) || d.cards.ar, en: featStr((r.cards || {}).en, 60) || d.cards.en, dar: featStr((r.cards || {}).dar, 200) || d.cards.dar, den: featStr((r.cards || {}).den, 200) || d.cards.den },
   };
   return out;
 }
@@ -507,6 +509,9 @@ function adminFeaturesHtml(f) {
     + '<section><h2>بحث الموقع</h2>' + chk('إظهار زرار البحث في كل الصفحات', 'search.on', f.search.on)
     + row('الاسم بالعربي', 'search.ar', f.search.ar) + row('Title (English)', 'search.en', f.search.en)
     + row('الوصف بالعربي', 'search.dar', f.search.dar) + row('Description (English)', 'search.den', f.search.den) + '</section>'
+    + '<section><h2>كروت المراجعة</h2>' + chk('إظهار كروت المراجعة في صفحة الأدوات', 'cards.on', f.cards.on)
+    + row('الاسم بالعربي', 'cards.ar', f.cards.ar) + row('Title (English)', 'cards.en', f.cards.en)
+    + row('الوصف بالعربي', 'cards.dar', f.cards.dar) + row('Description (English)', 'cards.den', f.cards.den) + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
     + '<script>(function(){var f=document.getElementById("f"),m=document.getElementById("msg");'
     + 'f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f),g=function(n){var v=d.get(n);return v==null?"":String(v)};'
@@ -520,7 +525,8 @@ function adminFeaturesHtml(f) {
     + 'target:{on:!!d.get("target.on"),ar:g("target.ar"),en:g("target.en"),dar:g("target.dar"),den:g("target.den")},'
     + 'timer:{on:!!d.get("timer.on"),ar:g("timer.ar"),en:g("timer.en"),dar:g("timer.dar"),den:g("timer.den")},'
     + 'today:{on:!!d.get("today.on"),ar:g("today.ar"),en:g("today.en"),dar:g("today.dar"),den:g("today.den")},'
-    + 'search:{on:!!d.get("search.on"),ar:g("search.ar"),en:g("search.en"),dar:g("search.dar"),den:g("search.den")}};'
+    + 'search:{on:!!d.get("search.on"),ar:g("search.ar"),en:g("search.en"),dar:g("search.dar"),den:g("search.den")},'
+    + 'cards:{on:!!d.get("cards.on"),ar:g("cards.ar"),en:g("cards.en"),dar:g("cards.dar"),den:g("cards.den")}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
 }
@@ -1174,7 +1180,10 @@ async function handleAdminApi(request, env, ctx, url) {
     const search = pick(b.search, cur.search);
     search.dar = typeof (b.search || {}).dar === 'string' && b.search.dar.trim() ? b.search.dar.trim().slice(0, 200) : cur.search.dar;
     search.den = typeof (b.search || {}).den === 'string' && b.search.den.trim() ? b.search.den.trim().slice(0, 200) : cur.search.den;
-    const out = { lab, hero, start, gpa, plan, target, timer, today, search };
+    const cards = pick(b.cards, cur.cards);
+    cards.dar = typeof (b.cards || {}).dar === 'string' && b.cards.dar.trim() ? b.cards.dar.trim().slice(0, 200) : cur.cards.dar;
+    cards.den = typeof (b.cards || {}).den === 'string' && b.cards.den.trim() ? b.cards.den.trim().slice(0, 200) : cur.cards.den;
+    const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards };
     await env.SAQR_CHATS.put('cfg:features', JSON.stringify(out));
     const on = [];
     if (lab.on !== cur.lab.on) on.push(lab.on ? 'مختبر الشبكة اتفتح' : 'مختبر الشبكة اتقفل');
@@ -1188,6 +1197,7 @@ async function handleAdminApi(request, env, ctx, url) {
     if (timer.on !== cur.timer.on) on.push(timer.on ? 'مؤقت المذاكرة ظهر' : 'مؤقت المذاكرة اتقفل');
     if (today.on !== cur.today.on) on.push(today.on ? 'شاشة النهاردة ظهرت' : 'شاشة النهاردة اتقفلت');
     if (search.on !== cur.search.on) on.push(search.on ? 'زرار البحث ظهر' : 'زرار البحث اتقفل');
+    if (cards.on !== cur.cards.on) on.push(cards.on ? 'كروت المراجعة ظهرت' : 'كروت المراجعة اتقفلت');
     (on.length ? on : ['إعدادات الإضافات الجديدة اتحدّثت']).forEach((c) => logActivity(env, ctx, 'config', c));
     return Response.json({ ok: true, features: await featRaw(env) });
   }
