@@ -978,7 +978,8 @@ html[data-theme="dark"] .pf-timeline-card { background: #1b2130; border-color: #
 .pf-btn-soon .pf-icon { width: 16px; height: 16px; }
 
 /* scroll reveal: directional, staggered */
-.pf-reveal { opacity: 0; transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1); will-change: opacity, transform; }
+.pf-reveal { opacity: 0; transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.pf-reveal.pf-reveal-busy { will-change: opacity, transform; }
 .pf-reveal-l { transform: translateX(-28px); }
 .pf-reveal-r { transform: translateX(28px); }
 .pf-reveal-b { transform: translateY(24px); }
@@ -2615,3 +2616,6 @@ html[data-theme="light"] .pf-lab-send select {
     color: #0f172a;
 }
 html[data-theme="dark"] .pf-lab-send { background: rgba(9, 14, 24, .86); }
+
+/* v196: pause decorative animations while the page is scrolling (scroll stays smooth) */
+html.pf-scrolling *, html.pf-scrolling *::before, html.pf-scrolling *::after { animation-play-state: paused !important; }

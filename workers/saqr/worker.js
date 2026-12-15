@@ -217,6 +217,7 @@ const FEAT_DEFAULT = {
   today: { on: false, ar: 'النهاردة', en: 'Today', dar: 'بنود خطة المذاكرة النهاردة، وكل بند تبدأ عليه جلسة تركيز وتتعلّم لوحدها.', den: "Today's items from your plan, each with a focus session that ticks the item off." },
   search: { on: false, ar: 'بحث', en: 'Search', dar: 'دوّر بسرعة على أي أداة أو صفحة في الموقع.', den: 'Quickly find any tool or page on the site.' },
   cards: { on: false, ar: 'كروت المراجعة', en: 'Flashcards', dar: 'كروت سؤال وإجابة تراجع بيها، واللي مش عارفه بيرجعلك تاني في نفس الجلسة.', den: 'Question and answer cards; whatever you miss comes back in the same session.' },
+  subnet: { on: false, ar: 'حاسبة الشبكات', en: 'Subnet calculator', dar: 'حاسبة subnet: عنوان الشبكة والبث والأجهزة وعدد الشبكات، مع الشرح بالثنائي.', den: 'Subnet calculator: network, broadcast, host and subnet counts, explained in binary.' },
 };
 function featStr(v, max) { return typeof v === 'string' ? v.slice(0, max || 160) : ''; }
 function featHref(v) {
@@ -245,6 +246,7 @@ async function featRaw(env) {
     today: { on: r.today && typeof r.today.on === 'boolean' ? r.today.on : d.today.on, ar: featStr((r.today || {}).ar, 60) || d.today.ar, en: featStr((r.today || {}).en, 60) || d.today.en, dar: featStr((r.today || {}).dar, 200) || d.today.dar, den: featStr((r.today || {}).den, 200) || d.today.den },
     search: { on: r.search && typeof r.search.on === 'boolean' ? r.search.on : d.search.on, ar: featStr((r.search || {}).ar, 60) || d.search.ar, en: featStr((r.search || {}).en, 60) || d.search.en, dar: featStr((r.search || {}).dar, 200) || d.search.dar, den: featStr((r.search || {}).den, 200) || d.search.den },
     cards: { on: r.cards && typeof r.cards.on === 'boolean' ? r.cards.on : d.cards.on, ar: featStr((r.cards || {}).ar, 60) || d.cards.ar, en: featStr((r.cards || {}).en, 60) || d.cards.en, dar: featStr((r.cards || {}).dar, 200) || d.cards.dar, den: featStr((r.cards || {}).den, 200) || d.cards.den },
+    subnet: { on: r.subnet && typeof r.subnet.on === 'boolean' ? r.subnet.on : d.subnet.on, ar: featStr((r.subnet || {}).ar, 60) || d.subnet.ar, en: featStr((r.subnet || {}).en, 60) || d.subnet.en, dar: featStr((r.subnet || {}).dar, 200) || d.subnet.dar, den: featStr((r.subnet || {}).den, 200) || d.subnet.den },
   };
   return out;
 }
@@ -512,6 +514,9 @@ function adminFeaturesHtml(f) {
     + '<section><h2>كروت المراجعة</h2>' + chk('إظهار كروت المراجعة في صفحة الأدوات', 'cards.on', f.cards.on)
     + row('الاسم بالعربي', 'cards.ar', f.cards.ar) + row('Title (English)', 'cards.en', f.cards.en)
     + row('الوصف بالعربي', 'cards.dar', f.cards.dar) + row('Description (English)', 'cards.den', f.cards.den) + '</section>'
+    + '<section><h2>حاسبة الشبكات</h2>' + chk('إظهار حاسبة الشبكات في صفحة الأدوات', 'subnet.on', f.subnet.on)
+    + row('الاسم بالعربي', 'subnet.ar', f.subnet.ar) + row('Title (English)', 'subnet.en', f.subnet.en)
+    + row('الوصف بالعربي', 'subnet.dar', f.subnet.dar) + row('Description (English)', 'subnet.den', f.subnet.den) + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
     + '<script>(function(){var f=document.getElementById("f"),m=document.getElementById("msg");'
     + 'f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f),g=function(n){var v=d.get(n);return v==null?"":String(v)};'
@@ -526,7 +531,8 @@ function adminFeaturesHtml(f) {
     + 'timer:{on:!!d.get("timer.on"),ar:g("timer.ar"),en:g("timer.en"),dar:g("timer.dar"),den:g("timer.den")},'
     + 'today:{on:!!d.get("today.on"),ar:g("today.ar"),en:g("today.en"),dar:g("today.dar"),den:g("today.den")},'
     + 'search:{on:!!d.get("search.on"),ar:g("search.ar"),en:g("search.en"),dar:g("search.dar"),den:g("search.den")},'
-    + 'cards:{on:!!d.get("cards.on"),ar:g("cards.ar"),en:g("cards.en"),dar:g("cards.dar"),den:g("cards.den")}};'
+    + 'cards:{on:!!d.get("cards.on"),ar:g("cards.ar"),en:g("cards.en"),dar:g("cards.dar"),den:g("cards.den")},'
+    + 'subnet:{on:!!d.get("subnet.on"),ar:g("subnet.ar"),en:g("subnet.en"),dar:g("subnet.dar"),den:g("subnet.den")}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
 }
@@ -1183,7 +1189,10 @@ async function handleAdminApi(request, env, ctx, url) {
     const cards = pick(b.cards, cur.cards);
     cards.dar = typeof (b.cards || {}).dar === 'string' && b.cards.dar.trim() ? b.cards.dar.trim().slice(0, 200) : cur.cards.dar;
     cards.den = typeof (b.cards || {}).den === 'string' && b.cards.den.trim() ? b.cards.den.trim().slice(0, 200) : cur.cards.den;
-    const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards };
+    const subnet = pick(b.subnet, cur.subnet);
+    subnet.dar = typeof (b.subnet || {}).dar === 'string' && b.subnet.dar.trim() ? b.subnet.dar.trim().slice(0, 200) : cur.subnet.dar;
+    subnet.den = typeof (b.subnet || {}).den === 'string' && b.subnet.den.trim() ? b.subnet.den.trim().slice(0, 200) : cur.subnet.den;
+    const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards, subnet };
     await env.SAQR_CHATS.put('cfg:features', JSON.stringify(out));
     const on = [];
     if (lab.on !== cur.lab.on) on.push(lab.on ? 'مختبر الشبكة اتفتح' : 'مختبر الشبكة اتقفل');
@@ -1198,6 +1207,7 @@ async function handleAdminApi(request, env, ctx, url) {
     if (today.on !== cur.today.on) on.push(today.on ? 'شاشة النهاردة ظهرت' : 'شاشة النهاردة اتقفلت');
     if (search.on !== cur.search.on) on.push(search.on ? 'زرار البحث ظهر' : 'زرار البحث اتقفل');
     if (cards.on !== cur.cards.on) on.push(cards.on ? 'كروت المراجعة ظهرت' : 'كروت المراجعة اتقفلت');
+    if (subnet.on !== cur.subnet.on) on.push(subnet.on ? 'حاسبة الشبكات ظهرت' : 'حاسبة الشبكات اتقفلت');
     (on.length ? on : ['إعدادات الإضافات الجديدة اتحدّثت']).forEach((c) => logActivity(env, ctx, 'config', c));
     return Response.json({ ok: true, features: await featRaw(env) });
   }
