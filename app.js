@@ -658,15 +658,20 @@
   }
 
   var PF_NS_SEARCH_WIRED = 0;
+  var PF_NS_DEFAULT = { on: true, items: [
+    { on: true, ar: 'بحث', en: 'Search', href: '#/search' },
+    { on: true, ar: 'كروت المراجعة', en: 'Flashcards', href: '#/cards' },
+    { on: true, ar: 'مختبر الشبكة', en: 'Network lab', href: '#/lab' }
+  ] };
   function newStripHtml() {
-    var s = feat('newstrip');
+    var s = feat('newstrip') || PF_NS_DEFAULT;
     if (!s || s.on === false || !s.items || !s.items.length) return '';
     var gate = { '#/search': 'search', '#/cards': 'cards', '#/lab': 'lab', '#/subnet': 'subnet', '#/timer': 'timer', '#/today': 'today', '#/gpa': 'gpa', '#/plan': 'plan', '#/target': 'target' };
     var items = s.items.filter(function (it) {
       if (!it || it.on === false) return false;
       if (!(lang === 'ar' ? it.ar : it.en)) return false;
       var k = gate[it.href];
-      if (k) { var f = feat(k); if (!f || f.on === false) return false; }
+      if (k) { var f = feat(k); if (f && f.on === false) return false; }
       return true;
     }).slice(0, 3);
     if (!items.length) return '';
