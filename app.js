@@ -1277,7 +1277,7 @@
     function setOpen(o) { sheet.hidden = !o; btn.setAttribute('aria-expanded', o ? 'true' : 'false'); document.body.classList.toggle('pf-sheet-open', o); }
     btn.addEventListener('click', function () { setOpen(sheet.hidden); });
     sheet.addEventListener('click', function (e) { if (e.target.closest('.pf-sheet-sr')) { setOpen(false); openSearch(); return; }
-      if (e.target.closest('[data-close]') || e.target.closest('a')) setOpen(false); });
+      if (e.target.closest('[data-close]') || e.target.closest('a') || e.target.closest('.pf-sheet-opt')) setOpen(false); });
     if (window.pfSheetEsc) document.removeEventListener('keydown', window.pfSheetEsc);
     window.pfSheetEsc = function (e) { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('keydown', window.pfSheetEsc);
@@ -1719,7 +1719,9 @@
       '</nav>' +
       '<div class="pf-sheet" id="pf-sheet" hidden><div class="pf-sheet-back" data-close="1"></div>' +
       '<div class="pf-sheet-panel" role="dialog" aria-label="' + esc(moreLabel) + '"><div class="pf-sheet-grip"></div>' +
-      '<div class="pf-sheet-grid"><button type="button" class="pf-sheet-sr">' + icon('search') + esc(ar0 ? 'بحث' : 'Search') + '</button>' + moreItems.map(function (m) {
+      '<div class="pf-sheet-grid"><button type="button" class="pf-sheet-sr">' + icon('search') + esc(ar0 ? 'بحث' : 'Search') + '</button>'
+      + '<button type="button" class="pf-sheet-opt pf-theme-toggle">' + icon(theme === 'dark' ? 'sun' : 'moon') + esc(ar0 ? 'الوضع' : 'Theme') + '</button>'
+      + '<button type="button" class="pf-sheet-opt pf-lang-toggle">' + (ar0 ? 'EN' : 'ع') + '</button>' + moreItems.map(function (m) {
         return '<a href="' + m.href + '"' + ((m.href === nr || (m.href === '#/fun' && (route === '#/memes' || route === '#/stickers' || route === '#/qr' || route === '#/avatar' || route === '#/studio' || route === '#/games' || route === '#/xo' || route.indexOf('#/g/') === 0)) || (m.href === '#/academy' && route.indexOf('#/academy') === 0)) ? ' aria-current="page"' : '') + '>' + icon(m.icon) + '<span>' + esc(m.label) + '</span></a>';
       }).join('') + '</div></div></div>' +
       '<div class="pf-switch" role="navigation">' +
@@ -1857,9 +1859,12 @@
 
   function wireStartbar() {
     var b = document.getElementById('pf-startbar'); if (!b) return;
-    try { if (localStorage.getItem('pf-startbar') === '0') { b.hidden = true; return; } } catch (e) {}
+    var seen = null;
+    try { seen = localStorage.getItem('pf-startbar'); } catch (e) {}
+    if (seen) { b.hidden = true; return; }
+    try { localStorage.setItem('pf-startbar', 'seen'); } catch (e) {}
     var x = document.getElementById('pf-startbar-x');
-    if (x) x.addEventListener('click', function () { b.hidden = true; try { localStorage.setItem('pf-startbar', '0'); } catch (e) {} });
+    if (x) x.addEventListener('click', function () { b.hidden = true; });
   }
 
   function setupReveal() {

@@ -2659,3 +2659,10 @@ html.pf-scrolling *, html.pf-scrolling *::before, html.pf-scrolling *::after { a
 /* v199: تباين كروت «الخلية» و«الخريطة» في الوضع الفاتح (النص كان باهت: 3.8:1) */
 html[data-theme="light"] .pf-checkup-banner { color: #6b3f02; border-color: rgb(180 83 9 / 0.55); }
 html[data-theme="light"] .pf-checkup-banner small { opacity: 1; color: #6b3f02; }
+
+/* v200: توب بار نضيف على الموبايل — زرين بس، والبحث/الوضع/اللغة جوه منيو «المزيد» */
+@media (max-width: 480px) {
+    .pf-fabs { display: none; }
+    .pf-sheet-opt { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 12px 10px; border-radius: 14px; border: 1px solid rgb(34 211 238 / 0.3); background: rgb(34 211 238 / 0.1); color: inherit; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .pf-sheet-opt .pf-icon { width: 20px; height: 20px; }
+}
