@@ -218,6 +218,14 @@ const FEAT_DEFAULT = {
   search: { on: false, ar: 'بحث', en: 'Search', dar: 'دوّر بسرعة على أي أداة أو صفحة في الموقع.', den: 'Quickly find any tool or page on the site.' },
   cards: { on: false, ar: 'كروت المراجعة', en: 'Flashcards', dar: 'كروت سؤال وإجابة تراجع بيها، واللي مش عارفه بيرجعلك تاني في نفس الجلسة.', den: 'Question and answer cards; whatever you miss comes back in the same session.' },
   subnet: { on: false, ar: 'حاسبة الشبكات', en: 'Subnet calculator', dar: 'حاسبة subnet: عنوان الشبكة والبث والأجهزة وعدد الشبكات، مع الشرح بالثنائي.', den: 'Subnet calculator: network, broadcast, host and subnet counts, explained in binary.' },
+  newstrip: {
+    on: true,
+    items: [
+      { on: true, ar: 'بحث', en: 'Search', href: '#/search' },
+      { on: true, ar: 'كروت المراجعة', en: 'Flashcards', href: '#/cards' },
+      { on: true, ar: 'مختبر الشبكة', en: 'Network lab', href: '#/lab' },
+    ],
+  },
 };
 function featStr(v, max) { return typeof v === 'string' ? v.slice(0, max || 160) : ''; }
 function featHref(v) {
@@ -247,6 +255,22 @@ async function featRaw(env) {
     search: { on: r.search && typeof r.search.on === 'boolean' ? r.search.on : d.search.on, ar: featStr((r.search || {}).ar, 60) || d.search.ar, en: featStr((r.search || {}).en, 60) || d.search.en, dar: featStr((r.search || {}).dar, 200) || d.search.dar, den: featStr((r.search || {}).den, 200) || d.search.den },
     cards: { on: r.cards && typeof r.cards.on === 'boolean' ? r.cards.on : d.cards.on, ar: featStr((r.cards || {}).ar, 60) || d.cards.ar, en: featStr((r.cards || {}).en, 60) || d.cards.en, dar: featStr((r.cards || {}).dar, 200) || d.cards.dar, den: featStr((r.cards || {}).den, 200) || d.cards.den },
     subnet: { on: r.subnet && typeof r.subnet.on === 'boolean' ? r.subnet.on : d.subnet.on, ar: featStr((r.subnet || {}).ar, 60) || d.subnet.ar, en: featStr((r.subnet || {}).en, 60) || d.subnet.en, dar: featStr((r.subnet || {}).dar, 200) || d.subnet.dar, den: featStr((r.subnet || {}).den, 200) || d.subnet.den },
+    newstrip: (function () {
+      const src = (r.newstrip && typeof r.newstrip === 'object') ? r.newstrip : {};
+      const items = Array.isArray(src.items) ? src.items : [];
+      return {
+        on: typeof src.on === 'boolean' ? src.on : d.newstrip.on,
+        items: d.newstrip.items.map((bd, i) => {
+          const it = (items[i] && typeof items[i] === 'object') ? items[i] : {};
+          return {
+            on: typeof it.on === 'boolean' ? it.on : bd.on,
+            ar: featStr(it.ar, 40) || bd.ar,
+            en: featStr(it.en, 40) || bd.en,
+            href: featHref(it.href) || bd.href,
+          };
+        }),
+      };
+    })(),
   };
   return out;
 }
@@ -517,6 +541,14 @@ function adminFeaturesHtml(f) {
     + '<section><h2>حاسبة الشبكات</h2>' + chk('إظهار حاسبة الشبكات في صفحة الأدوات', 'subnet.on', f.subnet.on)
     + row('الاسم بالعربي', 'subnet.ar', f.subnet.ar) + row('Title (English)', 'subnet.en', f.subnet.en)
     + row('الوصف بالعربي', 'subnet.dar', f.subnet.dar) + row('Description (English)', 'subnet.den', f.subnet.den) + '</section>'
+    + '<section><h2>شريط «الجديد»</h2>' + chk('إظهار شريط «الجديد» تحت الاسم في الرئيسية', 'newstrip.on', f.newstrip.on)
+    + f.newstrip.items.map(function (it, i) {
+      return '<h2 style="margin-top:14px">العنصر ' + (i + 1) + '</h2>'
+        + chk('إظهار العنصر ' + (i + 1), 'newstrip.i' + i + '.on', it.on)
+        + row('النص بالعربي', 'newstrip.i' + i + '.ar', it.ar)
+        + row('Text (English)', 'newstrip.i' + i + '.en', it.en)
+        + row('اللينك (مثال: #/cards أو #/search)', 'newstrip.i' + i + '.href', it.href, '#/cards');
+    }).join('') + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
     + '<script>(function(){var f=document.getElementById("f"),m=document.getElementById("msg");'
     + 'f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f),g=function(n){var v=d.get(n);return v==null?"":String(v)};'
@@ -532,7 +564,8 @@ function adminFeaturesHtml(f) {
     + 'today:{on:!!d.get("today.on"),ar:g("today.ar"),en:g("today.en"),dar:g("today.dar"),den:g("today.den")},'
     + 'search:{on:!!d.get("search.on"),ar:g("search.ar"),en:g("search.en"),dar:g("search.dar"),den:g("search.den")},'
     + 'cards:{on:!!d.get("cards.on"),ar:g("cards.ar"),en:g("cards.en"),dar:g("cards.dar"),den:g("cards.den")},'
-    + 'subnet:{on:!!d.get("subnet.on"),ar:g("subnet.ar"),en:g("subnet.en"),dar:g("subnet.dar"),den:g("subnet.den")}};'
+    + 'subnet:{on:!!d.get("subnet.on"),ar:g("subnet.ar"),en:g("subnet.en"),dar:g("subnet.dar"),den:g("subnet.den")},'
+    + 'newstrip:{on:!!d.get("newstrip.on"),items:[0,1,2].map(function(i){return {on:!!d.get("newstrip.i"+i+".on"),ar:g("newstrip.i"+i+".ar"),en:g("newstrip.i"+i+".en"),href:g("newstrip.i"+i+".href")}})}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
 }
@@ -1192,7 +1225,21 @@ async function handleAdminApi(request, env, ctx, url) {
     const subnet = pick(b.subnet, cur.subnet);
     subnet.dar = typeof (b.subnet || {}).dar === 'string' && b.subnet.dar.trim() ? b.subnet.dar.trim().slice(0, 200) : cur.subnet.dar;
     subnet.den = typeof (b.subnet || {}).den === 'string' && b.subnet.den.trim() ? b.subnet.den.trim().slice(0, 200) : cur.subnet.den;
-    const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards, subnet };
+    const nsRaw = (b.newstrip && typeof b.newstrip === 'object') ? b.newstrip : {};
+    const nsItems = Array.isArray(nsRaw.items) ? nsRaw.items : [];
+    const newstrip = {
+      on: typeof nsRaw.on === 'boolean' ? nsRaw.on : cur.newstrip.on,
+      items: cur.newstrip.items.map((base, i) => {
+        const it = (nsItems[i] && typeof nsItems[i] === 'object') ? nsItems[i] : {};
+        return {
+          on: typeof it.on === 'boolean' ? it.on : base.on,
+          ar: typeof it.ar === 'string' && it.ar.trim() ? it.ar.trim().slice(0, 40) : base.ar,
+          en: typeof it.en === 'string' && it.en.trim() ? it.en.trim().slice(0, 40) : base.en,
+          href: featHref(it.href) || base.href,
+        };
+      }),
+    };
+    const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards, subnet, newstrip };
     await env.SAQR_CHATS.put('cfg:features', JSON.stringify(out));
     const on = [];
     if (lab.on !== cur.lab.on) on.push(lab.on ? 'مختبر الشبكة اتفتح' : 'مختبر الشبكة اتقفل');
@@ -1208,6 +1255,7 @@ async function handleAdminApi(request, env, ctx, url) {
     if (search.on !== cur.search.on) on.push(search.on ? 'زرار البحث ظهر' : 'زرار البحث اتقفل');
     if (cards.on !== cur.cards.on) on.push(cards.on ? 'كروت المراجعة ظهرت' : 'كروت المراجعة اتقفلت');
     if (subnet.on !== cur.subnet.on) on.push(subnet.on ? 'حاسبة الشبكات ظهرت' : 'حاسبة الشبكات اتقفلت');
+    if (newstrip.on !== cur.newstrip.on) on.push(newstrip.on ? 'شريط «الجديد» ظهر' : 'شريط «الجديد» اتقفل');
     (on.length ? on : ['إعدادات الإضافات الجديدة اتحدّثت']).forEach((c) => logActivity(env, ctx, 'config', c));
     return Response.json({ ok: true, features: await featRaw(env) });
   }

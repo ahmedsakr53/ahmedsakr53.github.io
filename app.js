@@ -657,6 +657,36 @@
     return '<div class="pf-pagehead"><div class="pf-eyebrow">' + esc(eyebrow) + '</div><h2 class="pf-h2">' + esc(title) + '</h2></div>';
   }
 
+  var PF_NS_SEARCH_WIRED = 0;
+  function newStripHtml() {
+    var s = feat('newstrip');
+    if (!s || s.on === false || !s.items || !s.items.length) return '';
+    var gate = { '#/search': 'search', '#/cards': 'cards', '#/lab': 'lab', '#/subnet': 'subnet', '#/timer': 'timer', '#/today': 'today', '#/gpa': 'gpa', '#/plan': 'plan', '#/target': 'target' };
+    var items = s.items.filter(function (it) {
+      if (!it || it.on === false) return false;
+      if (!(lang === 'ar' ? it.ar : it.en)) return false;
+      var k = gate[it.href];
+      if (k) { var f = feat(k); if (!f || f.on === false) return false; }
+      return true;
+    }).slice(0, 3);
+    if (!items.length) return '';
+    if (!PF_NS_SEARCH_WIRED) {
+      PF_NS_SEARCH_WIRED = 1;
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('.pf-newstrip a[data-act="search"]') : null;
+        if (!a) return;
+        e.preventDefault();
+        try { openSearch(); } catch (err) {}
+      });
+    }
+    return '<div class="pf-newstrip"><span class="pf-newstrip-k">' + (lang === 'ar' ? 'الجديد' : 'New') + '</span>' +
+      items.map(function (it) {
+        var label = lang === 'ar' ? it.ar : it.en;
+        var href = it.href || '#/new';
+        return '<a class="pf-newstrip-item" href="' + esc(href) + '"' + (href === '#/search' ? ' data-act="search"' : '') + '>' + esc(label) + '</a>';
+      }).join('') + '</div>';
+  }
+
   function renderHome(t) {
     var st = feat('start');
     var startBar = (st && st.on)
@@ -694,7 +724,7 @@
       '<a class="pf-btn pf-btn-ghost pf-btn-tg" href="https://t.me/sakrworld5" target="_blank" rel="noopener">' + icon('telegram') + esc(t.tgJoin) + '</a>' +
       '</div>' +
       '<div class="pf-visits" title="' + esc(t.visitsTitle) + '"><img src="https://hits.sh/ahmedsakr53.github.io/hits.svg?label=%F0%9F%91%81&color=2f7fd4&style=flat" alt="' + esc(t.visitsTitle) + '" loading="lazy"></div>' +
-      '</div></div></div>' +
+      '</div></div>' + newStripHtml() + '</div>' +
       '<a class="pf-checkup-banner pf-fun-banner" href="#/fun">' + icon('navPad') + '<span><b>' + esc(lang === 'ar' ? 'ألعاب وترفيه' : 'Games & fun') + '</b><small>' + esc(lang === 'ar' ? 'ألعاب خفيفة وميمز بتفتح وقت ما تحب' : 'Light games and memes, opened only when you want') + '</small></span></a>' +
       '<a class="pf-checkup-banner" href="#/checkup">' + icon('navShield') + '<span><b>' + esc(t.checkupBannerT) + '</b><small>' + esc(t.checkupBannerS) + '</small></span></a>' +
       '<a class="pf-checkup-banner pf-map-banner" href="#/map">' + icon('navGlobe') + '<span><b>' + esc(lang === 'ar' ? 'الزوار دلوقتي على الخريطة' : 'Live visitor map') + '</b><small>' + esc(lang === 'ar' ? 'شوف مين بيتصفح الموقع دلوقتي ومن أنهي دولة' : 'See who is browsing the site right now, and from which countries') + '</small></span></a></div>';
