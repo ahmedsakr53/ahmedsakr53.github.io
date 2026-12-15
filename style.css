@@ -2551,3 +2551,23 @@ html[data-theme="light"] .pf-sr-box { background: #fff; border-color: rgb(15 23 
 html[data-theme="light"] .pf-sr-in { color: #0f172a; }
 html[data-theme="light"] .pf-sr-row { color: #0f172a; }
 html[data-theme="light"] .pf-sr-row span, html[data-theme="light"] .pf-sr-hint, html[data-theme="light"] .pf-sr-none { color: #64748b; }
+
+/* v193: light theme pass — colours that were dark-theme only and leaked into the light theme */
+html[data-theme="light"] {
+    --pf-a1: #0e7490;
+    --pf-a1-rgb: 14, 116, 144;
+}
+html[data-theme="light"] .pf-pass-input {
+    background: #fff;
+    color: #0f172a;
+    border-color: rgb(14 116 144 / .35);
+}
+html[data-theme="light"] .pf-pass-input::placeholder { color: rgb(15 23 42 / .45); }
+html[data-theme="light"] .pf-pass-meter { background: rgb(15 23 42 / .08); }
+html[data-theme="light"] .pf-chk-btn { color: #0e7490; border-color: rgb(14 116 144 / .35); }
+html[data-theme="light"] .pf-chk-btn:hover { background: rgb(14 116 144 / .08); }
+html[data-theme="light"] .pf-lb-open { color: #0f172a; }
+html[data-theme="light"] .pf-lb-all .pf-lb-g, html[data-theme="light"] .pf-lb { background: rgb(15 23 42 / .06); }
+html[data-theme="light"] .pf-td-cta:not(.pf-td-cta-soft) { color: #fff; }
+html[data-theme="light"] .pf-cd-primary { color: #fff; }
+html[data-theme="light"] .pf-lb-go { color: #fff; }

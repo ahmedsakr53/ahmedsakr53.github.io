@@ -199,7 +199,7 @@ a.pf-fun-half { text-decoration: none; color: #fff; }
 .pf-qr-cardprev { background: none; max-width: 340px; }
 .pf-qr-occ, .pf-qr-msgs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
 .pf-qr-oc { padding: 9px 14px; border-radius: 99px; border: 2px solid var(--a); background: transparent; color: inherit; font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
-.pf-qr-oc.on { background: var(--a); color: #fff; border-color: var(--b); }
+.pf-qr-oc.on { background: var(--a); background: color-mix(in srgb, var(--a) 50%, #04202a); color: #fff; border-color: var(--b); }
 .pf-qr-q { padding: 9px 12px; border-radius: 14px; border: 1px solid var(--ds-hairline); background: transparent; color: inherit; font-family: inherit; font-size: 13px; text-align: start; cursor: pointer; }
 .pf-qr-cardprev canvas { width: 100%; height: auto; }
 
@@ -521,4 +521,4 @@ html:not([data-theme="dark"]) .pf-gpa-row input { background: #fff; }
 [data-theme="light"] .pf-cd-nq, [data-theme="light"] .pf-cd-na { background: rgba(0, 0, 0, .03); }
 .pf-cd-live .pf-x-cd { display: none; }
 [data-theme="light"] .pf-cd-sum { background: #fff; }
-[data-theme="light"] .pf-cd-go { background: var(--pf-a1); color: #04202a; border-color: transparent; }
+[data-theme="light"] .pf-cd-go { background: var(--pf-a1); color: #fff; border-color: transparent; }
