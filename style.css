@@ -2655,3 +2655,7 @@ html.pf-scrolling *, html.pf-scrolling *::before, html.pf-scrolling *::after { a
     .pf-newstrip { margin: 8px 0 0; gap: 6px; }
     .pf-newstrip-item { font-size: 11px; padding: 4px 9px; }
 }
+
+/* v199: تباين كروت «الخلية» و«الخريطة» في الوضع الفاتح (النص كان باهت: 3.8:1) */
+html[data-theme="light"] .pf-checkup-banner { color: #6b3f02; border-color: rgb(180 83 9 / 0.55); }
+html[data-theme="light"] .pf-checkup-banner small { opacity: 1; color: #6b3f02; }
