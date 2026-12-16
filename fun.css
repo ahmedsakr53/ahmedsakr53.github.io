@@ -585,24 +585,31 @@ html[data-theme="light"] .mm-z { background: rgba(255, 255, 255, .88); color: #1
 .mm-msg { font-size: 12.5px; color: #d97706; min-height: 16px; margin: 6px 0 0; }
 html[data-theme="dark"] .mm-msg { color: #fbbf24; }
 /* ==== وضع التحدي #/challenge ==== */
-.ch-card{max-width:560px;margin:0 auto;padding:18px;border:1px solid rgba(127,127,127,.30);border-radius:16px;background:rgba(127,127,127,.16);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);box-shadow:0 8px 26px rgba(0,0,0,.16);color:inherit}
-.ch-lead{margin:0 0 6px;font-weight:700;line-height:1.6}
-.ch-note,.ch-why,.ch-pct{margin:6px 0;opacity:.78;font-size:.94em;line-height:1.7}
-.ch-best{margin:10px 0 14px;font-size:.95em;opacity:.9}
-.ch-btn{display:block;width:100%;box-sizing:border-box;text-align:center;padding:12px 14px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit;cursor:pointer;text-decoration:none;margin-top:10px}
-.ch-main{background:#0d9488;border-color:#0d9488;color:#fff;font-weight:700}
-.ch-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9em;opacity:.85;margin-bottom:8px}
-.ch-clock b{font-variant-numeric:tabular-nums}
-.ch-q{margin:0 0 12px;font-weight:700;line-height:1.65}
+.ch-card{max-width:560px;margin:0 auto;padding:18px;border:1px solid var(--ds-hairline);border-radius:16px;background:#fff;color:var(--ds-ink)}
+html[data-theme="dark"] .ch-card{background:#1b2130}
+.ch-lead{margin:0 0 6px;font-weight:700;line-height:1.6;color:var(--ds-ink)}
+.ch-note,.ch-why,.ch-pct{margin:6px 0;font-size:.94em;line-height:1.7;color:var(--ds-ink-2)}
+.ch-best{margin:10px 0 14px;font-size:.95em;color:var(--ds-ink)}
+.ch-btn{display:block;width:100%;box-sizing:border-box;text-align:center;padding:12px 14px;border-radius:12px;border:1px solid var(--ds-hairline);background:transparent;color:var(--ds-ink);font:inherit;cursor:pointer;text-decoration:none;margin-top:10px}
+.ch-main{background:linear-gradient(135deg,var(--pf-a1),var(--pf-a2));border-color:transparent;color:var(--pf-on-a1);font-weight:800}
+.ch-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9em;color:var(--ds-ink-2);margin-bottom:8px}
+.ch-clock b{font-variant-numeric:tabular-nums;color:var(--ds-ink)}
+.ch-q{margin:0 0 12px;font-weight:700;line-height:1.65;color:var(--ds-ink)}
 .ch-opts{display:grid;gap:8px}
-.ch-opt{width:100%;text-align:right;padding:11px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.05);color:inherit;font:inherit;cursor:pointer;line-height:1.5}
+.ch-opt{width:100%;text-align:right;padding:11px 12px;border-radius:12px;border:1px solid var(--ds-hairline);background:#fff;color:var(--ds-ink);font:inherit;cursor:pointer;line-height:1.5}
+html[data-theme="dark"] .ch-opt{background:#1b2130}
 html[dir=ltr] .ch-opt{text-align:left}
-.ch-opt.ok{border-color:#0d9488;background:rgba(13,148,136,.18)}
-.ch-opt.no{border-color:#c2410c;background:rgba(194,65,12,.16)}
-.ch-note2{margin-top:10px;font-weight:700}
-.ch-note2.ok{color:#0f7a52}
-.ch-note2.no{color:#b03a10}
-.ch-score{font-size:2.1em;font-weight:800;text-align:center;margin:6px 0}
+.ch-opt.ok{border-color:#0d9488;background:#e6f6f3;color:#0b3b33}
+html[data-theme="dark"] .ch-opt.ok{background:#10312e;color:#ccfbf1}
+.ch-opt.no{border-color:#c2410c;background:#fdeee6;color:#5a2104}
+html[data-theme="dark"] .ch-opt.no{background:#3a1c0d;color:#ffe4cc}
+.ch-note2{margin-top:10px;font-weight:800}
+.ch-note2.ok{color:#0b6b45}
+html[data-theme="dark"] .ch-note2.ok{color:#4ade80}
+.ch-note2.no{color:#a33a0c}
+html[data-theme="dark"] .ch-note2.no{color:#fb923c}
+.ch-score{font-size:2.1em;font-weight:800;text-align:center;margin:6px 0;color:var(--ds-ink)}
 .ch-score b{font-variant-numeric:tabular-nums}
-.ch-rec{color:#0f7a52;font-weight:700;margin:6px 0}
+.ch-rec{color:#0b6b45;font-weight:700;margin:6px 0}
+html[data-theme="dark"] .ch-rec{color:#4ade80}
 @media (max-width:420px){.ch-card{padding:14px}.ch-opt{padding:10px}}
