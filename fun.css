@@ -526,6 +526,8 @@ html:not([data-theme="dark"]) .pf-gpa-row input { background: #fff; }
 
 /* حاسبة الشبكات */
 .pf-fun-sn { background: linear-gradient(135deg, #0f766e, #6366f1); }
+.pf-fun-mm { background: linear-gradient(135deg, #0e7490, #5b21b6); }
+.pf-fun-ch { background: linear-gradient(135deg, #0f766e, #1d4ed8); }
 .pf-g-exit.pf-x-sn { background: #0f766e; border-color: #99f6e4; }
 .pf-sn-intro { position: relative; z-index: 2; border: 1px solid var(--ds-hairline); border-radius: 18px; padding: 12px 14px 14px; margin: 0 0 14px; background: rgba(7, 12, 22, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .pf-sn-intro .pf-para { margin: 6px 0 0; }
