@@ -1214,7 +1214,7 @@
 
   function currentRoute() {
     var h = location.hash || '#/';
-    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/new' && h !== '#/lab' && h !== '#/gpa' && h !== '#/plan' && h !== '#/target' && h !== '#/timer' && h !== '#/today' && h !== '#/cards' && h !== '#/subnet' && h !== '#/mindmap' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
+    if (navPaths.indexOf(h) === -1 && h !== '#/checkup' && h !== '#/map' && h !== '#/new' && h !== '#/lab' && h !== '#/gpa' && h !== '#/plan' && h !== '#/target' && h !== '#/timer' && h !== '#/today' && h !== '#/cards' && h !== '#/subnet' && h !== '#/mindmap' && h !== '#/challenge' && h !== '#/podcast' && h !== '#/fun' && h !== '#/trend' && h !== '#/memes' && h !== '#/stickers' && h !== '#/qr' && h !== '#/avatar' && h !== '#/studio' && h !== '#/games' && h !== '#/xo' && h.indexOf('#/g/') !== 0 && h.indexOf('#/pod-') !== 0 && h.indexOf('#/academy') !== 0) return '#/';
     return h;
   }
 

@@ -219,6 +219,7 @@ const FEAT_DEFAULT = {
   cards: { on: false, ar: 'كروت المراجعة', en: 'Flashcards', dar: 'كروت سؤال وإجابة تراجع بيها، واللي مش عارفه بيرجعلك تاني في نفس الجلسة.', den: 'Question and answer cards; whatever you miss comes back in the same session.' },
   subnet: { on: false, ar: 'حاسبة الشبكات', en: 'Subnet calculator', dar: 'حاسبة subnet: عنوان الشبكة والبث والأجهزة وعدد الشبكات، مع الشرح بالثنائي.', den: 'Subnet calculator: network, broadcast, host and subnet counts, explained in binary.' },
   mindmap: { on: false, ar: 'الخريطة الذهنية', en: 'Mind map', dar: 'ارسم أفكارك: عقدة رئيسية وفروع، سحب حر، تعديل النص، وحفظ على جهازك مع تصدير PNG.', den: 'Map your ideas: a main node with branches, free drag, text editing, saved on your device with PNG export.' },
+  challenge: { on: false, ar: 'وضع التحدي', en: 'Challenge', dar: '١٠ أسئلة من الأكاديمية في ٦٠ ثانية، تصحيح فوري ونتيجة، وأفضل نتيجة محفوظة على جهازك.', den: '10 academy questions in 60 seconds, instant feedback, and your best score saved on your device.' },
   newstrip: {
     on: true,
     items: [
@@ -257,6 +258,7 @@ async function featRaw(env) {
     cards: { on: r.cards && typeof r.cards.on === 'boolean' ? r.cards.on : d.cards.on, ar: featStr((r.cards || {}).ar, 60) || d.cards.ar, en: featStr((r.cards || {}).en, 60) || d.cards.en, dar: featStr((r.cards || {}).dar, 200) || d.cards.dar, den: featStr((r.cards || {}).den, 200) || d.cards.den },
     subnet: { on: r.subnet && typeof r.subnet.on === 'boolean' ? r.subnet.on : d.subnet.on, ar: featStr((r.subnet || {}).ar, 60) || d.subnet.ar, en: featStr((r.subnet || {}).en, 60) || d.subnet.en, dar: featStr((r.subnet || {}).dar, 200) || d.subnet.dar, den: featStr((r.subnet || {}).den, 200) || d.subnet.den },
     mindmap: { on: r.mindmap && typeof r.mindmap.on === 'boolean' ? r.mindmap.on : d.mindmap.on, ar: featStr((r.mindmap || {}).ar, 60) || d.mindmap.ar, en: featStr((r.mindmap || {}).en, 60) || d.mindmap.en, dar: featStr((r.mindmap || {}).dar, 200) || d.mindmap.dar, den: featStr((r.mindmap || {}).den, 200) || d.mindmap.den },
+    challenge: { on: r.challenge && typeof r.challenge.on === 'boolean' ? r.challenge.on : d.challenge.on, ar: featStr((r.challenge || {}).ar, 60) || d.challenge.ar, en: featStr((r.challenge || {}).en, 60) || d.challenge.en, dar: featStr((r.challenge || {}).dar, 200) || d.challenge.dar, den: featStr((r.challenge || {}).den, 200) || d.challenge.den },
     newstrip: (function () {
       const src = (r.newstrip && typeof r.newstrip === 'object') ? r.newstrip : {};
       const items = Array.isArray(src.items) ? src.items : [];
@@ -546,6 +548,9 @@ function adminFeaturesHtml(f) {
     + '<section><h2>الخريطة الذهنية</h2>' + chk('إظهار الخريطة الذهنية في صفحة الأدوات', 'mindmap.on', f.mindmap.on)
     + row('الاسم بالعربي', 'mindmap.ar', f.mindmap.ar) + row('Title (English)', 'mindmap.en', f.mindmap.en)
     + row('الوصف بالعربي', 'mindmap.dar', f.mindmap.dar) + row('Description (English)', 'mindmap.den', f.mindmap.den) + '</section>'
+    + '<section><h2>وضع التحدي</h2>' + chk('إظهار وضع التحدي في صفحة الأدوات', 'challenge.on', f.challenge.on)
+    + row('الاسم بالعربي', 'challenge.ar', f.challenge.ar) + row('Title (English)', 'challenge.en', f.challenge.en)
+    + row('الوصف بالعربي', 'challenge.dar', f.challenge.dar) + row('Description (English)', 'challenge.den', f.challenge.den) + '</section>'
     + '<section><h2>شريط «الجديد»</h2>' + chk('إظهار شريط «الجديد» تحت الاسم في الرئيسية', 'newstrip.on', f.newstrip.on)
     + f.newstrip.items.map(function (it, i) {
       return '<h2 style="margin-top:14px">العنصر ' + (i + 1) + '</h2>'
@@ -571,6 +576,7 @@ function adminFeaturesHtml(f) {
     + 'cards:{on:!!d.get("cards.on"),ar:g("cards.ar"),en:g("cards.en"),dar:g("cards.dar"),den:g("cards.den")},'
     + 'subnet:{on:!!d.get("subnet.on"),ar:g("subnet.ar"),en:g("subnet.en"),dar:g("subnet.dar"),den:g("subnet.den")},'
     + 'mindmap:{on:!!d.get("mindmap.on"),ar:g("mindmap.ar"),en:g("mindmap.en"),dar:g("mindmap.dar"),den:g("mindmap.den")},'
+    + 'challenge:{on:!!d.get("challenge.on"),ar:g("challenge.ar"),en:g("challenge.en"),dar:g("challenge.dar"),den:g("challenge.den")},'
     + 'newstrip:{on:!!d.get("newstrip.on"),items:[0,1,2].map(function(i){return {on:!!d.get("newstrip.i"+i+".on"),ar:g("newstrip.i"+i+".ar"),en:g("newstrip.i"+i+".en"),href:g("newstrip.i"+i+".href")}})}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
@@ -1234,6 +1240,9 @@ async function handleAdminApi(request, env, ctx, url) {
     const mindmap = pick(b.mindmap, cur.mindmap);
     mindmap.dar = typeof (b.mindmap || {}).dar === 'string' && b.mindmap.dar.trim() ? b.mindmap.dar.trim().slice(0, 200) : cur.mindmap.dar;
     mindmap.den = typeof (b.mindmap || {}).den === 'string' && b.mindmap.den.trim() ? b.mindmap.den.trim().slice(0, 200) : cur.mindmap.den;
+    const challenge = pick(b.challenge, cur.challenge);
+    challenge.dar = typeof (b.challenge || {}).dar === 'string' && b.challenge.dar.trim() ? b.challenge.dar.trim().slice(0, 200) : cur.challenge.dar;
+    challenge.den = typeof (b.challenge || {}).den === 'string' && b.challenge.den.trim() ? b.challenge.den.trim().slice(0, 200) : cur.challenge.den;
     const nsRaw = (b.newstrip && typeof b.newstrip === 'object') ? b.newstrip : {};
     const nsItems = Array.isArray(nsRaw.items) ? nsRaw.items : [];
     const newstrip = {
@@ -1248,7 +1257,7 @@ async function handleAdminApi(request, env, ctx, url) {
         };
       }),
     };
-    const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards, subnet, mindmap, newstrip };
+    const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards, subnet, mindmap, challenge, newstrip };
     await env.SAQR_CHATS.put('cfg:features', JSON.stringify(out));
     const on = [];
     if (lab.on !== cur.lab.on) on.push(lab.on ? 'مختبر الشبكة اتفتح' : 'مختبر الشبكة اتقفل');
@@ -1265,6 +1274,7 @@ async function handleAdminApi(request, env, ctx, url) {
     if (cards.on !== cur.cards.on) on.push(cards.on ? 'كروت المراجعة ظهرت' : 'كروت المراجعة اتقفلت');
     if (subnet.on !== cur.subnet.on) on.push(subnet.on ? 'حاسبة الشبكات ظهرت' : 'حاسبة الشبكات اتقفلت');
     if (mindmap.on !== cur.mindmap.on) on.push(mindmap.on ? 'الخريطة الذهنية ظهرت' : 'الخريطة الذهنية اتقفلت');
+    if (challenge.on !== cur.challenge.on) on.push(challenge.on ? 'وضع التحدي ظهر' : 'وضع التحدي اتقفل');
     if (newstrip.on !== cur.newstrip.on) on.push(newstrip.on ? 'شريط «الجديد» ظهر' : 'شريط «الجديد» اتقفل');
     (on.length ? on : ['إعدادات الإضافات الجديدة اتحدّثت']).forEach((c) => logActivity(env, ctx, 'config', c));
     return Response.json({ ok: true, features: await featRaw(env) });
