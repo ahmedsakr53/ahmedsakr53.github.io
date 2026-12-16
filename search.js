@@ -19,6 +19,7 @@
     ['#/today', 'النهاردة', 'Today', 'أداة', 'Tool', 'النهارده خطة اليوم today'],
     ['#/cards', 'كروت المراجعة', 'Flashcards', 'أداة', 'Tool', 'كروت مراجعه بطاقات حفظ flashcards cards'],
     ['#/subnet', 'حاسبة الشبكات', 'Subnet calculator', 'أداة', 'Tool', 'شبكات subnet cidr اقنعه subnetting ip'],
+    ['#/mindmap', 'الخريطة الذهنية', 'Mind map', 'أداة', 'Tool', 'خريطة ذهنية عقل افكار mindmap خرايط تفريعات'],
     ['#/trend', 'تريند', 'Trend', 'أدوات سريعة', 'Quick tools', 'تريند كارت اسم trend'],
     ['#/games', 'الألعاب', 'Games', 'ألعاب ومتصدرين', 'Games', 'لعبه العاب games'],
     ['#/xo', 'إكس أو', 'Tic tac toe', 'لعبة', 'Game', 'xo اكس او لعبه'],

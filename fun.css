@@ -559,3 +559,28 @@ html:not([data-theme="dark"]) .pf-gpa-row input { background: #fff; }
 .pf-sn-note { margin: 0; font-size: 11.5px; color: var(--ds-ink-2); line-height: 1.6; }
 html[data-theme="light"] .pf-sn-res, html[data-theme="light"] .pf-sn-steps li { background: #fff; }
 html[data-theme="light"] .pf-sn-f input { background: #fff; }
+
+/* ===== الخريطة الذهنية ===== */
+.mm-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.mm-maps { flex: 1 1 110px; min-width: 96px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--ds-hairline); background: transparent; color: inherit; font: inherit; font-size: 13.5px; }
+.mm-btn { padding: 8px 11px; border-radius: 12px; border: 1px solid var(--ds-hairline); background: transparent; color: inherit; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+.mm-btn.mm-pri { background: linear-gradient(135deg, var(--pf-a1), var(--pf-a2)); color: #04121d; border-color: transparent; }
+.mm-btn.mm-danger { color: #b91c1c; border-color: rgba(185, 28, 28, .35); }
+html[data-theme="dark"] .mm-btn.mm-danger { color: #fca5a5; border-color: rgba(252, 165, 165, .3); }
+.mm-wrap { position: relative; height: 54vh; min-height: 300px; border-radius: 18px; border: 1px solid var(--ds-hairline); overflow: hidden; touch-action: none; background: radial-gradient(circle at 50% 40%, rgba(34, 211, 238, .10), transparent 62%); }
+.mm-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.mm-edges { position: absolute; left: -3000px; top: -3000px; overflow: visible; pointer-events: none; }
+.mm-edges path { fill: none; stroke: rgba(34, 211, 238, .5); stroke-width: 2; }
+html[data-theme="light"] .mm-edges path { stroke: rgba(14, 138, 158, .5); }
+.mm-node { position: absolute; transform: translate(-50%, -50%); max-width: 170px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--ds-hairline); background: #fff; color: #12202e; font-size: 13.5px; font-weight: 600; line-height: 1.35; text-align: center; cursor: grab; user-select: none; -webkit-user-select: none; }
+html[data-theme="dark"] .mm-node { background: #151d2e; color: #e8edf7; }
+.mm-node.mm-root { border-color: var(--pf-a1); font-weight: 800; box-shadow: 0 6px 20px rgba(34, 211, 238, .18); }
+.mm-node.mm-sel { outline: 2px solid var(--pf-a1); outline-offset: 2px; }
+.mm-node .mm-tx[contenteditable="true"] { outline: none; cursor: text; user-select: text; -webkit-user-select: text; }
+.mm-zoom { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; }
+.mm-z { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--ds-hairline); background: rgba(10, 16, 28, .6); color: #fff; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+html[data-theme="light"] .mm-z { background: rgba(255, 255, 255, .88); color: #12202e; }
+.mm-z.mm-zr { width: auto; padding: 0 10px; font-size: 12px; }
+.mm-hint { font-size: 12px; opacity: .78; margin: 10px 0 0; }
+.mm-msg { font-size: 12.5px; color: #d97706; min-height: 16px; margin: 6px 0 0; }
+html[data-theme="dark"] .mm-msg { color: #fbbf24; }
