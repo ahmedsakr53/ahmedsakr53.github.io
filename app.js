@@ -1455,9 +1455,11 @@
 
     var mmF = feat('mindmap');
     var mmTile = (mmF && mmF.on) ? '<a class="pf-fun-half pf-fun-mm" href="#/mindmap"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="19.5" cy="6" r="2"/><circle cx="19.5" cy="18" r="2"/><circle cx="4.5" cy="12" r="2"/><path d="M9.2 10.6 6.4 11.6M14.8 10.6l2.9-3.1M14.8 13.4l2.9 3.1"/></svg></span><b>' + (ar ? 'الخريطة الذهنية' : 'Mind map') + '</b><span class="pf-fun-item">' + (ar ? 'أفكار مترابطة' : 'Linked ideas') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'عقدة رئيسية وفروع، سحب حر، وحفظ على جهازك مع تصدير PNG.' : 'A main node with branches, free drag, saved on your device with PNG export.') + '</small></a>' : '';    var trd = window.pfTrendHidden ? '' : '<a class="pf-fun-half pf-fun-trd" href="#/trend"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.9 3.2 5 5.3 5 10a5 5 0 0 1-10 0c0-2 1-3.3 2.1-4.2.1 1.6.8 2.4 1.6 2.7C10.2 8.2 10.7 5.3 12 3z" class="f"/><path d="M12 19.6a2.3 2.3 0 0 1-2.3-2.3c0-1.5 1.4-2.1 2.3-3.5.9 1.4 2.3 2 2.3 3.5a2.3 2.3 0 0 1-2.3 2.3z"/></svg></span><b>' + (ar ? 'تريند' : 'Trend') + '</b><span class="pf-fun-item">' + (ar ? 'أدوات سريعة' : 'Quick tools') + '<i>' + (ar ? 'افتح' : 'Open') + '</i></span><small>' + (ar ? 'أدوات خفيفة للبروفايل والكروت والأسماء.' : 'Light tools for profiles, cards and names.') + '</small></a>';
+    var chF = feat('challenge');
+    var chTile = (chF && chF.on) ? '<a class="pf-fun-half pf-fun-ch" href="#/challenge"><span class="pf-fun-emo pf-fun-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v3a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 11v4M9 19h6M10 15h4v4h-4z"/></svg></span><b>' + (ar ? 'وضع التحدي' : 'Challenge') + '</b><span class="pf-fun-item">' + (ar ? '١٠ أسئلة في ٦٠ ثانية' : '10 questions in 60s') + '</span></a>' : '';
     var pcs = POD_CARDS.map(function (c) { var st = podCardState(c[0]); if (st === 'hidden') return ''; return '<a class="pf-fun-half pf-fun-pc pf-fun-pc-' + c[0] + (st === 'soon' ? ' soon' : '') + '" href="' + (st === 'soon' ? '#/fun' : '#/pod-' + c[0]) + '"><span class="pf-fun-emo" aria-hidden="true">' + c[1] + '</span><b>' + esc(ar ? c[2] : c[3]) + '</b><span class="pf-fun-item">' + esc(ar ? 'بودكاست' : 'Podcast') + '<i>' + (st === 'soon' ? (ar ? 'قريباً' : 'Soon') : (ar ? 'افتح' : 'Open')) + '</i></span><small>' + esc(ar ? c[4] : c[5]) + '</small></a>'; }).join('');
     return '<div class="pf-page pf-fun-page">' + pageHead('FUN', ar ? 'الألعاب والترفيه' : 'Games & fun') +
-      '<div class="pf-fun-split">' + games + pod + trd + gpa + planTile + tgTile + tmTile + tdTile + cdTile + snTile + mmTile + memes + stk + qr + av + ph + '</div></div>';
+      '<div class="pf-fun-split">' + games + pod + trd + gpa + planTile + tgTile + tmTile + tdTile + cdTile + snTile + mmTile + chTile + memes + stk + qr + av + ph + '</div></div>';
   }
   function renderGamesPage() {
     var ar = lang === 'ar';
@@ -1673,6 +1675,16 @@
     if (window.pfMindmap) return go();
     var sc = document.createElement('script'); sc.src = 'mindmap.js?v=2'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الخريطة. جرّب تاني.' : 'Could not load the map. Try again.'; }; document.head.appendChild(sc);
   }
+  function loadChallenge() {
+    var host = document.getElementById('pf-challenge'); if (!host) return;
+    host.innerHTML = '<div class="pf-g-skel"><i></i><span>' + (lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…') + '</span></div>';
+    var cssDone = false, jsDone = !!window.pfChallenge;
+    var go = function () { var h = document.getElementById('pf-challenge'); if (cssDone && jsDone && window.pfChallenge && currentRoute() === '#/challenge' && h) window.pfChallenge(h); };
+    funCss(function () { cssDone = true; go(); });
+    if (window.pfChallenge) return go();
+    var sc = document.createElement('script'); sc.src = 'challenge.js?v=1'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.innerHTML = '<div class="pf-g-skel">' + (lang === 'ar' ? 'مش قادر أحمّل التحدي.' : 'Could not load.') + '</div>'; };
+    document.head.appendChild(sc);
+  }
   function loadGpa() {
     var host = document.getElementById('pf-gpa'); if (!host) return;
     host.innerHTML = '<div class="pf-g-skel"><i></i><span>' + (lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…') + '</span></div>';
@@ -1777,6 +1789,7 @@
     else if (route === '#/cards') page = (!(feat('cards') && feat('cards').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-cd" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-cd-intro">' + pageHead('CARDS', lang === 'ar' ? 'كروت المراجعة' : 'Flashcards') + '<p class="pf-para">' + esc(lang === 'ar' ? 'اكتب سؤالك وإجابته، وراجع: الكارت بيوريك السؤال، وتدوس تشوف الإجابة وتقول عرفتها ولا لأ. اللي مش عارفه بيرجعلك تاني، وكل حاجة على جهازك.' : 'Write a question and its answer, then review: the card shows the question, you reveal the answer and say whether you knew it. Missed cards come back at the end of the session, and everything stays on your device.') + '</p></div><div id="pf-cards"></div></div>' : renderHome(t);
     else if (route === '#/subnet') page = (!(feat('subnet') && feat('subnet').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-sn" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-sn-intro">' + pageHead('SUBNET', lang === 'ar' ? 'حاسبة الشبكات' : 'Subnet calculator') + '<p class="pf-para">' + esc(lang === 'ar' ? 'اكتب عنوان IP والقناع (بالـ /CIDR أو بالشكل الكامل)، وتطلعلك عنوان الشبكة والبث وأول وآخر عنوان للأجهزة وعدد الأجهزة والشبكات، مع الشرح خطوة بخطوة بالثنائي.' : 'Type an IP address and its mask (as /CIDR or in full), and get the network and broadcast addresses, the first and last host, the host and subnet counts, with a step-by-step binary walkthrough.') + '</p></div><div id="pf-subnet"></div></div>' : renderHome(t);
     else if (route === '#/mindmap') page = (!(feat('mindmap') && feat('mindmap').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-mm" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a><div class="pf-mm-intro">' + pageHead('MINDMAP', lang === 'ar' ? 'الخريطة الذهنية' : 'Mind map') + '<p class="pf-para">' + esc(lang === 'ar' ? 'عقدة رئيسية في النص، وكل عقدة تضيفها فرع. اسحب بأصبعك، دبل كليك يعدّل النص، وكل خريطة بتتحفظ على جهازك وتقدر تصدّرها PNG.' : 'A main node in the middle and a branch for every node you add. Drag with your finger, double tap to edit, and every map is saved on your device with PNG export.') + '</p></div><div id="pf-mindmap"></div></div>' : renderHome(t);
+    else if (route === '#/challenge') page = (!(feat('challenge') && feat('challenge').on === false)) ? '<div class="pf-page"><a class="pf-g-exit pf-x-ch" href="#/fun">' + (lang === 'ar' ? '✕ خروج' : '✕ Exit') + '</a>' + pageHead('CHALLENGE', lang === 'ar' ? 'وضع التحدي' : 'Challenge') + '<div id="pf-challenge"></div></div>' : renderHome(t);
     else if (route === '#/new') page = '<div class="pf-page" id="pf-new"></div>';
     else if (route === '#/contact') page = renderContact(t);
     else if (route.indexOf('#/academy') === 0) page = '<div class="pf-page" id="pf-acad"></div>';
@@ -1807,6 +1820,7 @@
     if (route === '#/cards') loadCards();
     if (route === '#/subnet') loadSubnet();
     if (route === '#/mindmap') loadMindmap();
+    if (route === '#/challenge') loadChallenge();
     if (route === '#/xo') loadXO();
     document.documentElement.classList.toggle('pf-ingame', route.indexOf('#/g/') === 0 || route === '#/xo');
     if (route.indexOf('#/g/') === 0) loadGame(route.slice(4));
