@@ -2622,26 +2622,18 @@ html[data-theme="dark"] .pf-lab-send { background: rgba(9, 14, 24, .86); }
 /* v196: pause decorative animations while the page is scrolling (scroll stays smooth) */
 html.pf-scrolling *, html.pf-scrolling *::before, html.pf-scrolling *::after { animation-play-state: paused !important; }
 
-/* v197: الهيرو على الموبايل — الصورة كارت صغير جنب الاسم، وأول ٣ كروت تبان من غير سكرول */
+/* v213: الهيرو رجع لشكل الصورة الكبيرة فوق والنص تحتها (التصميم اللي أحمد اختاره) */
 @media (max-width: 480px) {
-    .pf-hero { padding: 8px 12px 8px; }
+    .pf-hero { padding: 10px 14px 14px; }
     .pf-hero-glow { display: none; }
-    .pf-hero-inner { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: start; }
-    .pf-portrait { margin: 0; }
-    .pf-portrait img { width: 76px; height: 96px; border-radius: 13px; object-fit: cover; object-position: 50% 28%; }
-    .pf-hero-text { min-width: 0; }
-    .pf-brandline { font-size: 10px; margin: 0; }
-    .pf-name-en { font-size: 9.5px; letter-spacing: .03em; margin: 0 0 3px; }
-    .pf-name { font-size: 15px; line-height: 1.2; margin: 0 0 3px; }
-    .pf-role { direction: ltr; text-align: left; font-size: 10.5px; line-height: 1.35; margin: 0; border: 0; background: none; padding: 0; }
-    .pf-purpose-label, .pf-chips, .pf-visits { display: none; }
-    .pf-tagline { font-size: 11.5px; line-height: 1.4; margin: 4px 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .pf-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
-    .pf-cta .pf-btn { padding: 6px 8px; font-size: 12px; min-height: 0; }
-    .pf-cta .pf-btn small { display: none; }
-    .pf-hero-line, .pf-cta-main { display: none; }
-    .pf-cta .pf-btn-tg { font-size: 10px; padding: 6px; gap: 4px; line-height: 1.25; }
-    .pf-cta .pf-btn-tg .pf-icon { display: none; }
+    .pf-hero-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+    .pf-portrait { margin: 0 0 4px; }
+    .pf-portrait img { width: min(66vw, 250px); height: auto; aspect-ratio: 3 / 4; border-radius: 22px; object-fit: cover; object-position: 50% 20%; }
+    .pf-hero-text { min-width: 0; width: 100%; }
+    .pf-role { font-size: 12px; line-height: 1.45; }
+    .pf-startbar { padding: 6px 9px; gap: 6px; margin-bottom: 8px; border-radius: 12px; }
+    .pf-startbar-t { font-size: 11.5px; flex: 1 1 auto; }
+    .pf-startbar-a { font-size: 11px; padding: 4px 9px; }
     .pf-checkup-banner { margin: 10px 12px 0; padding: 11px 14px; gap: 10px; }
     .pf-checkup-banner b { font-size: 14px; }
     .pf-checkup-banner small { font-size: 11px; line-height: 1.35; }
