@@ -33,8 +33,22 @@
 <link rel="preload" as="image" href="photos/about-studio-540.webp" type="image/webp" fetchpriority="high">
 <link rel="preconnect" href="https://saqr-ahmed.ahmedsakr5326.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://saqr-ahmed.ahmedsakr5326.workers.dev">
-<meta name="pf-build" content="2026-12-17-209">
-<link rel="stylesheet" href="style.css?v=161">
+<meta name="pf-build" content="2026-12-17-210">
+<style>/* v210: ستايل كارت التحميل inline عشان أول رسم يبان فورًا على النت البطيء */
+html{background:#f6f7f9}html[data-theme="dark"]{background:#0b0f17}
+:root{--ds-ink-2:#5c6472;--ds-hairline:#e8e4de;--pf-a1:#22d3ee;--pf-a3:#14b8a6;--pf-a1-rgb:34,211,238}
+html[data-theme="dark"]{--ds-ink-2:#9aa4b8;--ds-hairline:#2b3346}
+.pf-boot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:62vh;padding:24px;text-align:center}
+.pf-boot p{margin:0;font-size:15px;color:var(--ds-ink-2);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.pf-boot-dot{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 38% 34%,var(--pf-a1),var(--pf-a3) 62%,#0b2349);box-shadow:0 0 26px 4px rgba(var(--pf-a1-rgb),.3);animation:pf-boot-pulse 1.6s ease-in-out infinite}
+@keyframes pf-boot-pulse{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1);opacity:1}}
+.pf-boot-btn{border:1px solid var(--ds-hairline);background:rgb(255 255 255/.08);color:#171c28;font:inherit;font-size:14px;padding:9px 22px;border-radius:999px;cursor:pointer}
+html[data-theme="dark"] .pf-boot-btn{color:#e8ebf3}
+@media (prefers-reduced-motion:reduce){.pf-boot-dot{animation:none}}
+</style>
+<link rel="stylesheet" href="style.css?v=162" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="style.css?v=162"></noscript>
+
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('pf-theme')||'dark'}catch(e){}document.documentElement.classList.add('pf-gbg-pre')</script>
 </head>
 <body>
@@ -58,7 +72,7 @@
   window.addEventListener('unhandledrejection', function(){ if (card()) showRetry(); });
 })();
 </script>
-<script src="app.js?v=272"></script>
+<script src="app.js?v=273"></script>
 <script data-goatcounter="https://ahmedsakr53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 (function(){
@@ -153,7 +167,14 @@
       // same build, or a build the user already updated to: nothing to do
       if (j.v === BUILD) { try { if (updatedTo() && updatedTo() !== BUILD) localStorage.removeItem('pf-updated-to'); } catch (e) {} return; }
       if (j.v === updatedTo()) return;
-      latestVer = j.v; pending = true; showUpdate(null);
+      latestVer = j.v; pending = true;
+      // v210: نطبّق التحديث فورًا مرة واحدة لكل نسخة في الجلسة، بدل ما نستنى المستخدم يدوس
+      try {
+        if (sessionStorage.getItem('pf-rl') === j.v) { showUpdate(null); return; }
+        sessionStorage.setItem('pf-rl', j.v);
+        setTimeout(goReload, 900);
+        return;
+      } catch (e) { showUpdate(null); return; }
     }).catch(function(){});
   }
   var reloading = false;
