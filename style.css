@@ -2507,7 +2507,9 @@ html[data-theme="dark"] body.pf-acad-world .pf-resume { background: #28173f; bor
 @media (max-width: 559px) {
   .pf-install-btn { top: auto !important; bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; left: auto !important; right: auto !important; inset-inline-start: 12px !important; font-size: 12px; padding: 9px 13px; box-shadow: 0 6px 18px rgba(var(--pf-a1-rgb), .3); }
   .pf-saqr-fab { top: auto !important; bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; font-size: .8rem; gap: 4px; padding: 9px 8px 9px 11px; border-start-start-radius: 12px; border-end-start-radius: 12px; box-shadow: -4px 6px 16px rgb(14 138 158 / .32); }
-  .pf-update-toast { left: 10px; right: 10px; inset-inline: 10px; transform: none; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; justify-content: center; border-radius: 14px; padding: 10px 12px; gap: 8px; font-size: 12px; }
+  .pf-update-toast { left: 10px; right: 10px; inset-inline: 10px; transform: none; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; justify-content: center; border-radius: 14px; padding: 8px 12px; gap: 8px; font-size: 12px; }
+  /* v208: شريط «تحديث متاح» ميغطيش آخر محتوى الصفحة — بنسيب مساحة تحته تساوي طوله */
+  body.pf-toast-on #app { padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
   body.pf-toast-on .pf-saqr-fab { display: none; }
   .pf-update-btn { font-size: 12px; padding: 6px 11px; }
   body.pf-toast-on .pf-install-btn { display: none; }
