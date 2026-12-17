@@ -1534,7 +1534,7 @@
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=40';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=41';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
@@ -1682,7 +1682,7 @@
     var go = function () { var h = document.getElementById('pf-challenge'); if (cssDone && jsDone && window.pfChallenge && currentRoute() === '#/challenge' && h) window.pfChallenge(h); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfChallenge) return go();
-    var sc = document.createElement('script'); sc.src = 'challenge.js?v=1'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.innerHTML = '<div class="pf-g-skel">' + (lang === 'ar' ? 'مش قادر أحمّل التحدي.' : 'Could not load.') + '</div>'; };
+    var sc = document.createElement('script'); sc.src = 'challenge.js?v=2'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.innerHTML = '<div class="pf-g-skel">' + (lang === 'ar' ? 'مش قادر أحمّل التحدي.' : 'Could not load.') + '</div>'; };
     document.head.appendChild(sc);
   }
   function loadGpa() {

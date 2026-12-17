@@ -616,3 +616,12 @@ html[data-theme="dark"] .ch-note2.no{color:#fb923c}
 .ch-rec{color:#0b6b45;font-weight:700;margin:6px 0}
 html[data-theme="dark"] .ch-rec{color:#4ade80}
 @media (max-width:420px){.ch-card{padding:14px}.ch-opt{padding:10px}}
+/* v209: مراجعة الغلطات في وضع التحدي */
+.ch-review{margin:12px 0 6px;border-top:1px solid var(--ds-hairline);padding-top:10px}
+.ch-review-h{margin:0 0 8px;font-size:.95em;font-weight:800;color:var(--ds-ink)}
+.ch-wrong{padding:10px 12px;border:1px solid var(--ds-hairline);border-radius:12px;margin-bottom:8px;background:rgba(127,127,127,.06)}
+.ch-wq{margin:0 0 6px;font-weight:700;line-height:1.5;color:var(--ds-ink)}
+.ch-wa{margin:0 0 4px;font-weight:700;color:#0b6b45}
+html[data-theme="dark"] .ch-wa{color:#4ade80}
+.ch-allok{font-weight:700;color:#0b6b45}
+html[data-theme="dark"] .ch-allok{color:#4ade80}
