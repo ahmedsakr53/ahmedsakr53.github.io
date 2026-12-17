@@ -178,15 +178,67 @@
   }
 
   /* ---------- leaderboard and weekly question (lazy panels) ---------- */
+  var LB_LBL = { cyber: ['أمنك الرقمي', 'Digital safety'], net: ['شبكات', 'Networking'], py: ['بايثون', 'Python'], code: ['جافاسكريبت', 'JavaScript'], websec: ['أمن الويب', 'Web security'], git: ['جيت', 'Git'], sql: ['SQL', 'SQL'], ai: ['ذكاء اصطناعي', 'AI'], api: ['APIs', 'APIs'], linux: ['لينكس', 'Linux'] };
+  function devPts(t) {
+    var ck = 0, cert = null;
+    try { var a = JSON.parse(localStorage.getItem('pf-acad-ck-' + t) || '[]'); ck = Array.isArray(a) ? a.length : 0; } catch (e) {}
+    try { cert = JSON.parse(localStorage.getItem('pf-cert-' + t) || 'null'); } catch (e) {}
+    var ex = cert ? (+cert.score || 0) : 0;
+    var ptok = ''; try { ptok = localStorage.getItem('pf-acad-ptok-' + t) || ''; } catch (e) {}
+    return { pts: 10 * ck + 10 * ex, ck: ck, ex: ex, cert: (cert && cert.id) ? cert.id : '', ptok: ptok };
+  }
+  function lbFill() {
+    var list = document.getElementById('pf-lbp-list'); if (!list) return;
+    fetch(API + '/academy/lb/points').then(function (r) { return r.json(); }).then(function (r) {
+      var it = (r && r.items) || [], l2 = document.getElementById('pf-lbp-list'); if (!l2) return;
+      l2.innerHTML = it.length ? it.map(function (x, i) {
+        var lb = LB_LBL[x.t] || [x.t, x.t];
+        return '<li><span class="pf-lb-r">' + dig(i + 1) + '</span><span class="pf-lb-n">' + esc(x.n || T('مجهول', 'Anonymous')) + '<small class="pf-lbp-t">' + esc(ar ? lb[0] : lb[1]) + '</small></span><span class="pf-lb-s">' + dig(x.p) + '</span></li>';
+      }).join('') : '<li class="pf-lbp-none">' + esc(T('لسه مفيش حد. كون إنت الأول!', 'Nobody yet. Be the first!')) + '</li>';
+    }).catch(function () { var l2 = document.getElementById('pf-lbp-list'); if (l2) l2.innerHTML = '<li class="pf-lbp-none">' + esc(errMsg('net')) + '</li>'; });
+  }
+  function lbSubmit() {
+    var nEl = document.getElementById('pf-lbp-n'), tEl = document.getElementById('pf-lbp-t'), rEl = document.getElementById('pf-lbp-r'), b = document.getElementById('pf-lbp-go');
+    var t = tEl ? tEl.value : 'cyber', d = devPts(t);
+    if (b) b.disabled = true;
+    if (rEl) rEl.textContent = T('بنجهز نقطك...', 'Sending your points...');
+    post('/academy/lb/submit', { t: t, name: nEl ? nEl.value : '', ptok: d.ptok, cert: d.cert }).then(function (r) {
+      if (b) b.disabled = false;
+      if (!r || !r.ok) {
+        if (rEl) rEl.textContent = (r && r.err === 'rate') ? T('طلبات كتير، جرّب بعد شوية.', 'Too many tries, try again in a bit.') : (r && r.err === 'empty') ? T('لسه معندكش نقط في المسار ده. جاوب سؤال حلقة الأول.', 'No points in this track yet. Answer an episode question first.') : errMsg(r && r.err);
+        return;
+      }
+      if (rEl) rEl.textContent = T('تمام، نقطك على اللوحة: ' + dig(r.best), 'Done, your points are on the board: ' + r.best);
+      lbFill();
+    }).catch(function () { if (b) b.disabled = false; if (rEl) rEl.textContent = errMsg('net'); });
+  }
   function board(el, isAr) {
     box = el; ar = !!isAr; S.step = 'board';
-    view(head(T('🏆 المتصدرين', '🏆 Leaderboard'), T('أعلى درجات الاختبار. بيظهر الاسم الأول بس ولمن يوافق صاحبه.', 'Top exam scores. First names only, and only for people who opted in.')) + '<p class="pf-ex-p">' + esc(T('لحظة...', 'One moment...')) + '</p>');
+    var best = 'cyber', bp = -1;
+    Object.keys(TRK).forEach(function (t) { var d = devPts(t); if (d.pts > bp) { bp = d.pts; best = t; } });
+    var bd = devPts(best);
+    view(head(T('🏆 المتصدرين', '🏆 Leaderboard'), T('لوحة النقط: ١٠ نقط لكل سؤال حلقة تجاوبه صح، و١٠ لكل إجابة صح في الاختبار. الاسم اختياري.', 'Points board: 10 points for each episode question you get right, and 10 for each correct exam answer. The name is optional.')) +
+      '<ol class="pf-lb" id="pf-lbp-list"><li class="pf-lbp-none">' + esc(T('لحظة...', 'One moment...')) + '</li></ol>' +
+      '<div class="pf-lbp-form">' +
+        '<p class="pf-lbp-me">' + esc(T('نقطك على المسار المختار: ' + dig(bd.pts), 'Your points in the selected track: ' + bd.pts)) + '</p>' +
+        '<label class="pf-ex-l" for="pf-lbp-n">' + esc(T('اسمك في اللوحة (اختياري)', 'Your name on the board (optional)')) + '<input id="pf-lbp-n" class="pf-ex-in" maxlength="24" autocomplete="off" placeholder="' + esc(T('مجهول', 'Anonymous')) + '"></label>' +
+        '<label class="pf-ex-l" for="pf-lbp-t">' + esc(T('المسار', 'Track')) + '<select id="pf-lbp-t" class="pf-ex-in">' + Object.keys(TRK).map(function (t) {
+          var lb = LB_LBL[t] || [t, t];
+          return '<option value="' + t + '"' + (t === best ? ' selected' : '') + '>' + esc(ar ? lb[0] : lb[1]) + '</option>';
+        }).join('') + '</select></label>' +
+        btn('pf-lbp-go', T('انشر نقطي', 'Publish my points')) +
+        '<p class="pf-ex-p" id="pf-lbp-r" role="status"></p>' +
+      '</div>' +
+      '<h3 class="pf-ex-h" style="margin-top:24px">' + esc(T('درجات الاختبار', 'Exam scores')) + '</h3>' +
+      '<p class="pf-ex-p">' + esc(T('بيظهر الاسم الأول بس ولمن يوافق صاحبه.', 'First names only, and only for people who opted in.')) + '</p>' +
+      '<div id="pf-lbe-wrap"><p class="pf-ex-p">' + esc(T('لحظة...', 'One moment...')) + '</p></div>');
+    on('pf-lbp-go', lbSubmit);
+    lbFill();
     fetch(API + '/academy/leaderboard').then(function (r) { return r.json(); }).then(function (r) {
-      var it = (r && r.items) || [];
-      view(head(T('🏆 المتصدرين', '🏆 Leaderboard'), T('أعلى درجات الاختبار. بيظهر الاسم الأول بس ولمن يوافق صاحبه.', 'Top exam scores. First names only, and only for people who opted in.')) +
-        (it.length ? '<ol class="pf-lb">' + it.map(function (x, i) { return '<li><span class="pf-lb-r">' + dig(i + 1) + '</span><span class="pf-lb-n">' + esc(ar ? x.a : x.n) + '</span><span class="pf-lb-s">' + dig(x.s) + '/' + dig(20) + '</span></li>'; }).join('') + '</ol>'
-          : '<p class="pf-ex-p">' + esc(T('لسه مفيش حد. كون إنت الأول!', 'Nobody yet. Be the first!')) + '</p>'));
-    }).catch(function () { view(head(T('🏆 المتصدرين', '🏆 Leaderboard')) + '<p class="pf-ex-err">' + esc(errMsg('net')) + '</p>'); });
+      var it = (r && r.items) || [], w = document.getElementById('pf-lbe-wrap'); if (!w) return;
+      w.innerHTML = it.length ? '<ol class="pf-lb">' + it.map(function (x, i) { return '<li><span class="pf-lb-r">' + dig(i + 1) + '</span><span class="pf-lb-n">' + esc(ar ? x.a : x.n) + '</span><span class="pf-lb-s">' + dig(x.s) + '/' + dig(20) + '</span></li>'; }).join('') + '</ol>'
+        : '<p class="pf-ex-p">' + esc(T('لسه مفيش حد. كون إنت الأول!', 'Nobody yet. Be the first!')) + '</p>';
+    }).catch(function () { var w = document.getElementById('pf-lbe-wrap'); if (w) w.innerHTML = '<p class="pf-ex-err">' + esc(errMsg('net')) + '</p>'; });
   }
   function weekly(el, isAr) {
     box = el; ar = !!isAr; S.step = 'weekly';

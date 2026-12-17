@@ -2298,6 +2298,113 @@ async function handleAcademyStats(env) {
 }
 
 // ---- Leaderboard (opt-in, first name only, top 10, ONE KV key, written only on an opted-in pass) ----
+// ===== v214: episode checkpoints + points board =====
+// One question per episode drawn from the same bank (never invented), graded here, 10 points each.
+// Points are carried in a signed token, so the board never trusts a number the browser made up.
+const CK_TTL = 30 * 60000, PTS_TTL = 180 * 24 * 3600000, CK_PTS = 10;
+const memCkRate = {};
+
+function ckRate(ip, max) {
+  const now = Date.now();
+  const r = (memCkRate[ip] = (memCkRate[ip] || []).filter((t) => now - t < 3600000));
+  if (r.length >= max) return false;
+  r.push(now);
+  return true;
+}
+async function ptsDecode(env, tok, trk) {
+  const p = String(tok || '').split('.');
+  if (p.length !== 2 || !p[0]) return null;
+  if ((await hmacHex(examKey(env), p[0])) !== p[1]) return null;
+  let o; try { o = JSON.parse(unb64u(p[0])); } catch (e) { return null; }
+  if (!o || o.k !== 'pt' || o.t !== trk || !(o.x > Date.now()) || !Array.isArray(o.e)) return null;
+  return o.e.map((x) => Math.round(+x)).filter((x) => x >= 1 && x <= 10);
+}
+async function ptsIssue(env, trk, prev, addEps) {
+  const have = new Set((await ptsDecode(env, prev, trk)) || []);
+  addEps.forEach((e) => have.add(e));
+  const e = Array.from(have).sort((a, b) => a - b);
+  const payload = b64u(JSON.stringify({ k: 'pt', t: trk, x: Date.now() + PTS_TTL, e }));
+  return payload + '.' + (await hmacHex(examKey(env), payload));
+}
+
+async function handleCkStart(request, env, origin) {
+  if (!ckRate(request.headers.get('CF-Connecting-IP') || 'unknown', 150)) return examJson({ ok: false, err: 'rate' }, origin, 429);
+  let b = {}; try { b = await request.json(); } catch (e) { b = {}; }
+  const trk = String(b.t || ''), ep = Math.round(+b.i);
+  if (!EXAM_TRACKS[trk] || !EXAM_BANK[trk] || !(ep >= 1 && ep <= 10)) return examJson({ ok: false, err: 'bad' }, origin, 400);
+  const bank = await getBank(env, trk);
+  const ids = [];
+  bank.forEach((q, i) => { if (q[0] === ep) ids.push(i); });
+  if (!ids.length) return examJson({ ok: false, err: 'nobank' }, origin, 400);
+  const pick = shuffled(ids).slice(0, 1).map((id) => ({ id, perm: shuffled([0, 1, 2, 3]) }));
+  const payload = b64u(JSON.stringify({ k: 'ck', t: trk, e: ep, x: Date.now() + CK_TTL, q: pick.map((p) => [p.id, p.perm.join('')]) }));
+  const sig = await hmacHex(examKey(env), payload);
+  return examJson({ ok: true, token: payload + '.' + sig, pts: CK_PTS, qs: pick.map((p) => ({ q: bank[p.id][2], o: p.perm.map((k) => bank[p.id][3][k]) })) }, origin);
+}
+
+async function handleCkCheck(request, env, origin) {
+  if (!ckRate(request.headers.get('CF-Connecting-IP') || 'unknown', 400)) return examJson({ ok: false, err: 'rate' }, origin, 429);
+  let b; try { b = await request.json(); } catch (e) { return examJson({ ok: false, err: 'bad' }, origin, 400); }
+  const tok = String(b.token || '').split('.');
+  if (tok.length !== 2 || (await hmacHex(examKey(env), tok[0])) !== tok[1]) return examJson({ ok: false, err: 'token' }, origin, 400);
+  let p; try { p = JSON.parse(unb64u(tok[0])); } catch (e) { return examJson({ ok: false, err: 'token' }, origin, 400); }
+  if (!p || p.k !== 'ck' || Date.now() > p.x || !EXAM_TRACKS[p.t]) return examJson({ ok: false, err: 'expired' }, origin, 400);
+  const i = Math.round(+b.i), a = Math.round(+b.a);
+  if (!(i >= 0 && i < p.q.length) || !(a >= 0 && a <= 3)) return examJson({ ok: false, err: 'bad' }, origin, 400);
+  const bank = await getBank(env, p.t), it = p.q[i], row = bank[it[0]];
+  if (!row) return examJson({ ok: false, err: 'bad' }, origin, 400);
+  const right = String(it[1]).charAt(a) === '0';
+  let ptok = '';
+  if (right) ptok = await ptsIssue(env, p.t, String(b.p || ''), [p.e]);
+  return examJson({ ok: true, right, correct: String(it[1]).indexOf('0'), expl: row[4] || '', ptok }, origin);
+}
+
+// A display name for the points board: optional, letters/spaces only, empty means anonymous.
+function boardName(s) {
+  s = String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  if (!s) return '';
+  return /^[\u0600-\u06FF\u0750-\u077F A-Za-z0-9._'-]{2,24}$/.test(s) ? s : '';
+}
+
+async function lbPointsLoad(env) {
+  try { const v = await env.RAW_KV.get('lbp', 'json'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+
+async function handleLbSubmit(request, env, origin) {
+  if (!ckRate(request.headers.get('CF-Connecting-IP') || 'unknown', 40)) return examJson({ ok: false, err: 'rate' }, origin, 429);
+  let b; try { b = await request.json(); } catch (e) { return examJson({ ok: false, err: 'bad' }, origin, 400); }
+  const trk = String(b.t || '');
+  if (!EXAM_TRACKS[trk]) return examJson({ ok: false, err: 'bad' }, origin, 400);
+  const eps = (await ptsDecode(env, String(b.ptok || ''), trk)) || [];
+  let pts = CK_PTS * eps.length;
+  const cid = String(b.cert || '').trim().toUpperCase();
+  if (CERT_RE.test(cid)) {
+    try {
+      const v = await env.SAQR_CHATS.get('cert:' + cid);
+      if (v) { const c = JSON.parse(v); if (c && c.t === trk) pts += CK_PTS * Math.max(0, Math.min(20, Math.round(+c.s || 0))); }
+    } catch (e) { /* no exam bonus */ }
+  }
+  if (pts <= 0) return examJson({ ok: false, err: 'empty' }, origin, 400);
+  const name = boardName(b.name);
+  const u = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+  const h = name ? 'n:' + trk + ':' + name.toLowerCase() : 'a:' + trk + ':' + pts;
+  let list = await lbPointsLoad(env);
+  const old = list.find((x) => x.h === h);
+  if (old && (+old.p || 0) >= pts) return examJson({ ok: true, pts, best: +old.p || 0, name, kept: true }, origin);
+  list = list.filter((x) => x.h !== h);
+  list.push({ h, n: name, t: trk, p: pts, u });
+  list.sort((x, y) => ((+y.p || 0) - (+x.p || 0)) || String(x.u).localeCompare(String(y.u)));
+  list = list.slice(0, 40);
+  try { await env.RAW_KV.put('lbp', JSON.stringify(list)); } catch (e) { return examJson({ ok: false, err: 'busy' }, origin, 503); }
+  return examJson({ ok: true, pts, best: pts, name }, origin);
+}
+
+async function handleLbPoints(env, origin) {
+  const list = await lbPointsLoad(env);
+  const items = list.slice(0, 20).map((x) => ({ n: x.n || '', t: x.t, p: +x.p || 0, u: x.u }));
+  return new Response(JSON.stringify({ ok: true, items }), { headers: examCors(origin, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=30' }) });
+}
+
 async function lbLoad(raw) { try { const v = await raw.get('lb:cyber', 'json'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 async function lbAdd(raw, e) {
   let l = await lbLoad(raw);
@@ -2447,6 +2554,10 @@ export default {
     if (url.pathname === '/games/score' && request.method === 'POST') return handleGamesScore(request, env, origin);
     if (url.pathname === '/academy/config' && request.method === 'GET') return handleAcademyPublic(env, origin);
     if (url.pathname === '/academy/leaderboard' && request.method === 'GET') return handleLeaderboard(env, origin);
+    if (url.pathname === '/academy/ep/start' && request.method === 'POST') return handleCkStart(request, env, origin);
+    if (url.pathname === '/academy/ep/check' && request.method === 'POST') return handleCkCheck(request, env, origin);
+    if (url.pathname === '/academy/lb/submit' && request.method === 'POST') return handleLbSubmit(request, env, origin);
+    if (url.pathname === '/academy/lb/points' && request.method === 'GET') return handleLbPoints(env, origin);
     if (url.pathname === '/academy/weekly' && request.method === 'GET') return handleWeeklyGet(origin);
     if (url.pathname === '/academy/weekly' && request.method === 'POST') return handleWeeklyPost(request, origin);
     if (url.pathname === '/academy/view' && request.method === 'POST') return handleAcademyView(request, env, ctx, origin);

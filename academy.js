@@ -145,7 +145,23 @@
   var NEED = 60, ARL = true;
   function prog(tid) { try { return JSON.parse(localStorage.getItem('pf-acad-' + tid) || '[]'); } catch (e) { return []; } }
   function mark(tid, i) { var a = prog(tid); if (a.indexOf(i) === -1) { a.push(i); try { localStorage.setItem('pf-acad-' + tid, JSON.stringify(a)); } catch (e) {} try { fetch('https://saqr-ahmed.ahmedsakr5326.workers.dev/academy/view', { method: 'POST', body: JSON.stringify({ t: tid, i: i + 1 }), keepalive: true }); } catch (e) {} } try { localStorage.setItem('pf-acad-last', JSON.stringify({ t: tid })); } catch (e) {} return a; }
-  function unlocked(tid, i) { return i === 0 || prog(tid).indexOf(i - 1) !== -1; }
+  // v214: an episode opens when the previous episode's checkpoint question is answered right.
+  var API = 'https://saqr-ahmed.ahmedsakr5326.workers.dev', CK = {};
+  function ckGet(tid) {
+    var k = 'pf-acad-ck-' + tid, raw = null;
+    try { raw = localStorage.getItem(k); } catch (e) { return []; }
+    if (raw === null) { var seed = prog(tid); try { localStorage.setItem(k, JSON.stringify(seed)); } catch (e) {} return seed; }
+    try { var a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function ckSet(tid, arr) { try { localStorage.setItem('pf-acad-ck-' + tid, JSON.stringify(arr)); } catch (e) {} }
+  function ckDone(tid, i) { return ckGet(tid).indexOf(i) !== -1; }
+  function ptsOf(tid) {
+    var ex = 0; try { var c = JSON.parse(localStorage.getItem('pf-cert-' + tid) || 'null'); if (c) ex = +c.score || 0; } catch (e) {}
+    return 10 * ckGet(tid).length + 10 * ex;
+  }
+  function ptokGet(tid) { try { return localStorage.getItem('pf-acad-ptok-' + tid) || ''; } catch (e) { return ''; } }
+  function escH(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function unlocked(tid, i) { return i === 0 || ckDone(tid, i - 1); }
   function visible(t) { return !(CFG && CFG.tracks && CFG.tracks[t.id] && CFG.tracks[t.id].visible === false); }
   function liveList(t) { var a = []; for (var i = 0; i < t.eps.length; i++) { var e = ep(t.id, i); if (!e.hidden && e.live) a.push(i); } return a; }
 
@@ -177,7 +193,7 @@
     var p = prog(tr.id).length, cert = null, o = {}; try { cert = JSON.parse(localStorage.getItem('pf-cert-' + tr.id) || 'null'); } catch (e) {}
     var B = [['🎬', ar ? '٥ حلقات' : '5 episodes', p >= 5], ['📚', ar ? 'خلّصت العشر' : 'All 10 episodes', p >= 10], ['🎓', ar ? 'نجحت في الاختبار' : 'Passed the exam', !!cert], ['⭐', ar ? 'نجحت من أول مرة' : 'Passed first try', !!cert && localStorage.getItem(cy ? 'pf-ex-first' : 'pf-ex-first-' + tr.id) === '1'], ['💯', ar ? 'درجة كاملة' : 'Perfect score', !!cert && cert.score >= 20]];
     if (cy) B.push(['⚡', ar ? 'سؤال الأسبوع' : 'Weekly question', localStorage.getItem('pf-wq-ok') === '1']);
-    return (cy ? rw('pf-board-open', '🏆', ar ? 'المتصدرين' : 'Leaderboard') + rw('pf-weekly-open', '⚡', ar ? 'سؤال الأسبوع' : 'Question of the week') : '') +
+    return rw('pf-board-open', '🏆', ar ? 'المتصدرين' : 'Leaderboard') + (cy ? rw('pf-weekly-open', '⚡', ar ? 'سؤال الأسبوع' : 'Question of the week') : '') +
       '<p class="pf-bdg-t">' + esc(ar ? '🎖️ إنجازاتك' : '🎖️ Your badges') + '</p><div class="pf-bdg">' + B.map(function (b) { return '<span class="' + (b[2] ? '' : 'off') + '">' + b[0] + ' ' + esc(b[1]) + '</span>'; }).join('') + '</div>';
   }
   function openExam(ar, kind, tid) {
@@ -188,7 +204,7 @@
     box.hidden = false; box.innerHTML = '<p class="pf-ex-p">' + (ar ? 'لحظة...' : 'One moment...') + '</p>';
     var go = function () { if (kind === 'board') window.pfExam.board(box, ar); else if (kind === 'weekly') window.pfExam.weekly(box, ar); else window.pfExam.open(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfExam) return go();
-    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=12'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=13'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
     document.head.appendChild(sc);
   }
 
@@ -238,10 +254,10 @@
       var x = ep(tr.id, i);
       if (x.hidden) return '';
       var t = esc(ar ? e[0] : e[1]);
-      var lk = x.live && !unlocked(tr.id, i), dn = prog(tr.id).indexOf(i) !== -1;
-      var st = esc(!x.live ? (ar ? 'قريباً' : 'Soon') : lk ? (ar ? '🔒 مقفولة' : '🔒 Locked') : dn ? (ar ? '✓ تمت' : '✓ Done') : (ar ? 'متاح' : 'Available'));
+      var lk = x.live && !unlocked(tr.id, i), dn = prog(tr.id).indexOf(i) !== -1, need = x.live && !lk && !ckDone(tr.id, i);
+      var st = esc(!x.live ? (ar ? 'قريباً' : 'Soon') : lk ? (ar ? '🔒 مقفولة' : '🔒 Locked') : need ? (ar ? '⭐ سؤال الحلقة' : '⭐ Question') : dn ? (ar ? '✓ تمت' : '✓ Done') : (ar ? 'متاح' : 'Available'));
       return '<li class="pf-ep' + (x.live && !lk ? ' pf-ep-on' : '') + (lk ? ' pf-ep-lock' : '') + (x.live && !lk && i === SEL ? ' pf-ep-sel' : '') + '"' + (x.live ? ' data-i="' + i + '"' + (lk ? ' aria-disabled="true"' : ' tabindex="0" role="button"') : '') + '><span class="pf-ep-n">' + n(i + 1, ar) + '</span>' +
-        '<span class="pf-ep-t">' + t + (e[2] ? '<small class="pf-ep-d">' + esc(ar ? e[2] : e[3]) + '</small>' : '') + '</span><span class="pf-ep-s">' + st + '</span></li>';
+        '<span class="pf-ep-t">' + t + (e[2] ? '<small class="pf-ep-d">' + esc(ar ? e[2] : e[3]) + '</small>' : '') + (lk ? '<small class="pf-ep-d pf-ep-lkd">🔒 ' + esc(ar ? 'جاوب سؤال الحلقة اللي فاتت الأول' : 'Answer the previous episode question first') + '</small>' : '') + '</span><span class="pf-ep-s">' + st + '</span></li>';
     }).join('');
     var player = lv.length
       ? '<div class="pf-player" id="pf-player"><button type="button" class="pf-player-btn" id="pf-player-btn" aria-label="' + esc(ar ? 'شغّل الحلقة' : 'Play episode') + '"><span class="pf-player-tri"></span></button>' +
@@ -249,22 +265,27 @@
       : '<div class="pf-player pf-player-soon"><div class="pf-player-cap">' + esc(ar ? 'الحلقات قريباً، جاري التجهيز.' : 'Episodes coming soon.') + '</div></div>';
     return '<div class="pf-trk pf-t-' + tr.id + '"></div>'.slice(0, -6) + '<a class="pf-acad-back" href="#/academy"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>' + esc(ar ? 'رجوع لكل المسارات' : 'Back to all tracks') + '</span></a>' +
       h.pageHead(n(10, ar) + (ar ? ' حلقات' : ' EPISODES'), ar ? tr.ar : tr.en) +
-      '<p class="pf-para">' + esc(ar ? tr.dAr : tr.dEn) + '</p>' + player +
+      '<p class="pf-para">' + esc(ar ? tr.dAr : tr.dEn) + '</p>' +
+      '<p class="pf-ck-pts" id="pf-ck-pts">⭐ ' + esc(ar ? 'نقطك: ' : 'Your points: ') + n(ptsOf(tr.id), ar) + '</p>' + player + ckCard(tr, ar) +
       '<ol class="pf-eps">' + rows + '</ol>' +
       examRow(tr, ar, esc) + pgRow(tr, ar, esc) + extraRows(tr, ar, esc) + '<div class="pf-exam-box" id="pf-exam-box" hidden></div>' +
-      '<p class="pf-acad-note">' + esc(ar ? 'كل حلقة بتتفتح بعد ما تتفرج على دقيقة من اللي قبلها، والاختبار بيتفتح بعد العشر حلقات.' : 'Each episode unlocks after you watch one minute of the previous one. The exam opens after all 10.') + '</p></div>';
+      '<p class="pf-acad-note">' + esc(ar ? 'كل حلقة بتتفتح بعد ما تجاوب سؤال الحلقة اللي قبلها (١٠ نقط لكل إجابة صح)، والاختبار بيتفتح بعد العشر حلقات.' : 'Each episode unlocks once you answer the previous episode question right (10 points per correct answer). The exam opens after all 10.') + '</p></div>';
   }
 
+  function examUnlock() {
+    var er = document.querySelector('.pf-exam.pf-ep-lock'); if (er) { er.classList.remove('pf-ep-lock'); er.classList.add('pf-ep-on'); er.removeAttribute('aria-disabled'); er.id = 'pf-exam-open'; er.setAttribute('tabindex', '0'); er.setAttribute('role', 'button'); var es = er.querySelector('.pf-ep-s'); if (es) es.textContent = ARL === false ? 'Start' : '\u0627\u0628\u062f\u0623'; er.addEventListener('click', function () { openExam(ARL !== false, 'exam', tr.id); }); }
+  }
   function unlockNext(tr, i) {
     mark(tr.id, i);
-    if (EXAM_OK[tr.id] && examReady(tr.id)) { var er = document.querySelector('.pf-exam.pf-ep-lock'); if (er) { er.classList.remove('pf-ep-lock'); er.classList.add('pf-ep-on'); er.removeAttribute('aria-disabled'); er.id = 'pf-exam-open'; er.setAttribute('tabindex', '0'); er.setAttribute('role', 'button'); var es = er.querySelector('.pf-ep-s'); if (es) es.textContent = ARL === false ? 'Start' : '\u0627\u0628\u062f\u0623'; er.addEventListener('click', function () { openExam(ARL !== false, 'exam', tr.id); }); } }
-    var cur = document.querySelector('.pf-ep[data-i="' + i + '"] .pf-ep-s'); if (cur && cur.textContent.indexOf('🔒') === -1) cur.textContent = (ARL === false ? '\u2713 Done' : '\u2713 \u062a\u0645\u062a');
-    var nx = document.querySelector('.pf-ep[data-i="' + (i + 1) + '"]');
-    if (nx && nx.classList.contains('pf-ep-lock')) {
-      nx.classList.remove('pf-ep-lock'); nx.classList.add('pf-ep-on'); nx.removeAttribute('aria-disabled'); nx.setAttribute('tabindex', '0'); nx.setAttribute('role', 'button');
-      var st = nx.querySelector('.pf-ep-s'); if (st) st.textContent = ARL === false ? 'Available' : '\u0645\u062a\u0627\u062d';
-      nx.addEventListener('click', function () { SEL = i + 1; window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    if (ckDone(tr.id, i)) {
+      var cs = document.querySelector('.pf-ep[data-i="' + i + '"] .pf-ep-s'); if (cs && cs.textContent.indexOf('🔒') === -1) cs.textContent = ARL === false ? '\u2713 Done' : '\u2713 \u062a\u0645\u062a';
+      openRow(tr.id, i + 1);
+      if (EXAM_OK[tr.id] && examReady(tr.id)) examUnlock();
+      return;
     }
+    var cur = document.querySelector('.pf-ep[data-i="' + i + '"] .pf-ep-s'); if (cur && cur.textContent.indexOf('🔒') === -1) cur.textContent = (ARL === false ? '\u2713 Done' : '\u2713 \u062a\u0645\u062a');
+    // v214: the next episode waits for this episode's checkpoint, so just re-render to show the question.
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
   }
   function track(tr, i, v) {
     var done = prog(tr.id).indexOf(i) !== -1; if (done) return;
@@ -280,6 +301,73 @@
     if (!t) { t = document.createElement('div'); t.id = 'pf-lock-toast'; t.className = 'pf-lock-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.textContent = msg; t.classList.add('on'); clearTimeout(lockT);
     lockT = setTimeout(function () { t.classList.remove('on'); }, 3200);
+  }
+  function ckCard(tr, ar) {
+    var x = ep(tr.id, SEL);
+    if (!x.live || !unlocked(tr.id, SEL) || ckDone(tr.id, SEL)) return '';
+    return '<div class="pf-ck" id="pf-ck" data-i="' + SEL + '"><p class="pf-ck-h">⭐ ' + escH(ar ? 'سؤال الحلقة ' + n(SEL + 1, ar) : 'Episode ' + (SEL + 1) + ' question') + '</p><p class="pf-ck-f">' + escH(ar ? 'لحظة...' : 'One moment...') + '</p></div>';
+  }
+  function paintCk(box, data, tid, i, ar) {
+    var q = data.qs[0]; if (!q) return;
+    box.innerHTML = '<p class="pf-ck-h">⭐ ' + escH(ar ? 'سؤال الحلقة ' + n(i + 1, ar) : 'Episode ' + (i + 1) + ' question') + ' <span class="pf-ck-pt">+' + n(10, ar) + '</span></p>' +
+      '<p class="pf-ck-q">' + escH(q.q) + '</p>' +
+      '<div class="pf-ck-o" role="group" aria-label="' + escH(ar ? 'اختر إجابة' : 'Choose an answer') + '">' + q.o.map(function (o, k) { return '<button type="button" class="pf-ck-b" data-k="' + k + '">' + escH(o) + '</button>'; }).join('') + '</div>' +
+      '<p class="pf-ck-f" id="pf-ck-f" role="status"></p>';
+    box.querySelectorAll('.pf-ck-b').forEach(function (b) { b.addEventListener('click', function () { answerCk(box, data, tid, i, ar, +b.getAttribute('data-k')); }); });
+  }
+  function answerCk(box, data, tid, i, ar, k) {
+    if (box.getAttribute('data-busy') === '1') return;
+    box.setAttribute('data-busy', '1');
+    var bs = box.querySelectorAll('.pf-ck-b'), f = document.getElementById('pf-ck-f');
+    bs.forEach(function (b) { b.disabled = true; });
+    fetch(API + '/academy/ep/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: data.token, i: 0, a: k, p: ptokGet(tid) }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        box.removeAttribute('data-busy');
+        if (!r || !r.ok) { bs.forEach(function (b) { b.disabled = false; }); if (f) f.textContent = ar ? 'حصلت مشكلة، جرّب تاني.' : 'Something went wrong, try again.'; return; }
+        if (r.right) {
+          var arr = ckGet(tid); if (arr.indexOf(i) === -1) arr.push(i); ckSet(tid, arr);
+          if (r.ptok) { try { localStorage.setItem('pf-acad-ptok-' + tid, r.ptok); } catch (e) {} }
+          box.className = 'pf-ck ok';
+          box.innerHTML = '<p class="pf-ck-h">✓ ' + escH(ar ? 'صح! خدت ' + n(10, ar) + ' نقط' : 'Correct! 10 points') + '</p>' +
+            (r.expl ? '<p class="pf-ck-f">' + escH(r.expl) + '</p>' : '') +
+            '<p class="pf-ck-n">' + escH(ar ? 'الحلقة اللي بعدها اتفتحت.' : 'The next episode is unlocked.') + '</p>';
+          openRow(tid, i + 1);
+          refreshPts(tid, ar);
+        } else {
+          bs.forEach(function (b, k2) { b.disabled = false; b.classList.remove('bad'); if (k2 === r.correct) b.classList.add('ok'); if (k2 === k) b.classList.add('bad'); });
+          if (f) {
+            f.innerHTML = escH(ar ? 'مش صح. الإجابة الصح: ' : 'Not quite. Correct answer: ') + '<b>' + escH(data.qs[0].o[r.correct]) + '</b>' +
+              (r.expl ? '<br><span class="pf-ck-w">' + escH(r.expl) + '</span>' : '') +
+              '<br><button type="button" class="pf-ck-again" id="pf-ck-again">' + escH(ar ? 'جرّب تاني' : 'Try again') + '</button>';
+            var ag = document.getElementById('pf-ck-again');
+            if (ag) ag.addEventListener('click', function () { paintCk(box, data, tid, i, ar); });
+          }
+        }
+      })
+      .catch(function () { box.removeAttribute('data-busy'); bs.forEach(function (b) { b.disabled = false; }); if (f) f.textContent = ar ? 'مشكلة في الاتصال، جرّب تاني.' : 'Connection problem, try again.'; });
+  }
+  function loadCk(tid, i, ar) {
+    var box = document.getElementById('pf-ck'); if (!box) return;
+    var key = tid + '-' + i;
+    if (CK[key]) { paintCk(box, CK[key], tid, i, ar); return; }
+    fetch(API + '/academy/ep/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tid, i: i + 1 }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r || !r.ok || !r.qs || !r.qs.length) throw 0; CK[key] = r; paintCk(box, r, tid, i, ar); })
+      .catch(function () { box.innerHTML = '<p class="pf-ck-h">⭐ ' + escH(ar ? 'سؤال الحلقة' : 'Episode question') + '</p><p class="pf-ck-f">' + escH(ar ? 'مش قادرين نحمّل السؤال دلوقتي. جرّب تحديث الصفحة.' : 'Could not load the question right now. Try refreshing.') + '</p>'; });
+  }
+  function refreshPts(tid, ar) {
+    var e = document.getElementById('pf-ck-pts');
+    if (e) e.textContent = '⭐ ' + (ar ? 'نقطك: ' + n(ptsOf(tid), ar) : 'Your points: ' + ptsOf(tid));
+  }
+  function openRow(tid, j) {
+    var nx = document.querySelector('.pf-ep[data-i="' + j + '"]');
+    if (!nx || !nx.classList.contains('pf-ep-lock')) return;
+    nx.classList.remove('pf-ep-lock'); nx.classList.add('pf-ep-on');
+    nx.removeAttribute('aria-disabled'); nx.setAttribute('tabindex', '0'); nx.setAttribute('role', 'button');
+    var st = nx.querySelector('.pf-ep-s'); if (st) st.textContent = ARL === false ? 'Available' : '\u0645\u062a\u0627\u062d';
+    var d = nx.querySelector('.pf-ep-lkd'); if (d && d.parentNode) d.parentNode.removeChild(d);
+    nx.addEventListener('click', function () { SEL = j; window.dispatchEvent(new HashChangeEvent('hashchange')); });
   }
   function wire(ar, route, rerender) {
     ARL = !!ar;
@@ -300,7 +388,7 @@
       li.addEventListener('click', function () {
         lockMsg(li.classList.contains('pf-exam')
           ? (ar ? '\u0644\u0627\u0632\u0645 \u062a\u0634\u0627\u0647\u062f \u0627\u0644\u062d\u0644\u0642\u0627\u062a \u0627\u0644\u0639\u0634\u0631 \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u064a\u0641\u062a\u062d \u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631.' : 'Watch all 10 episodes first to unlock the exam.')
-          : (ar ? '\u0644\u0627\u0632\u0645 \u062a\u0634\u0627\u0647\u062f \u0627\u0644\u062d\u0644\u0642\u0627\u062a \u0627\u0644\u0633\u0627\u0628\u0642\u0629 \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u062a\u0641\u062a\u062d \u0627\u0644\u062d\u0644\u0642\u0629 \u062f\u064a.' : 'Watch the previous episodes first to unlock this one.'));
+          : (ar ? '\u062c\u0627\u0648\u0628 \u0633\u0624\u0627\u0644 \u0627\u0644\u062d\u0644\u0642\u0629 \u0627\u0644\u0644\u064a \u0641\u0627\u062a\u062a \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u062a\u0641\u062a\u062d \u0627\u0644\u062d\u0644\u0642\u0629 \u062f\u064a.' : 'Answer the previous episode question first to unlock this one.'));
       });
     });
     document.querySelectorAll('.pf-ep[data-i]:not(.pf-ep-lock)').forEach(function (li) {
@@ -308,6 +396,7 @@
       li.addEventListener('click', pick);
       li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
     });
+    if (document.getElementById('pf-ck')) loadCk(tr.id, SEL, ar);
   }
   function latest(cfg) {
     var save = CFG; if (cfg) CFG = cfg;

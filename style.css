@@ -1887,6 +1887,35 @@ html[data-theme="dark"] .pf-exam-box { background: #28173f; border-color: #46306
 .pf-bdg span.off { opacity: .38; filter: grayscale(1); }
 .pf-bdg-t { margin: 14px 0 0; font-weight: 700; font-size: 14px; }
 
+/* v214: episode checkpoint question, points chip, points board */
+.pf-ck-pts { display: inline-block; margin: 0 0 12px; padding: 5px 14px; border-radius: 999px; background: rgb(245 158 11 / .16); color: #92400e; font-size: 12.5px; font-weight: 800; }
+.pf-ck { margin: 4px 0 16px; padding: 14px; border: 1.5px solid #f0d6bd; border-radius: 16px; background: #fffdf8; }
+.pf-ck.ok { border-color: #16a34a; background: rgb(22 163 74 / .08); }
+.pf-ck-h { margin: 0 0 8px; font-size: 13.5px; font-weight: 800; color: #92400e; }
+.pf-ck-pt { margin-inline-start: 6px; padding: 2px 9px; border-radius: 999px; background: rgb(245 158 11 / .2); color: #92400e; font-size: 11.5px; font-weight: 800; }
+.pf-ck-q { margin: 0 0 12px; font-size: 14.5px; font-weight: 600; line-height: 1.75; }
+.pf-ck-o { display: grid; gap: 8px; }
+.pf-ck-b { width: 100%; min-height: 46px; padding: 10px 12px; border: 1.5px solid #e6cfb8; border-radius: 12px; background: #fff; color: inherit; font-family: inherit; font-size: 13.5px; line-height: 1.6; text-align: start; cursor: pointer; }
+.pf-ck-b.ok { border-color: #16a34a; background: rgb(22 163 74 / .12); font-weight: 700; }
+.pf-ck-b.bad { border-color: #dc2626; background: rgb(220 38 38 / .09); }
+.pf-ck-b:disabled { cursor: default; }
+.pf-ck-f { margin: 10px 0 0; font-size: 12.5px; line-height: 1.75; }
+.pf-ck-w { color: var(--ds-ink-2, #5c6472); }
+.pf-ck-n { margin: 8px 0 0; font-size: 12.5px; font-weight: 800; color: #15803d; }
+.pf-ck-again { margin-top: 10px; min-height: 38px; padding: 6px 16px; border: 1.5px solid currentColor; border-radius: 999px; background: none; color: #92400e; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.pf-ep-d.pf-ep-lkd { color: #b45309; font-weight: 700; }
+.pf-lbp-t { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; opacity: .65; }
+.pf-lbp-none { display: block; padding: 10px 2px; font-size: 13px; opacity: .75; }
+.pf-lbp-form { margin: 16px 0 0; display: grid; gap: 10px; }
+.pf-lbp-me { margin: 0; font-size: 12.5px; font-weight: 700; color: #92400e; }
+.pf-lbp-form select.pf-ex-in { appearance: none; -webkit-appearance: none; background-image: none; }
+html[data-theme="dark"] .pf-ck { background: #1b1608; border-color: #4a3a12; }
+html[data-theme="dark"] .pf-ck.ok { background: rgb(22 163 74 / .12); border-color: #15803d; }
+html[data-theme="dark"] .pf-ck-h, html[data-theme="dark"] .pf-lbp-me { color: #fcd34d; }
+html[data-theme="dark"] .pf-ck-b { background: #101826; border-color: #22304a; color: #e6edf7; }
+html[data-theme="dark"] .pf-ck-n { color: #4ade80; }
+html[data-theme="dark"] .pf-ck-pts { background: rgb(245 158 11 / .2); color: #fcd34d; }
+
 /* Saqr chat: small mic in the input bar, bigger input, labeled listen button */
 .pf-saqr-form { align-items: flex-end; }
 .pf-saqr-input { border-radius: 18px; min-height: 64px; max-height: 120px; resize: none; padding: 11px 14px; font-size: 16px; line-height: 1.5; }
@@ -1962,6 +1991,8 @@ html[data-theme="dark"] .pf-acad-back { background: #3a2a10; color: #fcd34d; }
 .pf-lb-all:empty { display: none; }
 .pf-lb-all .pf-lb-g, .pf-lb { background: rgb(0 0 0 / .28); border-radius: 14px; padding: 8px 12px; margin-top: 8px; }
 .pf-lb { text-align: start; color: #fff; }
+/* v214 fix: the academy leaderboard is an <ol class="pf-lb"> and was inheriting the games panel's white text (invisible in light mode) */
+ol.pf-lb, ol.pf-lb li { color: inherit; }
 .pf-lb h3, .pf-lb-g h4 { margin: 4px 0 6px; font-size: 14px; color: #fbbf24; }
 .pf-fun-half { flex: 0 0 auto; }
 .pf-lb-all .pf-lb-g, .pf-lb { color: #fff; }
