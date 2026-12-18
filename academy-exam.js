@@ -260,6 +260,59 @@
     }).catch(function () { view(head(T('⚡ سؤال الأسبوع', '⚡ Question of the week')) + '<p class="pf-ex-err">' + esc(errMsg('net')) + '</p>'); });
   }
 
+  /* ---------- question of the day: one question, 10 points, and a quiet day streak ---------- */
+  function daily(el, isAr, tid) {
+    box = el; ar = !!isAr; S.step = 'daily';
+    var trk = tid || 'cyber';
+    var today = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
+    function gotToday() { try { var d = JSON.parse(localStorage.getItem('pf-acad-day-' + trk) || 'null'); return !!(d && d.d === today); } catch (e) { return false; } }
+    function streakN() {
+      var s = null; try { s = JSON.parse(localStorage.getItem('pf-acad-streak') || 'null'); } catch (e) {}
+      if (!s || !s.d) return 0;
+      var y = new Date(Date.now() + 2 * 3600000 - 86400000).toISOString().slice(0, 10);
+      return s.d === today || s.d === y ? (s.n || 1) : 0;
+    }
+    function done() {
+      if (gotToday()) return;
+      try { localStorage.setItem('pf-acad-day-' + trk, JSON.stringify({ d: today })); } catch (e) {}
+      var s = null; try { s = JSON.parse(localStorage.getItem('pf-acad-streak') || 'null'); } catch (e) {}
+      var y = new Date(Date.now() + 2 * 3600000 - 86400000).toISOString().slice(0, 10);
+      var nn = s && s.d === today ? (s.n || 1) : (s && s.d === y ? (s.n || 0) + 1 : 1);
+      try { localStorage.setItem('pf-acad-streak', JSON.stringify({ d: today, n: nn })); } catch (e) {}
+      if (window.pfAcademy && window.pfAcademy.dailyDone) { try { window.pfAcademy.dailyDone(trk); } catch (e) {} }
+    }
+    view(head(T('⚡ سؤال اليوم', '⚡ Question of the day')) + '<p class="pf-ex-p">' + esc(T('لحظة...', 'One moment...')) + '</p>');
+    fetch(API + '/academy/daily?t=' + encodeURIComponent(trk)).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.q) throw 0;
+      var sn = streakN();
+      var sub = gotToday()
+        ? T('جاوبت سؤال النهاردة. سؤال جديد بكرة إن شاء الله.', 'You answered today. A new question tomorrow.')
+        : T('سؤال واحد كل يوم من الحلقات، و١٠ نقط لو جاوبته صح.', 'One question a day from the episodes, 10 points if you get it right.');
+      var streakLine = sn >= 2 ? '<p class="pf-dy-streak">🔥 ' + dig(sn) + ' ' + esc(T('أيام ورا بعض', 'days in a row')) + '</p>' : '';
+      view(head(T('⚡ سؤال اليوم', '⚡ Question of the day'), sub) + streakLine + '<p class="pf-ex-q">' + esc(r.q) + '</p><div class="pf-ex-opts">' +
+        r.o.map(function (o, k) { return '<button type="button" class="pf-ex-o" data-k="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="pf-ex-vr" id="pf-dy-r"></p>');
+      box.querySelectorAll('.pf-ex-o').forEach(function (b) {
+        b.addEventListener('click', function () {
+          box.querySelectorAll('.pf-ex-o').forEach(function (x) { x.disabled = true; });
+          post('/academy/daily', { t: trk, day: r.day, a: +b.dataset.k }).then(function (g) {
+            var o = box.querySelector('#pf-dy-r'); b.classList.add('on');
+            if (g && g.right) {
+              var already = gotToday();
+              done();
+              var nsn = streakN();
+              o.className = 'pf-ex-vr ok';
+              o.textContent = (already ? T('صح! النقط محسوبة النهاردة خلاص.', 'Correct! Today\u2019s points were already counted.') : T('صح! خدت ١٠ نقط. سؤال جديد بكرة.', 'Correct! 10 points. A new question tomorrow.')) + (nsn >= 2 ? ' 🔥 ' + dig(nsn) : '');
+            } else {
+              o.className = 'pf-ex-vr bad';
+              o.textContent = T('مش دي. جرّب تاني، مفيش استعجال — سؤال جديد بكرة.', 'Not this one. Try again, no rush \u2014 a new question tomorrow.');
+              box.querySelectorAll('.pf-ex-o').forEach(function (x) { x.disabled = false; });
+            }
+          }).catch(function () { box.querySelector('#pf-dy-r').textContent = errMsg('net'); box.querySelectorAll('.pf-ex-o').forEach(function (x) { x.disabled = false; }); });
+        });
+      });
+    }).catch(function () { view(head(T('⚡ سؤال اليوم', '⚡ Question of the day')) + '<p class="pf-ex-err">' + esc(errMsg('net')) + '</p>'); });
+  }
+
   /* ---------- certificate: drawn on a canvas, saved as a one-page A4 landscape PDF ---------- */
   var fontsP = null, logoP = null;
   function loadFonts() {
@@ -389,7 +442,7 @@
 
   window.pfExam = {
     open: function (el, isAr, trk) { setTrack(trk); box = el; ar = !!isAr; S = { step: 'name', nameAr: '', nameEn: '', token: '', qs: [], i: 0, ans: [], busy: false }; intro(); },
-    board: board, weekly: weekly,
+    board: board, weekly: weekly, daily: daily,
     _render: renderCert, _pdf: pdfFromJpeg
   };
 })();

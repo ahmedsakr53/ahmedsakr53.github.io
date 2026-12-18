@@ -1858,6 +1858,9 @@ html[data-theme="dark"] .pf-exam-box { background: #28173f; border-color: #46306
 .pf-ex-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, #e11d48); }
 .pf-ex-q { margin: 0 0 12px; font-size: 17px; font-weight: 700; line-height: 1.8; }
 .pf-ex-opts { display: grid; gap: 8px; }
+/* v217: question of the day streak line */
+.pf-dy-streak { margin: 4px 0 12px; font-size: 12.5px; font-weight: 800; color: #b45309; }
+html[data-theme="dark"] .pf-dy-streak { color: #fcd34d; }
 .pf-ex-o { text-align: start; min-height: 48px; padding: 10px 14px; border: 1.5px solid #e6cfb8; border-radius: 12px; background: transparent; color: inherit; font: 15px/1.7 var(--ds-font-text); cursor: pointer; }
 .pf-ex-o.on { border-color: #e11d48; background: rgb(245 158 11 / .16); font-weight: 700; }
 .pf-ex-nav { display: flex; gap: 8px; }

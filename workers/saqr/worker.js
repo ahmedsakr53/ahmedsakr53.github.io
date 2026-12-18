@@ -2443,6 +2443,33 @@ async function handleWeeklyPost(request, origin) {
   if (b.week !== week) return examJson({ ok: false, err: 'stale' }, origin, 409);
   return examJson({ ok: true, correct: weeklyPick(week).correct === b.a }, origin);
 }
+// ===== v217: question of the day (stateless: the day number picks the question) =====
+function dayNo() { return Math.floor((Date.now() + 2 * 3600000) / 86400000); }
+function dailyPick(trk, day) {
+  const bank = EXAM_BANK[trk] || EXAM_BANK.cyber;
+  const pool = bank.filter((q) => q[1] <= 3);
+  const q = pool[(((day * 17) % pool.length) + pool.length) % pool.length];
+  const perm = seedPerm(day * 29 + (trk ? trk.length : 0));
+  return { q: q[2], o: perm.map((k) => q[3][k]), correct: perm.indexOf(0), expl: q[4] || '' };
+}
+function handleDailyGet(url, origin) {
+  const trk = String(url.searchParams.get('t') || 'cyber');
+  if (!EXAM_BANK[trk]) return examJson({ ok: false, err: 'bad' }, origin, 400);
+  const day = dayNo(), d = dailyPick(trk, day);
+  return new Response(JSON.stringify({ ok: true, t: trk, day, q: d.q, o: d.o, pts: 10 }), { headers: examCors(origin, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' }) });
+}
+async function handleDailyPost(request, env, origin) {
+  if (!ckRate(request.headers.get('CF-Connecting-IP') || 'unknown', 80)) return examJson({ ok: false, err: 'rate' }, origin, 429);
+  let b = {}; try { b = await request.json(); } catch (e) { /* ignore */ }
+  const trk = String(b.t || 'cyber');
+  if (!EXAM_BANK[trk]) return examJson({ ok: false, err: 'bad' }, origin, 400);
+  const day = dayNo();
+  if (Math.round(+b.day) !== day) return examJson({ ok: false, err: 'stale' }, origin, 409);
+  const d = dailyPick(trk, day);
+  const right = d.correct === Math.round(+b.a);
+  return examJson({ ok: true, right, correct: d.correct, expl: d.expl }, origin);
+}
+
 // ===== end exam =====
 
 // ===== Games: config (show/soon/hide) + opt-in leaderboard. Writes only when a score enters a top 10. =====
@@ -2560,6 +2587,8 @@ export default {
     if (url.pathname === '/academy/lb/points' && request.method === 'GET') return handleLbPoints(env, origin);
     if (url.pathname === '/academy/weekly' && request.method === 'GET') return handleWeeklyGet(origin);
     if (url.pathname === '/academy/weekly' && request.method === 'POST') return handleWeeklyPost(request, origin);
+    if (url.pathname === '/academy/daily' && request.method === 'GET') return handleDailyGet(url, origin);
+    if (url.pathname === '/academy/daily' && request.method === 'POST') return handleDailyPost(request, env, origin);
     if (url.pathname === '/academy/view' && request.method === 'POST') return handleAcademyView(request, env, ctx, origin);
     if (url.pathname === '/live' && request.method === 'GET') {
       const nowMs = Date.now();
