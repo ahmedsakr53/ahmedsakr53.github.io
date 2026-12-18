@@ -1830,6 +1830,11 @@ html[data-theme="dark"] body.pf-acad-world .pf-ep-s, html[data-theme="dark"] bod
 
 .pf-ep.pf-ep-lock { opacity: .55; cursor: not-allowed; border-style: dashed; }
 .pf-ep.pf-ep-lock .pf-ep-s { color: #f59e0b; font-weight: 700; }
+/* v215 fix: on the light (cream) academy world the .55 fade left locked rows unreadable */
+body.pf-acad-world .pf-ep.pf-ep-lock { opacity: .82; }
+html[data-theme="dark"] body.pf-acad-world .pf-ep.pf-ep-lock { opacity: .55; }
+body.pf-acad-world .pf-ep.pf-ep-lock .pf-ep-s { color: #b45309; }
+html[data-theme="dark"] body.pf-acad-world .pf-ep.pf-ep-lock .pf-ep-s { color: #fbbf24; }
 .pf-exam { margin-top: 10px; }
 
 .pf-lock-toast { position: fixed; left: 50%; bottom: 150px; transform: translate(-50%, 12px); max-width: calc(100vw - 32px); z-index: 85; background: rgb(14 22 38 / .96); color: #eef2ff; font: 600 13px/1.6 var(--ds-font-text); padding: 10px 16px; border-radius: 16px; border: 1px solid rgb(245 158 11 / .55); box-shadow: 0 10px 30px rgb(0 0 0 / .35); text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
@@ -2525,6 +2530,8 @@ html[data-theme="dark"] body.pf-acad-world .pf-resume { background: #28173f; bor
 .pf-startbar-x { font: inherit; font-size: 16px; line-height: 1; background: transparent; border: 0; color: var(--ds-ink-2); cursor: pointer; padding: 4px 6px; border-radius: 8px; }
 /* v174 warm touch: one warm line in the hero, warm hover on buttons, nothing else */
 .pf-hero-line { position: relative; padding-bottom: 10px; }
+/* v215 fix: the hero card keeps its dark gradient in both themes, so its line must stay light (it was dark-on-dark and unreadable in light mode) */
+.pf-hero .pf-hero-line { color: #e8ebf3; }
 .pf-hero-line::after { content: ""; position: absolute; inset-inline-start: 0; bottom: 0; width: 54px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--pf-a1), var(--pf-warm)); }
 .pf-btn-xl.pf-btn-primary:hover { box-shadow: 0 12px 30px rgba(var(--pf-a1-rgb), .3), 0 0 0 2px rgba(var(--pf-warm-rgb), .35); }
 .pf-btn-xl.pf-btn-ghost:hover { border-color: rgba(var(--pf-warm-rgb), .55); box-shadow: 0 8px 20px rgba(var(--pf-warm-rgb), .12); }
