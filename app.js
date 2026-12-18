@@ -337,250 +337,7 @@
       toggleLabel: 'English',
       themeLabel: 'الوضع الليلي'
     },
-    en: {
-      navAria: 'Site pages',
-      nav: ['Home', 'The App', 'About', 'Certifications', 'Projects', 'Services', 'Contact'],
-      brandName: 'Sakr World',
-      heroAlt: 'Ahmed Sakr in a formal navy suit on a simple studio background',
-      verifiedTitle: "Ahmed Sakr's official website",
-      nameAr: 'أحمد مختار عوض',
-      engPrefix: 'Eng.',
-      role: 'Junior Cybersecurity Analyst · Network Technician · Software & Games Designer',
-      purposeTitle: 'Purpose of the app',
-      tagline: "The official home of Eng. Ahmed Sakr: his services and projects, a free safety checkup, Sakr Academy courses with certificates, and light games.",
-      visitsTitle: 'Site visit count',
-      chips: ['Tima, Sohag, Egypt', 'Electrical Engineering, Communications student', 'Goal: SOC internship'],
-      ctaProjects: 'See my projects',
-      ctaContact: 'Contact me',
-      tgJoin: 'Join the Sakr World channel on Telegram',
-      ctaServices: 'My services',
-      ctaServicesSub: 'Order your service',
-      aboutEyebrow: 'ABOUT',
-      appEyebrow: 'THE APP',
-      appTitle: 'About the app',
-      appIntro: 'This is not just a website; it is a progressive web app (PWA) designed and built from scratch to work like a real app on phone and desktop:',
-      appFeatures: [
-        ['Saqr, the voice assistant', 'A smart assistant that talks and answers visitors out loud, working inside the chat and staying with them while they keep browsing any page of the site.'],
-        ['Installable', 'Installs in one tap from the "Install app" button, and opens with its own falcon icon as an app independent of the browser.'],
-        ['Bilingual', 'Arabic and English with instant switching, with full text-direction support in both languages.'],
-        ['Self-updating', 'Watches for new versions and shows an "Update available" notice, so the latest arrives with one tap on "Refresh".'],
-        ['Fast and light', 'WebP-compressed images and locally hosted fonts, so it opens in a blink even on a weak connection.'],
-        ['Dark and light', 'Dark and light modes with eye-friendly colors, and it remembers your choice on every visit.'],
-        ['App-like navigation', 'A fixed navigation bar at the bottom of the screen, and a soft hero-photo motion that follows the mouse on desktop.'],
-        ['Transparent stats', 'A real visitor counter open to everyone, with no ads and no commercial tracking.'],
-        ['Direct contact', 'A WhatsApp button with a ready message for every service, and a CV in both languages one tap away.'],
-        ['Sakr Academy', 'Free video courses in several tracks. Each episode unlocks after you watch the previous one, with a final exam graded on the server, a completion certificate you can verify, badges, and an optional leaderboard.'],
-        ['Saqr understands photos', 'Send Saqr a photo and it explains it, on top of text and voice chat.'],
-        ['Check yourself', 'A free personal security checkup that runs entirely on your device.'],
-        ['Games and memes', 'A Games & fun corner: light neon games with optional leaderboards and a meme maker, each loaded only when you open it.'],
-        ['Visitor map and control panel', 'A live visitor map, and a private control panel for the owner to manage content, the academy and games.']
-      ],
-      aboutTitle: 'Who is he?',
-      aboutAchTitle: 'My achievements',
-      aboutAchIntro: 'I build things people actually use, not just lines on a CV. These are the three that matter most so far:',
-      aboutAch: [
-        ['This website itself', 'I designed and coded it from scratch myself. It runs as a web app on your phone, in Arabic and English, light and fast, with a smart assistant named Saqr that answers visitors.'],
-        ['Sakr Academy', 'A learning platform I built myself, with short Arabic video tracks. The cybersecurity track has 10 episodes, an exam and a completion certificate, and the programming and networking tracks are on the way.'],
-        ['The Sakr World app', 'The app that brings my work, services and the Academy into one place. You can install it on your phone and open it like any other app.']
-      ],
-      aboutBio: [
-        'From Tima, Sohag Governorate, Ahmed Mokhtar Awad (Sakr) graduated from Thanaweya Amma, advanced mathematics track, with a score of 92.25%, and entered the Faculty of Engineering at Sohag University, Electrical Engineering, Communications section, knowing exactly where he was headed.',
-        'His passion for cybersecurity and networking is not a course in a curriculum; it is a daily life: two Cisco certifications (Junior Cybersecurity Analyst and Network Technician), an Introduction to Cybersecurity certificate, a networking certificate from the Edraak platform, and continuous hands-on training on TryHackMe. He builds, tests, and learns with his own hands: from smart IoT systems to complete websites he designed and built himself.',
-        'He is not waiting for his graduation certificate to begin. His path is being built right now, and the goal is clear: a SOC analyst you can rely on.'
-      ],
-      facts: [
-        ['Location', 'Tima, Sohag, Egypt'],
-        ['Education', 'Electrical Engineering, Communications section, Sohag University — Third year (2028) • Thanaweya Amma, advanced math track, class of 2024 — 92.25%'],
-        ['Current goal', 'SOC internship or technical support']
-      ],
-      skillsTitle: 'Skills',
-      skills: [
-        'Computer Networking (Cisco track)',
-        'Cybersecurity Fundamentals',
-        'Nmap',
-        'Burp Suite',
-        'Python',
-        'C++',
-        'LaTeX',
-        'ICDL',
-        'IT skills',
-        'Arduino',
-        'Internet of Things (IoT)',
-        'TryHackMe — daily practice'
-      ],
-      techTitle: 'Tech stack',
-      tech: [
-        { n: 'JavaScript', i: 'javascript' },
-        { n: 'HTML5', i: 'html5' },
-        { n: 'CSS3', i: 'css3' },
-        { n: 'Tailwind CSS', i: 'tailwind' },
-        { n: 'Python', i: 'python' },
-        { n: 'Arduino', i: 'chip' },
-        { n: 'GitHub Pages', i: 'github' }
-      ],
-      journeyPhotoAlt: 'Ahmed in a safety vest holding the Smart Speed Bump prototype at a projects exhibition',
-      journeyTitle: 'My Map',
-      journeySub: 'My path, step by step',
-      journeyDone: 'Done',
-      journeyNext: 'Up next',
-      journey: [
-        ['Thanaweya Amma, 92.25%', 'Advanced mathematics track — Tima, Sohag.', true],
-        ['Sohag Engineering, EE Communications', 'Third year, class of 2028.', true],
-        ['The Smart Speed Bump', 'A working Arduino project I built and presented myself.', true],
-        ['Learning web development', 'HTML, CSS, JavaScript and Tailwind.', true],
-        ['My personal website', 'Designed, built and published it myself on GitHub Pages.', true],
-        ['Cisco and Edraak certificates', 'Network Technician + Junior Cybersecurity Analyst + Introduction to Cybersecurity + Edraak Networking.', true],
-        ['TryHackMe', 'Continuous daily hands-on practice on TryHackMe.', true],
-        ['"Run, Sakr!" game', 'A complete JavaScript endless-runner with cartoon art.', true],
-        ['Freelancing on Khamsat', 'Starting to take client orders.', true],
-        ['CCNA', 'Cisco\'s flagship networking certificate — the next big goal.', false],
-        ['Firewalls and network security', 'A deeper specialization in protecting networks.', false],
-        ['First SOC internship', 'Entering a real security operations room.', false],
-        ['Graduation and going pro', 'A Communications Engineering degree, then a professional cybersecurity career.', false]
-      ],
-      langsTitle: 'Languages',
-      langs: [
-        ['Arabic', 'Native'],
-        ['English', 'B2 level']
-      ],
-      certsEyebrow: 'CERTIFICATIONS',
-      certsTitle: 'My Certificates',
-      certsIntro: 'All awarded to Ahmed Mokhtar Awad. Each certificate is shown in full; tap one to zoom.',
-      certIssuers: ['Cisco Networking Academy', 'Cisco Networking Academy', 'Cisco Networking Academy — course completion', 'Edraak platform'],
-      certDate: 'November 13, 2026',
-      certAlts: [
-        'Network Technician certificate from Cisco Networking Academy',
-        'Junior Cybersecurity Analyst certificate from Cisco Networking Academy',
-        'Introduction to Cybersecurity certificate from Cisco Networking Academy',
-        'Introduction To Networking certificate from Edraak'
-      ],
-      certView: 'View certificate',
-      certsViewerTitle: 'Certificates',
-      projectsEyebrow: 'PROJECTS',
-      projectsTitle: 'Things I built myself',
-      projects: [
-        { name: 'The Smart Speed Bump', detail: 'An Arduino IoT project: a smart speed bump that senses motion and reacts.', img: 'photos/proj-bump.webp', imgAlt: 'The Smart Speed Bump' },
-        { name: 'Commercial Platform', detail: 'Design and delivery of a commercial platform for a private client — project details kept confidential under client privacy.', img: 'photos/proj-commerce.webp', imgAlt: 'Commercial Platform' },
-        { name: 'Run, Sakr! (اجري يا صقر)', detail: 'An endless-runner mobile game with high-quality cartoon art and a full gameplay experience — in final stages, coming soon.', img: 'photos/proj-run.webp', imgAlt: 'Run Sakr' }
-      ],
-      checkupEyebrow: 'THE HIVE',
-      checkupTitle: 'The Hive',
-      checkupIntro: 'Four quick tools that measure how protected you are online. Everything runs on your own device, and nothing you type is sent or saved anywhere.',
-      checkupBannerT: 'The Hive',
-      checkupBannerS: 'Security and cyber tools that run fully on your device. Your data never leaves it.',
-      passTitle: 'Test your password strength',
-      passNote: 'Type a sample password similar to your style, not your real one. It is never saved or sent.',
-      passPlaceholder: 'Type a password here',
-      passLevels: ['Very weak', 'Weak', 'Medium', 'Strong', 'Very strong'],
-      passTipsEmpty: 'Start typing and tips will appear instantly.',
-      passTipLen: 'Make it at least 12 characters',
-      passTipUpper: 'Mix upper and lower case letters',
-      passTipDigit: 'Add numbers',
-      passTipSymbol: 'Add symbols like ! @ # $',
-      passTipCommon: 'Avoid common words and sequences',
-      passTipGood: 'Excellent! Store it safely with a password manager.',
-      chkTitle: 'Review your habits',
-      chkNote: 'Answer honestly, the result is for you only.',
-      chkYes: 'Yes',
-      chkNo: 'No',
-      chkItems: [
-        'Two-factor authentication (2FA) is on for your email and important accounts',
-        'Your device OS and browser are updated to the latest version',
-        'You have a backup of your important files',
-        'Every account has a different password',
-        'Your phone and computer have a lock screen PIN or fingerprint',
-        'You check the address of any link before tapping it'
-      ],
-      chkScoreBad: 'You need to fix the basics, start with 2FA and a different password for every account.',
-      chkScoreMid: 'Good, but there are still gaps. Close them and you will be much safer.',
-      chkScoreGood: 'Excellent! Your habits are stronger than most people. Keep them up.',
-      quizTitle: 'Your phishing radar',
-      quizNote: 'Each of these situations really happens every day. Choose: safe or phishing?',
-      quizSafe: 'Safe',
-      quizPhish: 'Phishing',
-      quizCorrect: 'Correct!',
-      quizWrong: 'Nope, that was ',
-      quizItems: [
-        { q: 'A WhatsApp message from an unknown number: "CONGRATS you won an iPhone! Send your bank card details to receive your prize"', phish: true, why: 'A prize you never entered plus a request for bank details equals certain phishing.' },
-        { q: 'An email that looks like your bank: "A new sign-in was detected. If this was not you, sign in from the bank\'s official app" - no links, no data requests', phish: false, why: 'A real alert that points you to the official app and asks for nothing.' },
-        { q: 'A message: "Your account will be locked within 24 hours! Tap this link NOW and enter your password to verify your identity"', phish: true, why: 'Urgency, threats, and asking for your password are the classic phishing signs.' },
-        { q: 'Your friend sends you a strange link with no message, and his account was hacked before', phish: true, why: 'Even from someone you know: ask him first before tapping. His account may be stolen.' }
-      ],
-      quizDoneBad: 'Phishing got you this time, but now you know the signs. Review the answers above.',
-      quizDoneMid: 'Your radar is waking up. Review what you missed and stay skeptical.',
-      quizDoneGood: 'A true falcon eye! Nobody will fool you easily.',
-      saqrFab: 'Ask Saqr',
-      saqrTitle: 'Saqr',
-      saqrSub: "Ahmed's AI assistant",
-      saqrWelcome: "Hey! I'm Saqr 🦅, Eng. Ahmed's assistant. Ask me about his services, projects, or anything else.",
-      saqrChips: ['Who is Ahmed?', 'What services?', 'I need a website'],
-      saqrPlaceholder: 'Type your question...',
-      saqrSend: 'Send',
-      saqrClose: 'Close chat',
-      saqrTyping: 'Saqr is typing...',
-      saqrError: 'Connection problem. Try again in a moment.',
-      saqrSoon: 'Saqr is still getting ready. Check back soon.',
-      saqrMute: 'Mute Saqr voice',
-      saqrReplay: 'Listen',
-      saqrUnmute: 'Unmute Saqr voice',
-      saqrMic: 'Speak your question',
-      saqrCall: 'Voice call',
-      saqrCallEnd: 'End call',
-      saqrCallListening: 'Speak, Saqr is listening…',
-      saqrCallSpeaking: 'Saqr is speaking… talk anytime to interrupt',
-      saqrCallThinking: 'Saqr is thinking…',
-      saqrListening: 'Listening...',
-      saqrConsentText: "Mind if we keep this chat's text so we can improve Saqr? Only the chat text is saved (not audio), fully anonymous, kept for 180 days and then deleted automatically, and readable only by the site owner. Please avoid typing sensitive personal details in the chat.",
-      saqrVoiceNotice: "One quick thing before you talk 🎙️ Your browser turns your voice into text, and that step may go through the browser's own speech service (like Google's in Chrome). The text goes to Saqr so he can reply. Your voice itself is never stored on our side, and if you agree to save the chat, only the text is kept.",
-      saqrVoiceNoticeOk: 'Got it',
-      saqrConsentYes: 'Sure',
-      saqrConsentNo: 'No thanks',
-      saqrConsentThanks: 'Got it, your choice is saved 🦅',
-      saqrGreeting: "Hey there! I'm Saqr, ask me anything.",
-      servicesEyebrow: 'SERVICES',
-      servicesTitle: 'My services',
-      servicesIntro: 'What I can build for you, with the same quality you see on this site:',
-      services: [
-        { name: 'Sakr Academy - free courses with certificates', detail: 'Ten free tracks: cybersecurity, programming, networking, Linux, Python, Git, web application security, SQL, APIs and AI for developers. Each has 10 video episodes, a final exam and a completion certificate.', free: true, href: '#/academy', cta: 'Open Sakr Academy', ico: 'navCap' },
-        { name: 'Personal one-page website', detail: 'A clean, fast, mobile-first page — just like this very site.' },
-        { name: 'Landing page for your business', detail: 'A page that presents your product or service and brings you customers, with ready contact buttons.' },
-        { name: 'A light browser game', detail: 'A complete JavaScript game that runs in the browser on mobile and desktop.' },
-        { name: 'Security checkup for your devices and network', detail: 'A basic review of the security settings of your device or small network, with practical hardening steps following Cisco standards.' },
-        { name: 'Educational platform', detail: 'A complete course platform with videos, quizzes and a student dashboard, ready to take subscribers from day one.' },
-        { name: 'Online store', detail: 'A complete store with cart, payment gateway and product management, ready to sell from day one.' },
-        { name: 'Business chatbot', detail: 'A WhatsApp or Telegram bot that replies to your customers automatically, takes orders and answers common questions.' },
-        { name: 'Website speed optimization', detail: 'A full diagnosis of your slow website, boosting its speed and search engine scores.' },
-        { name: 'Remote tech support and maintenance', detail: 'Fixing your device and software issues remotely, with regular maintenance for peace of mind.' },
-        { name: 'Managed security for small businesses', detail: 'A monthly subscription: I set up and manage trusted business-grade protection (like Bitdefender or Malwarebytes for business) on your company devices, watch alerts and reports, and stay on call for support.' }
-      ],
-      serviceFree: 'FREE',
-      serviceFreeCta: 'Start the checkup',
-      serviceWa: 'Order on WhatsApp',
-      serviceWaLinks: [
-        'https://wa.me/201154655875?text=Hi+Ahmed%2C+I%27d+like+to+ask+about+your+service%3A+Personal+one-page+website',
-        'https://wa.me/201154655875?text=Hi+Ahmed%2C+I%27d+like+to+ask+about+your+service%3A+Landing+page+for+my+business',
-        'https://wa.me/201154655875?text=Hi+Ahmed%2C+I%27d+like+to+ask+about+your+service%3A+A+light+browser+game',
-        'https://wa.me/201154655875?text=Hi+Ahmed%2C+I%27d+like+to+ask+about+your+service%3A+Security+checkup+for+my+devices+and+network'
-  ,
-        'https://wa.me/201154655875?text=Hi+Ahmed%2C+I%27d+like+to+ask+about+your+service%3A+Educational+platform',
-        'https://wa.me/201154655875?text=Hi+Ahmed%2C+I%27d+like+to+ask+about+your+service%3A+Online+store',
-        'https://wa.me/201154655875?text=Hi+Ahmed%2C+I%27d+like+to+ask+about+your+service%3A+Business+chatbot',
-        'https://wa.me/201154655875?text=Hi+Ahmed%2C+I%27d+like+to+ask+about+your+service%3A+Website+speed+optimization',
-        'https://wa.me/201154655875?text=Hi+Ahmed%2C+I%27d+like+to+ask+about+your+service%3A+Remote+tech+support+and+maintenance',
-        'https://wa.me/201154655875?text=Hi+Ahmed%2C+I%27d+like+to+ask+about+your+service%3A+Managed+security+for+small+business+devices+and+networks'
-      ],
-      cvArBtn: 'My CV in Arabic',
-      khamsatSoon: 'Coming soon: order my services on Khamsat',
-      contactEyebrow: 'CONTACT',
-      contactTitle: 'Contact me',
-      contactIntro: 'For internships and professional opportunities, the two easiest ways to reach me:',
-      followTitle: 'Follow me on',
-      socials: ['Facebook', 'Telegram', 'WhatsApp', 'Instagram', 'GitHub', 'TikTok', 'X', 'imo'],
-      cvBtn: 'View my CV',
-      closing: 'Prepared for review on November 25, 2026.',
-      toggleLabel: 'العربية',
-      themeLabel: 'Dark mode'
-    }
+    en: null
   };
 
   // Saqr AI chat backend (Cloudflare Worker). Empty = not deployed yet.
@@ -597,6 +354,25 @@
     document.body.insertBefore(bar, document.body.firstChild);
   }
   var cfgNameEn = '';
+  var cfgSaqrName = '';
+  // v216: the English strings live in text-en.js and load only when the visitor uses English.
+  var EN_LOADING = 0, EN_WAIT = [];
+  function ensureEn(cb) {
+    if (T.en) { if (cb) cb(); return; }
+    if (cb) EN_WAIT.push(cb);
+    if (EN_LOADING) return;
+    EN_LOADING = 1;
+    var sc = document.createElement('script');
+    sc.src = 'text-en.js?v=1';
+    sc.onload = sc.onerror = function () {
+      if (!T.en) T.en = window.PF_TEXT_EN || {};
+      if (cfgNameEn) T.en.nameAr = cfgNameEn;
+      if (cfgSaqrName) { ['saqrFab', 'saqrTitle', 'saqrGreeting'].forEach(function (k) { if (T.en[k]) T.en[k] = T.en[k].split('Saqr').join(cfgSaqrName); }); }
+      var w = EN_WAIT; EN_WAIT = [];
+      for (var i = 0; i < w.length; i++) { try { w[i](); } catch (e) {} }
+    };
+    document.head.appendChild(sc);
+  }
   var PF_FEAT = null, PF_FEAT_DRAWN = 0;
   try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && window.PF_FEAT_SEED) { PF_FEAT = window.PF_FEAT_SEED; PF_FEAT_DRAWN = 1; } } catch (e) {}
   function feat(k) { return (PF_FEAT && PF_FEAT[k]) || null; }
@@ -626,6 +402,7 @@
         if ((cfg.checkup === false && location.hash === '#/checkup') || (cfg.academy === false && location.hash.indexOf('#/academy') === 0)) location.hash = '#/';
         if (cfg.saqr_name) {
           var sn = String(cfg.saqr_name);
+          cfgSaqrName = sn;
           ['saqrFab', 'saqrTitle', 'saqrGreeting'].forEach(function (k) {
             if (T.ar && T.ar[k]) T.ar[k] = T.ar[k].split('صقر').join(sn);
             if (T.en && T.en[k]) T.en[k] = T.en[k].split('Saqr').join(sn);
@@ -1699,6 +1476,7 @@
   }, 1500);
 
   function render() {
+    if (lang === 'en' && !T.en) { ensureEn(function () { render(); }); return; }
     try { renderCore(); } catch (err) {
       try { window.__pfErr = String(err && err.stack || err).slice(0, 300); } catch (e2) {}
       try { var bad = currentRoute(); if (bad !== '#/') { sessionStorage.setItem('pf-rerr', bad); history.replaceState(null, '', location.pathname + '#/'); renderCore(); } } catch (e3) {}
