@@ -1335,6 +1335,12 @@ html[data-theme="dark"] .pf-checkup-banner {
     color: #fde68a;
 }
 html[data-theme="dark"] .pf-checkup-banner .pf-icon { fill: #fbbf24; }
+/* v219: home card for the question of the day — same banner look, one-line question */
+.pf-daily-home { color: #ffe9c7; }
+html[data-theme="light"] .pf-checkup-banner.pf-daily-home,
+html[data-theme="dark"] .pf-checkup-banner.pf-daily-home { color: #ffe9c7; }
+.pf-daily-home span { min-width: 0; flex: 1; }
+.pf-daily-home small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 /* Free checkup service card */
 .pf-card-free {
@@ -2697,6 +2703,7 @@ html.pf-scrolling *, html.pf-scrolling *::before, html.pf-scrolling *::after { a
 /* v199: تباين كروت «الخلية» و«الخريطة» في الوضع الفاتح (النص كان باهت: 3.8:1) */
 html[data-theme="light"] .pf-checkup-banner { color: #6b3f02; border-color: rgb(180 83 9 / 0.55); }
 html[data-theme="light"] .pf-checkup-banner small { opacity: 1; color: #6b3f02; }
+html[data-theme="light"] .pf-checkup-banner.pf-daily-home small { color: #ffe9c7; }
 
 /* v200: توب بار نضيف على الموبايل — زرين بس، والبحث/الوضع/اللغة جوه منيو «المزيد» */
 @media (max-width: 480px) {
