@@ -201,7 +201,7 @@
     var go = function () { if (!box.firstChild) window.pfPlay.mount(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfPlay) return go();
     box.textContent = ar ? 'لحظة...' : 'One moment...';
-    var sc = document.createElement('script'); sc.src = 'playground.js?v=1'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-19-218'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
     document.head.appendChild(sc);
   }
   function extraRows(tr, ar, esc) {
@@ -219,12 +219,12 @@
   function openExam(ar, kind, tid) {
     var box = document.getElementById('pf-exam-box'); if (!box) return;
     kind = kind || 'exam';
-    if (!box.hidden && box.getAttribute('data-kind') === kind) { box.hidden = true; return; }
+    if (!box.hidden && box.getAttribute('data-kind') === kind) { box.hidden = true; document.body.classList.remove('pf-q-open'); return; }
     box.setAttribute('data-kind', kind);
-    box.hidden = false; box.innerHTML = '<p class="pf-ex-p">' + (ar ? 'لحظة...' : 'One moment...') + '</p>';
+    box.hidden = false; document.body.classList.add('pf-q-open'); box.innerHTML = '<p class="pf-ex-p">' + (ar ? 'لحظة...' : 'One moment...') + '</p>';
     var go = function () { if (kind === 'board') window.pfExam.board(box, ar); else if (kind === 'weekly') window.pfExam.weekly(box, ar); else if (kind === 'daily') window.pfExam.daily(box, ar, tid); else window.pfExam.open(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfExam) return go();
-    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=13'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-19-218'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
     document.head.appendChild(sc);
   }
 

@@ -1878,6 +1878,9 @@ html[data-theme="dark"] .pf-dy-streak { color: #fcd34d; }
 .pf-ex-vr.ok { color: #15803d; font-weight: 700; }
 .pf-ex-vr.bad { color: #e11d48; }
 .pf-exam-box { scroll-margin-top: 76px; margin-bottom: 96px; }
+/* v218 fix: with a question open, the floating install/chat bubbles sat on top of the answer buttons on 360 */
+body.pf-q-open .pf-install-btn, body.pf-q-open .pf-saqr-fab { display: none; }
+body.pf-q-open .pf-exam-box { padding-bottom: 8px; }
 
 .pf-ex-chk { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 14px; line-height: 1.6; }
 .pf-ex-chk input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
@@ -1896,7 +1899,7 @@ html[data-theme="dark"] .pf-dy-streak { color: #fcd34d; }
 .pf-bdg-t { margin: 14px 0 0; font-weight: 700; font-size: 14px; }
 
 /* v214: episode checkpoint question, points chip, points board */
-.pf-ck-pts { display: inline-block; margin: 0 0 12px; padding: 5px 14px; border-radius: 999px; background: rgb(245 158 11 / .16); color: #92400e; font-size: 12.5px; font-weight: 800; }
+.pf-ck-pts { display: inline-block; margin: 0 0 12px; padding: 5px 14px; border-radius: 999px; background: rgb(245 158 11 / .16); color: #7c2d12; font-size: 12.5px; font-weight: 800; }
 .pf-ck { margin: 4px 0 16px; padding: 14px; border: 1.5px solid #f0d6bd; border-radius: 16px; background: #fffdf8; }
 .pf-ck.ok { border-color: #16a34a; background: rgb(22 163 74 / .08); }
 .pf-ck-h { margin: 0 0 8px; font-size: 13.5px; font-weight: 800; color: #92400e; }

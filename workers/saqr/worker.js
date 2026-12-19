@@ -2317,13 +2317,19 @@ async function ptsDecode(env, tok, trk) {
   if ((await hmacHex(examKey(env), p[0])) !== p[1]) return null;
   let o; try { o = JSON.parse(unb64u(p[0])); } catch (e) { return null; }
   if (!o || o.k !== 'pt' || o.t !== trk || !(o.x > Date.now()) || !Array.isArray(o.e)) return null;
-  return o.e.map((x) => Math.round(+x)).filter((x) => x >= 1 && x <= 10);
+  const eps = o.e.map((x) => Math.round(+x)).filter((x) => x >= 1 && x <= 10);
+  const days = (Array.isArray(o.d) ? o.d : []).map((x) => Math.round(+x)).filter((x) => x > 0);
+  return { eps, days };
 }
-async function ptsIssue(env, trk, prev, addEps) {
-  const have = new Set((await ptsDecode(env, prev, trk)) || []);
-  addEps.forEach((e) => have.add(e));
+async function ptsIssue(env, trk, prev, addEps, addDays) {
+  const old = (await ptsDecode(env, prev, trk)) || { eps: [], days: [] };
+  const have = new Set(old.eps || []);
+  (addEps || []).forEach((e) => have.add(e));
+  const days = new Set(old.days || []);
+  (addDays || []).forEach((d) => days.add(d));
   const e = Array.from(have).sort((a, b) => a - b);
-  const payload = b64u(JSON.stringify({ k: 'pt', t: trk, x: Date.now() + PTS_TTL, e }));
+  const d = Array.from(days).sort((a, b) => a - b);
+  const payload = b64u(JSON.stringify({ k: 'pt', t: trk, x: Date.now() + PTS_TTL, e, d }));
   return payload + '.' + (await hmacHex(examKey(env), payload));
 }
 
@@ -2355,7 +2361,7 @@ async function handleCkCheck(request, env, origin) {
   if (!row) return examJson({ ok: false, err: 'bad' }, origin, 400);
   const right = String(it[1]).charAt(a) === '0';
   let ptok = '';
-  if (right) ptok = await ptsIssue(env, p.t, String(b.p || ''), [p.e]);
+  if (right) ptok = await ptsIssue(env, p.t, String(b.p || ''), [p.e], []);
   return examJson({ ok: true, right, correct: String(it[1]).indexOf('0'), expl: row[4] || '', ptok }, origin);
 }
 
@@ -2375,8 +2381,8 @@ async function handleLbSubmit(request, env, origin) {
   let b; try { b = await request.json(); } catch (e) { return examJson({ ok: false, err: 'bad' }, origin, 400); }
   const trk = String(b.t || '');
   if (!EXAM_TRACKS[trk]) return examJson({ ok: false, err: 'bad' }, origin, 400);
-  const eps = (await ptsDecode(env, String(b.ptok || ''), trk)) || [];
-  let pts = CK_PTS * eps.length;
+  const dec = (await ptsDecode(env, String(b.ptok || ''), trk)) || { eps: [], days: [] };
+  let pts = CK_PTS * (dec.eps.length + dec.days.length);
   const cid = String(b.cert || '').trim().toUpperCase();
   if (CERT_RE.test(cid)) {
     try {
@@ -2467,7 +2473,9 @@ async function handleDailyPost(request, env, origin) {
   if (Math.round(+b.day) !== day) return examJson({ ok: false, err: 'stale' }, origin, 409);
   const d = dailyPick(trk, day);
   const right = d.correct === Math.round(+b.a);
-  return examJson({ ok: true, right, correct: d.correct, expl: d.expl }, origin);
+  let ptok = '';
+  if (right) ptok = await ptsIssue(env, trk, String(b.p || ''), [], [day]);
+  return examJson({ ok: true, right, correct: d.correct, expl: d.expl, ptok }, origin);
 }
 
 // ===== end exam =====

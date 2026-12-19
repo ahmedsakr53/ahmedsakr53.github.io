@@ -31,6 +31,8 @@
       .then(function (r) { return r.json().catch(function () { return { ok: false, err: 'bad' }; }); });
   }
   function view(h) { box.innerHTML = h; box.setAttribute('data-step', S.step); }
+  // v218: the box grows after its content loads, so re-scroll once it is really filled
+  function keepInView() { try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
   function head(t, sub) { return '<h3 class="pf-ex-h">' + esc(t) + '</h3>' + (sub ? '<p class="pf-ex-p">' + esc(sub) + '</p>' : ''); }
   function btn(id, label, cls) { return '<button type="button" class="pf-ex-btn ' + (cls || '') + '" id="' + id + '">' + esc(label) + '</button>'; }
   function on(id, fn) { var el = box.querySelector('#' + id); if (el) el.addEventListener('click', fn); return el; }
@@ -291,14 +293,17 @@
       var streakLine = sn >= 2 ? '<p class="pf-dy-streak">🔥 ' + dig(sn) + ' ' + esc(T('أيام ورا بعض', 'days in a row')) + '</p>' : '';
       view(head(T('⚡ سؤال اليوم', '⚡ Question of the day'), sub) + streakLine + '<p class="pf-ex-q">' + esc(r.q) + '</p><div class="pf-ex-opts">' +
         r.o.map(function (o, k) { return '<button type="button" class="pf-ex-o" data-k="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="pf-ex-vr" id="pf-dy-r"></p>');
+      keepInView();
       box.querySelectorAll('.pf-ex-o').forEach(function (b) {
         b.addEventListener('click', function () {
           box.querySelectorAll('.pf-ex-o').forEach(function (x) { x.disabled = true; });
-          post('/academy/daily', { t: trk, day: r.day, a: +b.dataset.k }).then(function (g) {
+          var curTok = ''; try { curTok = localStorage.getItem('pf-acad-ptok-' + trk) || ''; } catch (e) {}
+          post('/academy/daily', { t: trk, day: r.day, a: +b.dataset.k, p: curTok }).then(function (g) {
             var o = box.querySelector('#pf-dy-r'); b.classList.add('on');
             if (g && g.right) {
               var already = gotToday();
               done();
+              if (g.ptok) { try { localStorage.setItem('pf-acad-ptok-' + trk, g.ptok); } catch (e) {} }
               var nsn = streakN();
               o.className = 'pf-ex-vr ok';
               o.textContent = (already ? T('صح! النقط محسوبة النهاردة خلاص.', 'Correct! Today\u2019s points were already counted.') : T('صح! خدت ١٠ نقط. سؤال جديد بكرة.', 'Correct! 10 points. A new question tomorrow.')) + (nsn >= 2 ? ' 🔥 ' + dig(nsn) : '');
