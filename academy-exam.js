@@ -267,7 +267,24 @@
     box = el; ar = !!isAr; S.step = 'daily';
     var trk = tid || 'cyber';
     var today = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
-    function gotToday() { try { var d = JSON.parse(localStorage.getItem('pf-acad-day-' + trk) || 'null'); return !!(d && d.d === today); } catch (e) { return false; } }
+    function daysList() {
+      var k = 'pf-acad-days-' + trk, raw = null;
+      try { raw = localStorage.getItem(k); } catch (e) { return []; }
+      if (raw === null) {
+        var seed = [];
+        try { var o = JSON.parse(localStorage.getItem('pf-acad-day-' + trk) || 'null'); if (o && o.d) seed.push(String(o.d)); } catch (e) {}
+        try { localStorage.setItem(k, JSON.stringify(seed)); } catch (e) {}
+        return seed;
+      }
+      try { var a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function gotToday() { return daysList().indexOf(today) !== -1; }
+    function streakTxt(n) {
+      if (!ar) return n + (n === 1 ? ' day in a row' : ' days in a row');
+      if (n === 1) return 'يوم واحد';
+      if (n === 2) return 'يومين';
+      return dig(n) + (n <= 10 ? ' أيام' : ' يوم');
+    }
     function streakN() {
       var s = null; try { s = JSON.parse(localStorage.getItem('pf-acad-streak') || 'null'); } catch (e) {}
       if (!s || !s.d) return 0;
@@ -276,7 +293,7 @@
     }
     function done() {
       if (gotToday()) return;
-      try { localStorage.setItem('pf-acad-day-' + trk, JSON.stringify({ d: today })); } catch (e) {}
+      var arr = daysList(); if (arr.indexOf(today) === -1) { arr.push(today); try { localStorage.setItem('pf-acad-days-' + trk, JSON.stringify(arr)); } catch (e) {} }
       var s = null; try { s = JSON.parse(localStorage.getItem('pf-acad-streak') || 'null'); } catch (e) {}
       var y = new Date(Date.now() + 2 * 3600000 - 86400000).toISOString().slice(0, 10);
       var nn = s && s.d === today ? (s.n || 1) : (s && s.d === y ? (s.n || 0) + 1 : 1);
@@ -290,7 +307,7 @@
       var sub = gotToday()
         ? T('جاوبت سؤال النهاردة. سؤال جديد بكرة إن شاء الله.', 'You answered today. A new question tomorrow.')
         : T('سؤال واحد كل يوم من الحلقات، و١٠ نقط لو جاوبته صح.', 'One question a day from the episodes, 10 points if you get it right.');
-      var streakLine = sn >= 2 ? '<p class="pf-dy-streak">🔥 ' + dig(sn) + ' ' + esc(T('أيام ورا بعض', 'days in a row')) + '</p>' : '';
+      var streakLine = sn >= 2 ? '<p class="pf-dy-streak">🔥 ' + esc(streakTxt(sn)) + '</p>' : '';
       view(head(T('⚡ سؤال اليوم', '⚡ Question of the day'), sub) + streakLine + '<p class="pf-ex-q">' + esc(r.q) + '</p><div class="pf-ex-opts">' +
         r.o.map(function (o, k) { return '<button type="button" class="pf-ex-o" data-k="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="pf-ex-vr" id="pf-dy-r"></p>');
       keepInView();

@@ -157,7 +157,7 @@
   function ckDone(tid, i) { return ckGet(tid).indexOf(i) !== -1; }
   function ptsOf(tid) {
     var ex = 0; try { var c = JSON.parse(localStorage.getItem('pf-cert-' + tid) || 'null'); if (c) ex = +c.score || 0; } catch (e) {}
-    return 10 * ckGet(tid).length + 10 * ex + (dailyGot(tid) ? 10 : 0);
+    return 10 * ckGet(tid).length + 10 * ex + 10 * daysGet(tid).length;
   }
   function ptokGet(tid) { try { return localStorage.getItem('pf-acad-ptok-' + tid) || ''; } catch (e) { return ''; } }
   // v217: question of the day + a quiet day streak (device only, never scolds anyone)
@@ -169,10 +169,33 @@
     if (s.d === t) return s.n || 1;
     return s.d === ydayKey() ? (s.n || 1) : 0;
   }
-  function dailyGot(tid) { try { var d = JSON.parse(localStorage.getItem('pf-acad-day-' + tid) || 'null'); return !!(d && d.d === dayKey()); } catch (e) { return false; } }
+  function dailyGot(tid) { return daysGet(tid).indexOf(dayKey()) !== -1; }
+  // v220 fix: points must never drop — keep every day the visitor answered, not just today
+  function daysGet(tid) {
+    var k = 'pf-acad-days-' + tid, raw = null;
+    try { raw = localStorage.getItem(k); } catch (e) { return []; }
+    if (raw === null) {
+      var seed = [];
+      try { var old = JSON.parse(localStorage.getItem('pf-acad-day-' + tid) || 'null'); if (old && old.d) seed.push(String(old.d)); } catch (e) {}
+      try { localStorage.setItem(k, JSON.stringify(seed)); } catch (e) {}
+      return seed;
+    }
+    try { var a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function daysAdd(tid, d) {
+    var a = daysGet(tid);
+    if (a.indexOf(d) === -1) { a.push(d); try { localStorage.setItem('pf-acad-days-' + tid, JSON.stringify(a)); } catch (e) {} }
+    return a;
+  }
+  function streakTxt(n, ar) {
+    if (!ar) return n + (n === 1 ? ' day' : ' days');
+    if (n === 1) return 'يوم واحد';
+    if (n === 2) return 'يومين';
+    return String(n).replace(/\d/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[x]; }) + (n <= 10 ? ' أيام' : ' يوم');
+  }
   function dailyDone(tid) {
     var t = dayKey(), s = streakRaw();
-    try { localStorage.setItem('pf-acad-day-' + tid, JSON.stringify({ d: t })); } catch (e) {}
+    daysAdd(tid, t);
     var nn = s.d === t ? (s.n || 1) : (s.d === ydayKey() ? (s.n || 0) + 1 : 1);
     try { localStorage.setItem('pf-acad-streak', JSON.stringify({ d: t, n: nn })); } catch (e) {}
     return nn;
@@ -201,7 +224,7 @@
     var go = function () { if (!box.firstChild) window.pfPlay.mount(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfPlay) return go();
     box.textContent = ar ? 'لحظة...' : 'One moment...';
-    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-19-219'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-19-220'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
     document.head.appendChild(sc);
   }
   function extraRows(tr, ar, esc) {
@@ -211,7 +234,7 @@
     var B = [['🎬', ar ? '٥ حلقات' : '5 episodes', p >= 5], ['📚', ar ? 'خلّصت العشر' : 'All 10 episodes', p >= 10], ['🎓', ar ? 'نجحت في الاختبار' : 'Passed the exam', !!cert], ['⭐', ar ? 'نجحت من أول مرة' : 'Passed first try', !!cert && localStorage.getItem(cy ? 'pf-ex-first' : 'pf-ex-first-' + tr.id) === '1'], ['💯', ar ? 'درجة كاملة' : 'Perfect score', !!cert && cert.score >= 20]];
     if (cy) B.push(['⚡', ar ? 'سؤال الأسبوع' : 'Weekly question', localStorage.getItem('pf-wq-ok') === '1']);
     var sl = streakLive();
-    var dst = dailyGot(tr.id) ? (ar ? '✓ النهاردة' : '✓ Today') : sl >= 2 ? '🔥 ' + n(sl, ar) + (ar ? ' أيام' : ' days') : (ar ? 'افتح' : 'Open');
+    var dst = dailyGot(tr.id) ? (ar ? '✓ النهاردة' : '✓ Today') : sl >= 2 ? '🔥 ' + streakTxt(sl, ar) : (ar ? 'افتح' : 'Open');
     var dailyRow = '<div class="pf-ep pf-exam pf-ep-on" id="pf-daily-open" tabindex="0" role="button"><span class="pf-ep-n">⚡</span><span class="pf-ep-t">' + esc(ar ? 'سؤال اليوم' : 'Question of the day') + '</span><span class="pf-ep-s">' + esc(dst) + '</span></div>';
     return dailyRow + rw('pf-board-open', '🏆', ar ? 'المتصدرين' : 'Leaderboard') + (cy ? rw('pf-weekly-open', '⚡', ar ? 'سؤال الأسبوع' : 'Question of the week') : '') +
       '<p class="pf-bdg-t">' + esc(ar ? '🎖️ إنجازاتك' : '🎖️ Your badges') + '</p><div class="pf-bdg">' + B.map(function (b) { return '<span class="' + (b[2] ? '' : 'off') + '">' + b[0] + ' ' + esc(b[1]) + '</span>'; }).join('') + '</div>';
@@ -224,7 +247,7 @@
     box.hidden = false; document.body.classList.add('pf-q-open'); box.innerHTML = '<p class="pf-ex-p">' + (ar ? 'لحظة...' : 'One moment...') + '</p>';
     var go = function () { if (kind === 'board') window.pfExam.board(box, ar); else if (kind === 'weekly') window.pfExam.weekly(box, ar); else if (kind === 'daily') window.pfExam.daily(box, ar, tid); else window.pfExam.open(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfExam) return go();
-    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-19-219'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-19-220'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
     document.head.appendChild(sc);
   }
 
