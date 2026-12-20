@@ -2315,6 +2315,11 @@ html.pf-gbg[data-theme="dark"] .pf-shell { background: rgb(14 19 31 / .2); }
 html.pf-gbg[data-theme="dark"] .pf-page > .pf-para, html.pf-gbg[data-theme="dark"] .pf-page .pf-h2, html.pf-gbg[data-theme="dark"] .pf-page .pf-eyebrow { text-shadow: 0 1px 8px rgb(0 0 0 / .9), 0 0 2px rgb(0 0 0 / .8); }
 html.pf-gbg[data-theme="dark"] .pf-hero { background: linear-gradient(130deg, rgb(11 17 32 / .4), rgb(22 34 77 / .34), rgb(18 58 94 / .32), rgb(14 58 69 / .32)); background-size: 300% 300%; }
 html.pf-gbg[data-theme="dark"] .pf-hero-glow { opacity: .22; }
+/* v221: مع الكرة الأرضية في الوضع الغامق، نص الكروت الصغير كان بيقع على خريطة فاتحة ويبقى مش مقروء — نفس ظل النص المستخدم فوق */
+html.pf-gbg[data-theme="dark"] .pf-new-tx b, html.pf-gbg[data-theme="dark"] .pf-new-tx small,
+html.pf-gbg[data-theme="dark"] .pf-new-meta, html.pf-gbg[data-theme="dark"] .pf-new-h,
+html.pf-gbg[data-theme="dark"] .pf-ep-t, html.pf-gbg[data-theme="dark"] .pf-ep-s,
+html.pf-gbg[data-theme="dark"] .pf-ep-d, html.pf-gbg[data-theme="dark"] .pf-ck-pts { text-shadow: 0 1px 6px rgb(0 0 0 / .95), 0 0 2px rgb(0 0 0 / .9); }
 .pf-gh { margin: 14px 0; }
 .pf-gh:empty { display: none; }
 .pf-gh-in { position: relative; aspect-ratio: 1 / 1; max-width: 520px; margin: 0 auto; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 50%, #08203a, #02070f 75%); border: 1px solid rgb(90 190 255 / .35); }
