@@ -2320,6 +2320,11 @@ html.pf-gbg[data-theme="dark"] .pf-new-tx b, html.pf-gbg[data-theme="dark"] .pf-
 html.pf-gbg[data-theme="dark"] .pf-new-meta, html.pf-gbg[data-theme="dark"] .pf-new-h,
 html.pf-gbg[data-theme="dark"] .pf-ep-t, html.pf-gbg[data-theme="dark"] .pf-ep-s,
 html.pf-gbg[data-theme="dark"] .pf-ep-d, html.pf-gbg[data-theme="dark"] .pf-ck-pts { text-shadow: 0 1px 6px rgb(0 0 0 / .95), 0 0 2px rgb(0 0 0 / .9); }
+/* v222: كروت شفافة فوق الكرة الأرضية = نص رمادي على خريطة فاتحة. خلفية أغمق للكروت دي بس، في وضع الكرة الأرضية الغامق فقط */
+html.pf-gbg[data-theme="dark"] .pf-new-item,
+html.pf-gbg[data-theme="dark"] .pf-new-chip { background: rgb(8 12 22 / .88); }
+html.pf-gbg[data-theme="dark"] .pf-trk:not(.pf-t-py):not(.pf-t-linux):not(.pf-t-code):not(.pf-t-git):not(.pf-t-websec) .pf-ep { background-color: rgb(8 12 22 / .88); }
+html.pf-gbg[data-theme="dark"] .pf-ck-pts { background: rgb(18 22 34 / .92); }
 .pf-gh { margin: 14px 0; }
 .pf-gh:empty { display: none; }
 .pf-gh-in { position: relative; aspect-ratio: 1 / 1; max-width: 520px; margin: 0 auto; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 50%, #08203a, #02070f 75%); border: 1px solid rgb(90 190 255 / .35); }
