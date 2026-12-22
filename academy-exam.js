@@ -242,19 +242,29 @@
         : '<p class="pf-ex-p">' + esc(T('لسه مفيش حد. كون إنت الأول!', 'Nobody yet. Be the first!')) + '</p>';
     }).catch(function () { var w = document.getElementById('pf-lbe-wrap'); if (w) w.innerHTML = '<p class="pf-ex-err">' + esc(errMsg('net')) + '</p>'; });
   }
+  /* v225: هل جاوب سؤال الأسبوع ده؟ بيحفظ رقم الأسبوع، والشكل القديم ('1') بيتحوّل لأسبوع النهاردة */
+  function wkAnswered(week) {
+    var raw = null; try { raw = localStorage.getItem('pf-wq-ok'); } catch (e) { return false; }
+    if (raw === null || raw === '') return false;
+    if (raw === '1') { try { localStorage.setItem('pf-wq-ok', JSON.stringify({ w: String(week) })); } catch (e) {} return true; }
+    try { var o = JSON.parse(raw); return !!(o && o.w && String(o.w) === String(week)); } catch (e) { return false; }
+  }
   function weekly(el, isAr) {
     box = el; ar = !!isAr; S.step = 'weekly';
     view(head(T('⚡ سؤال الأسبوع', '⚡ Question of the week')) + '<p class="pf-ex-p">' + esc(T('لحظة...', 'One moment...')) + '</p>');
     fetch(API + '/academy/weekly').then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.q) throw 0;
-      view(head(T('⚡ سؤال الأسبوع', '⚡ Question of the week'), T('سؤال جديد كل أسبوع. جاوب وشوف.', 'A new question every week. Answer and see.')) + '<p class="pf-ex-q">' + esc(r.q) + '</p><div class="pf-ex-opts">' +
-        r.o.map(function (o, k) { return '<button type="button" class="pf-ex-o" data-k="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="pf-ex-vr" id="pf-wq-r"></p>');
+      var answered = wkAnswered(r.week);
+      var subW = answered ? T('جاوبت السؤال ده الأسبوع ده ✓ سؤال جديد الأسبوع الجاي.', 'You answered this week\u2019s question ✓ A new one next week.') : T('سؤال جديد كل أسبوع. جاوب وشوف.', 'A new question every week. Answer and see.');
+      view(head(T('⚡ سؤال الأسبوع', '⚡ Question of the week'), subW) + '<p class="pf-ex-q">' + esc(r.q) + '</p><div class="pf-ex-opts' + (answered ? ' pf-wq-done' : '') + '">' +
+        r.o.map(function (o, k) { return '<button type="button" class="pf-ex-o"' + (answered ? ' disabled' : '') + ' data-k="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="pf-ex-vr" id="pf-wq-r"></p>');
+      if (answered) return;
       box.querySelectorAll('.pf-ex-o').forEach(function (b) {
         b.addEventListener('click', function () {
           box.querySelectorAll('.pf-ex-o').forEach(function (x) { x.disabled = true; });
           post('/academy/weekly', { week: r.week, a: +b.dataset.k }).then(function (g) {
             var o = box.querySelector('#pf-wq-r'); b.classList.add('on');
-            if (g && g.correct) { o.className = 'pf-ex-vr ok'; o.textContent = T('صح! 🎉 ارجع الأسبوع الجاي لسؤال جديد.', 'Correct! 🎉 Come back next week for a new one.'); try { localStorage.setItem('pf-wq-ok', '1'); } catch (e) {} }
+            if (g && g.correct) { o.className = 'pf-ex-vr ok'; o.textContent = T('صح! 🎉 ارجع الأسبوع الجاي لسؤال جديد.', 'Correct! 🎉 Come back next week for a new one.'); try { localStorage.setItem('pf-wq-ok', JSON.stringify({ w: String(r.week) })); } catch (e) {} }
             else { o.className = 'pf-ex-vr bad'; o.textContent = T('مش دي. السؤال هيتغيّر الأسبوع الجاي، راجع الحلقات وجرّب تاني.', 'Not this one. It changes next week, review the episodes and try again.'); box.querySelectorAll('.pf-ex-o').forEach(function (x) { x.disabled = false; }); }
           }).catch(function () { box.querySelector('#pf-wq-r').textContent = errMsg('net'); box.querySelectorAll('.pf-ex-o').forEach(function (x) { x.disabled = false; }); });
         });
