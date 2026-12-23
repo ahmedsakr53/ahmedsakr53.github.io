@@ -11,9 +11,15 @@ self.addEventListener('install', function (e) {
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.v) CACHE = 'pf-' + String(j.v).replace(/[^0-9A-Za-z._-]/g, ''); })
       .catch(function () { })
-      .then(precache)
-      .catch(function () { })
+      /* v231: مش بنحمّل الكاش على أول فتح — بنستنى ٨ ثواني بعد التركيب وبنستنى الشبكة تبقى فاضية.
+         على نت بطيء (2G/3G أو Data Saver) منعملش precache خالص عشان ما نزاحمش تحميل الصفحة. */
       .then(function () { return self.skipWaiting(); })
+      .then(function () {
+        var c = navigator.connection || {};
+        var slow = c.saveData === true || /(^|-)2g$/.test(c.effectiveType || '') || c.effectiveType === '3g';
+        if (slow) return null;
+        return new Promise(function (res) { setTimeout(res, 8000); }).then(precache).catch(function () { });
+      })
   );
 });
 

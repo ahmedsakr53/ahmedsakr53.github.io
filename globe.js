@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var TIERS = {
-    hi: { dpr: 2, fps: 30, s: 1.25, scale: 1 },
+    hi: { dpr: 2, fps: 30, s: 1.25, scale: 1 },   /* v231: على الشاشات الصغيرة بننزل لـ mid تلقائيًا */
     mid: { dpr: 1.5, fps: 24, s: 2.25, scale: 1 },
     low: { dpr: 1, fps: 15, s: 3.5, scale: 0.7 }
   };
@@ -79,6 +79,8 @@
     try { var ov = localStorage.getItem('pf-gtier'); if (TIERS[ov]) return ov; } catch (e) { }
     var nav = navigator, mem = nav.deviceMemory || 4, cores = nav.hardwareConcurrency || 4, t = 'hi';
     if (mem <= 2 || cores <= 2) t = 'low'; else if (mem <= 3 || cores <= 4) t = 'mid';
+    /* v231: موبايل بشاشة صغيرة = مفيش داعي لـ dpr 2 — نفس الشكل بتكلفة أقل */
+    try { if (t === 'hi' && Math.min(window.innerWidth, window.innerHeight) <= 430) t = 'mid'; } catch (e) { }
     try { if (nav.connection && nav.connection.saveData) t = 'low'; } catch (e) { }
     return t;
   }
