@@ -5,6 +5,8 @@
  * never in the page.
  */
 
+import { verifyIdToken, googleJwks, newSessionId, signSession, readSession } from './auth.js';
+
 const SYSTEM_PROMPT = `أنت «صقر» 🦅، المساعد الذكي بتاع الموقع الرسمي للمهندس أحمد مختار عوض صقر.
 
 هوية صقر:
@@ -1181,6 +1183,120 @@ async function projLoad(env) {
 async function handleProjectsConfig(env, origin) {
   const items = (await projLoad(env)).filter((p) => p.visible);
   return new Response(JSON.stringify({ ok: true, items }), { headers: examCors(origin, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=30' }) });
+}
+
+
+// ===== الحسابات (Google Sign-In) — كل حاجة مقفولة لحد ما AUTH_ON=1 و GOOGLE_CLIENT_ID يتظبطوا =====
+const SESSION_DAYS = 30;
+const AUTH_ON = (env) => !!(env && env.AUTH_ON === '1' && env.GOOGLE_CLIENT_ID && env.AUTH_SECRET && env.DB);
+
+function authCors(origin) {
+  return {
+    'access-control-allow-origin': origin || 'https://ahmedsakr53.github.io',
+    'access-control-allow-credentials': 'true',
+    'access-control-allow-headers': 'content-type',
+    'access-control-allow-methods': 'GET,POST,OPTIONS',
+    'cache-control': 'no-store',
+  };
+}
+function sessionCookie(v, maxAge) {
+  return 'saqr_u=' + v + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + maxAge;
+}
+function readCookie(request, name) {
+  const raw = request.headers.get('Cookie') || '';
+  const m = raw.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+async function currentUser(request, env) {
+  const tok = readCookie(request, 'saqr_u');
+  if (!tok) return null;
+  const sess = await readSession(env.AUTH_SECRET, tok);
+  if (!sess) return null;
+  const row = await env.DB.prepare('SELECT s.user_id AS uid, u.id, u.google_sub, u.email, u.name, u.picture, u.created_at, u.last_seen FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ?').bind(sess.sid, Math.floor(Date.now() / 1000)).first();
+  return row || null;
+}
+async function pointsOf(env, uid) {
+  const r = await env.DB.prepare('SELECT COALESCE(SUM(pts),0) AS p FROM events WHERE user_id = ?').bind(uid).first();
+  return (r && r.p) || 0;
+}
+async function handleAuthGoogle(request, env, origin) {
+  if (!AUTH_ON(env)) return Response.json({ ok: false, error: 'off' }, { status: 404, headers: authCors(origin) });
+  let b = {};
+  try { b = await request.json(); } catch { return Response.json({ ok: false, error: 'body' }, { status: 400, headers: authCors(origin) }); }
+  const jwks = await googleJwks(fetch);
+  const v = await verifyIdToken(String(b.credential || ''), { aud: env.GOOGLE_CLIENT_ID, jwks });
+  if (!v.ok) return Response.json({ ok: false, error: v.error }, { status: 401, headers: authCors(origin) });
+  const p = v.payload;
+  const now = Math.floor(Date.now() / 1000);
+  const sub = String(p.sub);
+  const email = String(p.email || '');
+  const name = String(p.name || '').slice(0, 80);
+  const picture = String(p.picture || '').slice(0, 400);
+  let u = await env.DB.prepare('SELECT id FROM users WHERE google_sub = ?').bind(sub).first();
+  if (!u) {
+    await env.DB.prepare('INSERT INTO users(google_sub,email,name,picture,created_at,last_seen) VALUES(?,?,?,?,?,?)').bind(sub, email, name, picture, now, now).run();
+    u = await env.DB.prepare('SELECT id FROM users WHERE google_sub = ?').bind(sub).first();
+  } else {
+    await env.DB.prepare('UPDATE users SET email=?, name=?, picture=?, last_seen=? WHERE id=?').bind(email, name, picture, now, u.id).run();
+  }
+  const sid = newSessionId();
+  const exp = now + SESSION_DAYS * 86400;
+  await env.DB.prepare('INSERT INTO sessions(id,user_id,created_at,expires_at,ua_hash) VALUES(?,?,?,?,?)').bind(sid, u.id, now, exp, '').run();
+  const tok = await signSession(env.AUTH_SECRET, sid, exp);
+  return Response.json({ ok: true, user: { name, picture, points: await pointsOf(env, u.id) } }, { headers: Object.assign({ 'set-cookie': sessionCookie(tok, SESSION_DAYS * 86400) }, authCors(origin)) });
+}
+async function handleMe(request, env, origin) {
+  if (!AUTH_ON(env)) return Response.json({ ok: false, error: 'off' }, { status: 404, headers: authCors(origin) });
+  const u = await currentUser(request, env);
+  if (!u) return Response.json({ ok: true, user: null }, { headers: authCors(origin) });
+  const days = await env.DB.prepare("SELECT COUNT(*) AS n FROM events WHERE user_id=? AND kind='attend'").bind(u.id).first();
+  return Response.json({ ok: true, user: { name: u.name, picture: u.picture, points: await pointsOf(env, u.id), days: (days && days.n) || 0 } }, { headers: authCors(origin) });
+}
+async function handleMigrate(request, env, origin) {
+  if (!AUTH_ON(env)) return Response.json({ ok: false, error: 'off' }, { status: 404, headers: authCors(origin) });
+  const u = await currentUser(request, env);
+  if (!u) return Response.json({ ok: false, error: 'auth' }, { status: 401, headers: authCors(origin) });
+  const done = await env.DB.prepare('SELECT user_id FROM migrations WHERE user_id=?').bind(u.id).first();
+  if (done) return Response.json({ ok: true, already: true, points: await pointsOf(env, u.id) }, { headers: authCors(origin) });
+  let b = {};
+  try { b = await request.json(); } catch {}
+  const now = Math.floor(Date.now() / 1000);
+  const ins = [];
+  const eps = Array.isArray(b.episodes) ? b.episodes.slice(0, 40) : [];
+  for (const e of eps) {
+    const ref = String(e && e.ref || '').slice(0, 40);
+    if (!ref) continue;
+    ins.push(env.DB.prepare("INSERT OR IGNORE INTO events(user_id,kind,ref,day,pts,source,created_at) VALUES(?,?,?,'',10,'migrated',?)").bind(u.id, 'episode', ref, now));
+  }
+  const ex = Math.max(0, Math.min(100, Number(b.exam) || 0));
+  if (ex) ins.push(env.DB.prepare("INSERT OR IGNORE INTO events(user_id,kind,ref,day,pts,source,created_at) VALUES(?,?,?,'',?,'migrated',?)").bind(u.id, 'exam', 'main', ex, now));
+  const days = Array.isArray(b.days) ? b.days.slice(0, 400) : [];
+  const cap = Math.max(1, Math.min(400, Math.ceil((now - u.created_at) / 86400) + 1));
+  let used = 0;
+  for (const d of days) {
+    const day = String(d || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || used >= cap) continue;
+    used++;
+    ins.push(env.DB.prepare("INSERT OR IGNORE INTO events(user_id,kind,ref,day,pts,source,created_at) VALUES(?,?,? ,?,10,'migrated',?)").bind(u.id, 'daily', 'migrated', day, now));
+  }
+  const att = Array.isArray(b.attend) ? b.attend.slice(0, 400) : [];
+  let usedA = 0;
+  for (const d of att) {
+    const day = String(d || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || usedA >= cap) continue;
+    usedA++;
+    ins.push(env.DB.prepare("INSERT OR IGNORE INTO events(user_id,kind,ref,day,pts,source,created_at) VALUES(?,?,? ,?,5,'migrated',?)").bind(u.id, 'attend', 'migrated', day, now));
+  }
+  if (ins.length) await env.DB.batch(ins);
+  await env.DB.prepare('INSERT INTO migrations(user_id,at,note) VALUES(?,?,?)').bind(u.id, now, 'device').run();
+  return Response.json({ ok: true, points: await pointsOf(env, u.id) }, { headers: authCors(origin) });
+}
+async function handleAdminAccounts(request, env) {
+  if (!(await isAdmin(request, env))) return Response.json({ ok: false, error: 'auth' }, { status: 401 });
+  if (!env.DB) return Response.json({ ok: true, accounts: [], total: 0, note: 'no_db' });
+  const total = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
+  const rows = await env.DB.prepare('SELECT u.id, u.name, u.picture, u.email, u.created_at, u.last_seen, COALESCE(SUM(e.pts),0) AS pts FROM users u LEFT JOIN events e ON e.user_id = u.id GROUP BY u.id ORDER BY u.last_seen DESC LIMIT 200').all();
+  return Response.json({ ok: true, total: (total && total.n) || 0, accounts: (rows && rows.results) || [] });
 }
 
 async function handleAdminApi(request, env, ctx, url) {
@@ -2574,6 +2690,10 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
+    if (url.pathname === '/auth/google' && request.method === 'POST') return handleAuthGoogle(request, env, origin);
+    if (url.pathname === '/auth/me' && request.method === 'GET') return handleMe(request, env, origin);
+    if (url.pathname === '/auth/migrate' && request.method === 'POST') return handleMigrate(request, env, origin);
+    if (url.pathname === '/admin/api/accounts' && request.method === 'GET') return handleAdminAccounts(request, env);
     if (url.pathname === '/chat/status') return handleStatus(env, origin);
     if (url.pathname === '/exam/start' && (request.method === 'POST' || request.method === 'GET')) return handleExamStart(request, env, origin);
     if (url.pathname === '/exam/submit' && request.method === 'POST') return handleExamSubmit(request, env, origin);

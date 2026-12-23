@@ -2,7 +2,7 @@
    - HTML و التنقل: من الشبكة الأول، ولو مفيش نت من الكاش.
    - الملفات (js/css/صور/خطوط): من الكاش على طول، وبيتحدث في الخلفية.
    - اسم الكاش بيتغيّر مع كل نشر (من version.json) فالكاش القديم بيتمسح. */
-var CACHE = 'pf-v9';
+var CACHE = 'pf-v10';
 var WAIT_MS = 4000;
 
 self.addEventListener('install', function (e) {
