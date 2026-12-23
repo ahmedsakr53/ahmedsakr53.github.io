@@ -194,7 +194,7 @@
     return String(n).replace(/\d/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[x]; }) + (n <= 10 ? ' أيام' : ' يوم');
   }
   // v228: تسجيل حضور يومي — نفس رقم النقط ونفس السلسلة (مفيش نظام موازي)
-  function attOn() { try { var f = window.pfFeat ? window.pfFeat('checkin') : null; return !(f && f.on === false); } catch (e) { return true; } }
+  function attOn() { try { var f = window.pfFeat ? window.pfFeat('checkin') : null; return !!(f && f.on === true); } catch (e) { return false; } }
   function attStep() { try { var f = window.pfFeat ? window.pfFeat('checkin') : null; var v = f && +f.pts; return v > 0 ? v : 5; } catch (e) { return 5; } }
   function attDays() { try { var a = JSON.parse(localStorage.getItem('pf-acad-att') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function attGot() { return attDays().indexOf(dayKey()) !== -1; }
@@ -268,11 +268,11 @@
     var go = function () { if (!box.firstChild) window.pfPlay.mount(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfPlay) return go();
     box.textContent = ar ? 'لحظة...' : 'One moment...';
-    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-23-229'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-23-230'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
     document.head.appendChild(sc);
   }
   // v227: بطاقة إنجاز (share card) — بتتحكم من لوحة التحكم (card.on)
-  function cardOn() { try { var f = window.pfFeat ? window.pfFeat('card') : null; return !(f && f.on === false); } catch (e) { return true; } }
+  function cardOn() { try { var f = window.pfFeat ? window.pfFeat('card') : null; return !!(f && f.on === true); } catch (e) { return false; } }
   function cardBtn(tr, ar) {
     if (!cardOn()) return '';
     return '<button type="button" class="pf-card-btn" id="pf-card-btn">🏅 ' + escH(ar ? 'شارك إنجازك' : 'Share your progress') + '</button>';
@@ -292,7 +292,7 @@
     var go = function () { try { window.pfCard.open(cardData(tr, ar)); } catch (e) {} };
     if (window.pfCard) return go();
     var sc = document.createElement('script');
-    sc.src = 'card.js?v=2026-12-23-229';
+    sc.src = 'card.js?v=2026-12-23-230';
     sc.onload = go; sc.onerror = function () {};
     document.head.appendChild(sc);
   }
@@ -317,7 +317,7 @@
     box.hidden = false; document.body.classList.add('pf-q-open'); box.innerHTML = '<p class="pf-ex-p">' + (ar ? 'لحظة...' : 'One moment...') + '</p>';
     var go = function () { if (kind === 'board') window.pfExam.board(box, ar); else if (kind === 'weekly') window.pfExam.weekly(box, ar); else if (kind === 'daily') window.pfExam.daily(box, ar, tid); else window.pfExam.open(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfExam) return go();
-    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-23-229'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-23-230'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
     document.head.appendChild(sc);
   }
 
