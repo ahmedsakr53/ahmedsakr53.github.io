@@ -157,7 +157,7 @@
   function ckDone(tid, i) { return ckGet(tid).indexOf(i) !== -1; }
   function ptsOf(tid) {
     var ex = 0; try { var c = JSON.parse(localStorage.getItem('pf-cert-' + tid) || 'null'); if (c) ex = +c.score || 0; } catch (e) {}
-    return 10 * ckGet(tid).length + 10 * ex + 10 * daysGet(tid).length;
+    return 10 * ckGet(tid).length + 10 * ex + 10 * daysGet(tid).length + attPts();
   }
   function ptokGet(tid) { try { return localStorage.getItem('pf-acad-ptok-' + tid) || ''; } catch (e) { return ''; } }
   // v217: question of the day + a quiet day streak (device only, never scolds anyone)
@@ -193,6 +193,50 @@
     if (n === 2) return 'يومين';
     return String(n).replace(/\d/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[x]; }) + (n <= 10 ? ' أيام' : ' يوم');
   }
+  // v228: تسجيل حضور يومي — نفس رقم النقط ونفس السلسلة (مفيش نظام موازي)
+  function attOn() { try { var f = window.pfFeat ? window.pfFeat('checkin') : null; return !(f && f.on === false); } catch (e) { return true; } }
+  function attStep() { try { var f = window.pfFeat ? window.pfFeat('checkin') : null; var v = f && +f.pts; return v > 0 ? v : 5; } catch (e) { return 5; } }
+  function attDays() { try { var a = JSON.parse(localStorage.getItem('pf-acad-att') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function attGot() { return attDays().indexOf(dayKey()) !== -1; }
+  function attPts() {
+    var a = attDays().slice().sort(), pts = 0, run = 0, prev = 0, step = attStep();
+    for (var i = 0; i < a.length; i++) {
+      var d = a[i], t = Date.parse(d + 'T00:00:00Z');
+      if (!t) continue;
+      run = prev && (t - prev) === 86400000 ? run + 1 : 1;
+      pts += (run % 7 === 0) ? 20 : step;
+      prev = t;
+    }
+    return pts;
+  }
+  function attStreak() {
+    var a = attDays(), n = 0, t = dayKey(), y = ydayKey();
+    if (a.indexOf(t) === -1 && a.indexOf(y) === -1) return 0;
+    var cur = a.indexOf(t) !== -1 ? t : y;
+    while (a.indexOf(cur) !== -1) {
+      n++;
+      var d = new Date(Date.parse(cur + 'T00:00:00Z') - 86400000);
+      cur = d.toISOString().slice(0, 10);
+    }
+    return n;
+  }
+  function doCheckin() {
+    if (attGot()) return 0;
+    var a = attDays(); a.push(dayKey());
+    try { localStorage.setItem('pf-acad-att', JSON.stringify(a)); } catch (e) {}
+    var s = streakRaw(), t = dayKey();
+    var inc = s.d === t ? (s.n || 1) : (s.d === ydayKey() ? (s.n || 0) + 1 : 1);
+    var nn = Math.max(inc, attStreak());
+    if (s.d !== t || nn !== (s.n || 0)) {
+      try { localStorage.setItem('pf-acad-streak', JSON.stringify({ d: t, n: nn })); } catch (e) {}
+    }
+    return attStep();
+  }
+  function attBtn(ar) {
+    if (!attOn()) return '';
+    if (attGot()) return '<p class="pf-att-done" id="pf-att-btn">✓ ' + escH(ar ? 'حضرت النهاردة' : 'Checked in today') + (attStreak() >= 2 ? ' · 🔥 ' + escH(streakTxt(attStreak(), ar)) : '') + '</p>';
+    return '<button type="button" class="pf-card-btn pf-att-btn" id="pf-att-btn">🗓️ ' + escH(ar ? 'سجّل حضورك النهاردة' : 'Check in today') + ' <b>+' + n(attStep(), ar) + '</b></button>';
+  }
   function dailyDone(tid) {
     var t = dayKey(), s = streakRaw();
     daysAdd(tid, t);
@@ -224,7 +268,32 @@
     var go = function () { if (!box.firstChild) window.pfPlay.mount(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfPlay) return go();
     box.textContent = ar ? 'لحظة...' : 'One moment...';
-    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-22-226'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-23-228'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
+    document.head.appendChild(sc);
+  }
+  // v227: بطاقة إنجاز (share card) — بتتحكم من لوحة التحكم (card.on)
+  function cardOn() { try { var f = window.pfFeat ? window.pfFeat('card') : null; return !(f && f.on === false); } catch (e) { return true; } }
+  function cardBtn(tr, ar) {
+    if (!cardOn()) return '';
+    return '<button type="button" class="pf-card-btn" id="pf-card-btn">🏅 ' + escH(ar ? 'شارك إنجازك' : 'Share your progress') + '</button>';
+  }
+  function cardData(tr, ar) {
+    var nm = ''; try { nm = (localStorage.getItem('pf-lbname') || '').trim(); } catch (e) {}
+    var sl = streakLive();
+    return {
+      ar: ar, slug: tr.id, track: ar ? tr.ar : tr.en,
+      points: ptsOf(tr.id), ptsLabel: ar ? 'نقطة' : 'points',
+      streak: sl, streakText: sl >= 2 ? streakTxt(sl, ar) : '',
+      name: nm || (ar ? 'مجهول' : 'Anonymous'), nameLabel: ar ? 'الاسم' : 'Name',
+      url: 'ahmedsakr53.github.io'
+    };
+  }
+  function openCard(tr, ar) {
+    var go = function () { try { window.pfCard.open(cardData(tr, ar)); } catch (e) {} };
+    if (window.pfCard) return go();
+    var sc = document.createElement('script');
+    sc.src = 'card.js?v=2026-12-23-228';
+    sc.onload = go; sc.onerror = function () {};
     document.head.appendChild(sc);
   }
   function extraRows(tr, ar, esc) {
@@ -236,6 +305,7 @@
     var sl = streakLive();
     var dst = dailyGot(tr.id) ? (ar ? '✓ النهاردة' : '✓ Today') : sl >= 2 ? '🔥 ' + streakTxt(sl, ar) : (ar ? 'افتح' : 'Open');
     var dailyRow = '<div class="pf-ep pf-exam pf-ep-on" id="pf-daily-open" tabindex="0" role="button"><span class="pf-ep-n">⚡</span><span class="pf-ep-t">' + esc(ar ? 'سؤال اليوم' : 'Question of the day') + '</span><span class="pf-ep-s">' + esc(dst) + '</span></div>';
+    var cardRow = cardOn() ? rw('pf-card-open', '🏅', ar ? 'شارك إنجازك' : 'Share your progress') : '';
     return dailyRow + rw('pf-board-open', '🏆', ar ? 'المتصدرين' : 'Leaderboard') + (cy ? rw('pf-weekly-open', '⚡', ar ? 'سؤال الأسبوع' : 'Question of the week') : '') +
       '<p class="pf-bdg-t">' + esc(ar ? '🎖️ إنجازاتك' : '🎖️ Your badges') + '</p><div class="pf-bdg">' + B.map(function (b) { return '<span class="' + (b[2] ? '' : 'off') + '">' + b[0] + ' ' + esc(b[1]) + '</span>'; }).join('') + '</div>';
   }
@@ -247,7 +317,7 @@
     box.hidden = false; document.body.classList.add('pf-q-open'); box.innerHTML = '<p class="pf-ex-p">' + (ar ? 'لحظة...' : 'One moment...') + '</p>';
     var go = function () { if (kind === 'board') window.pfExam.board(box, ar); else if (kind === 'weekly') window.pfExam.weekly(box, ar); else if (kind === 'daily') window.pfExam.daily(box, ar, tid); else window.pfExam.open(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfExam) return go();
-    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-22-226'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-23-228'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
     document.head.appendChild(sc);
   }
 
@@ -309,7 +379,7 @@
     return '<div class="pf-trk pf-t-' + tr.id + '"></div>'.slice(0, -6) + '<a class="pf-acad-back" href="#/academy"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>' + esc(ar ? 'رجوع لكل المسارات' : 'Back to all tracks') + '</span></a>' +
       h.pageHead(n(10, ar) + (ar ? ' حلقات' : ' EPISODES'), ar ? tr.ar : tr.en) +
       '<p class="pf-para">' + esc(ar ? tr.dAr : tr.dEn) + '</p>' +
-      '<p class="pf-ck-pts" id="pf-ck-pts">⭐ ' + esc(ar ? 'نقطك: ' : 'Your points: ') + n(ptsOf(tr.id), ar) + '</p>' + player + ckCard(tr, ar) +
+      '<p class="pf-ck-pts" id="pf-ck-pts">⭐ ' + esc(ar ? 'نقطك: ' : 'Your points: ') + n(ptsOf(tr.id), ar) + '</p>' + attBtn(ar) + cardBtn(tr, ar) + player + ckCard(tr, ar) +
       '<ol class="pf-eps">' + rows + '</ol>' +
       examRow(tr, ar, esc) + pgRow(tr, ar, esc) + extraRows(tr, ar, esc) + '<div class="pf-exam-box" id="pf-exam-box" hidden></div>' +
       '<p class="pf-acad-note">' + esc(ar ? 'كل حلقة بتتفتح بعد ما تجاوب سؤال الحلقة اللي قبلها (١٠ نقط لكل إجابة صح)، والاختبار بيتفتح بعد العشر حلقات.' : 'Each episode unlocks once you answer the previous episode question right (10 points per correct answer). The exam opens after all 10.') + '</p></div>';
@@ -426,6 +496,21 @@
     if (po) { po.addEventListener('click', function () { openPg(ar, tr.id); }); po.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPg(ar, tr.id); } }); }
     var eo = document.getElementById('pf-exam-open');
     [['pf-board-open', 'board'], ['pf-weekly-open', 'weekly'], ['pf-daily-open', 'daily']].forEach(function (x) { var e = document.getElementById(x[0]); if (e) { e.addEventListener('click', function () { openExam(ar, x[1]); }); e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openExam(ar, x[1]); } }); } });
+    var ab = document.getElementById('pf-att-btn');
+    if (ab && ab.tagName === 'BUTTON') ab.addEventListener('click', function () {
+      var gained = doCheckin();
+      if (!gained) return;
+      var p = document.getElementById('pf-ck-pts');
+      if (p) p.textContent = (ar ? '⭐ نقطك: ' : 'Your points: ') + n(ptsOf(tr.id), ar);
+      var box = ab.parentNode;
+      var tmp = document.createElement('div');
+      tmp.innerHTML = attBtn(ar);
+      box.replaceChild(tmp.firstChild, ab);
+    });
+    var cb = document.getElementById('pf-card-btn');
+    if (cb) cb.addEventListener('click', function () { openCard(tr, ar); });
+    var cr = document.getElementById('pf-card-open');
+    if (cr) { cr.addEventListener('click', function () { openCard(tr, ar); }); cr.addEventListener('keydown', function (k) { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); openCard(tr, ar); } }); }
     if (eo) { eo.addEventListener('click', function () { openExam(ar, 'exam', tr.id); }); eo.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openExam(ar, 'exam', tr.id); } }); }
     document.querySelectorAll('.pf-ep.pf-ep-lock').forEach(function (li) {
       li.addEventListener('click', function () {
