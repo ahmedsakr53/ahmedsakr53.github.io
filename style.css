@@ -161,25 +161,25 @@ html[data-theme="dark"] .pf-fabs .pf-theme-toggle { color: #9ef0fb; }
 
 @font-face {
     font-family: 'Space Grotesk';
-    src: url('./fonts/grotesk-400.woff2?v=2026-12-23-235') format('woff2');
+    src: url('./fonts/grotesk-400.woff2?v=2026-12-23-236') format('woff2');
     font-weight: 400 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans Arabic';
-    src: url('./fonts/plex-ar-400.woff2?v=2026-12-23-235') format('woff2');
+    src: url('./fonts/plex-ar-400.woff2?v=2026-12-23-236') format('woff2');
     font-weight: 400;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans Arabic';
-    src: url('./fonts/plex-ar-700.woff2?v=2026-12-23-235') format('woff2');
+    src: url('./fonts/plex-ar-700.woff2?v=2026-12-23-236') format('woff2');
     font-weight: 600 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'Cairo';
-    src: url('./fonts/cairo-ar-700.woff2?v=2026-12-23-235') format('woff2');
+    src: url('./fonts/cairo-ar-700.woff2?v=2026-12-23-236') format('woff2');
     font-weight: 700;
     font-display: swap;
 }

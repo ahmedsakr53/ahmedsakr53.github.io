@@ -173,7 +173,7 @@
 
 
   /* ---- Realistic Earth (procedural texture from the land grid, per-pixel shading, night lights, clouds, atmosphere) ---- */
-  var RT = { hi: { S: 340, tw: 1024, dpr: 2.5, fps: 30 }, mid: { S: 240, tw: 640, dpr: 2, fps: 24 }, low: { S: 170, tw: 384, dpr: 1.5, fps: 15 } };
+  var RT = { hi: { S: 340, tw: 1024, dpr: 2.5, fps: 30 }, mid: { S: 240, tw: 640, dpr: 2, fps: 24 }, low: { S: 170, tw: 384, dpr: 1, fps: 20 }, min: { S: 120, tw: 320, dpr: 0.85, fps: 20 } };
   function h3(x, y, z) { var h = (x * 374761393 + y * 668265263 + z * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
   function sm(t) { return t * t * (3 - 2 * t); }
   function vn(x, y, z) {
@@ -430,7 +430,7 @@
     function size() { return Math.round(Math.min(window.innerWidth * 1.35, window.innerHeight * 1.05, 820)); }
     var paused = function () { var h = location.hash || ''; return h === '#/map' || h.indexOf('#/g/') === 0 || h.indexOf('#/academy') === 0; };
     var tr = pickTier(mode), g = null, fixed = !!RT[mode];
-    function cpu() { setTimeout(function () { document.documentElement.classList.add('pf-gbg-live'); }, 500); var c2 = document.createElement('canvas'); c2.className = 'pf-gbg-cv'; c2.setAttribute('aria-hidden', 'true'); if (cv.parentNode) cv.parentNode.replaceChild(c2, cv); cv = c2; var e = new Earth(c2, { tier: tr === 'hi' ? 'mid' : tr, fixed: false, size: size, paused: paused }); bgInst = e; e.start(); }
+    function cpu() { setTimeout(function () { document.documentElement.classList.add('pf-gbg-live'); }, 500); var c2 = document.createElement('canvas'); c2.className = 'pf-gbg-cv'; c2.setAttribute('aria-hidden', 'true'); if (cv.parentNode) cv.parentNode.replaceChild(c2, cv); cv = c2; var e = new Earth(c2, { tier: 'min', fixed: false, size: size, paused: paused }); bgInst = e; e.start(); }
     if (true) { try { g = EarthGL(cv, { tier: tr, fixed: fixed, size: size, paused: paused, onFail: cpu }); } catch (e) { window.pfGlWhy = 'throw:' + e.message; g = null; } }
     if (g) { bgInst = g; g.start(); } else { cpu(); }
     document.documentElement.classList.add('pf-gbg');
