@@ -107,7 +107,7 @@
     function frame(now) {
       if (stopped) return;
       raf = requestAnimationFrame(frame);
-      if (document.hidden || (opts.paused && opts.paused())) { last = now; return; }
+      if (document.hidden || !visOn(cv) || (opts.paused && opts.paused())) { last = now; return; }
       if (Date.now() - lastScroll < 140) return;
       var dt = now - last; if (dt < 1000 / fpsCap - 3) return;
       var started = performance.now();
@@ -226,6 +226,13 @@
     chunk();
   }
 
+  /* v235: وقّف الرسم لما الكانفس يطلع برة الشاشة (توفير المين ثريد وقت القراءة والاسكرول) */
+  var VIS = new WeakMap();
+  function visOn(el) {
+    var v = VIS.get(el);
+    if (v === undefined) { VIS.set(el, true); try { var io = new IntersectionObserver(function (es) { VIS.set(el, es[0].isIntersecting); }, { rootMargin: '160px' }); io.observe(el); } catch (e) { } }
+    return VIS.get(el);
+  }
   function Earth(cv, opts) {
     var ctx = cv.getContext('2d', { alpha: true }), tier = opts.tier, T = RT[tier], reduce = false, tex = null, stopped = false, raf = 0, last = 0, lon0 = 40, costs = [], gaps = [], fpsCap = T.fps, css = 0, W = 0, R = 0, S = 0;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
@@ -261,7 +268,7 @@
     }
     function frame(now) {
       if (stopped) return; raf = requestAnimationFrame(frame);
-      if (document.hidden || (opts.paused && opts.paused())) { last = now; return; }
+      if (document.hidden || !visOn(cv) || (opts.paused && opts.paused())) { last = now; return; }
       var dt = now - last; if (dt < 1000 / fpsCap - 3) return;
       var started = performance.now(); if (!last) dt = 16; last = now;
       if (!img) { setup(); return; }
@@ -369,7 +376,7 @@
     }
     function frame(now) {
       if (stopped) return; raf = requestAnimationFrame(frame);
-      if (document.hidden || (opts.paused && opts.paused())) { last = now; return; }
+      if (document.hidden || !visOn(cv) || (opts.paused && opts.paused())) { last = now; return; }
       if (!ready) return;
       if (Date.now() - lastScroll < 180) { last = now; return; }
       if (last && now - last < 1000 / (tier === 'hi' ? 30 : (tier === 'low' ? 20 : 24)) - 3) return;
