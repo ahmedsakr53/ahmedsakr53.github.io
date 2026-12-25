@@ -269,12 +269,13 @@
     function frame(now) {
       if (stopped) return; raf = requestAnimationFrame(frame);
       if (document.hidden || !visOn(cv) || (opts.paused && opts.paused())) { last = now; return; }
-      var dt = now - last; if (dt < 1000 / fpsCap - 3) return;
+      var scrolling = Date.now() - lastScroll < 220;            /* v245: الكرة تفضل بتلف وقت الاسكرول، بس بإطارات أقل */
+      var capNow = scrolling ? Math.min(fpsCap, 8) : fpsCap;
+      var dt = now - last; if (dt < 1000 / capNow - 3) return;
       var started = performance.now(); if (!last) dt = 16; last = now;
       if (!img) { setup(); return; }
       if (!tex) return;
-      var scrolling = Date.now() - lastScroll < 220, st = scrolling ? 2 : 1;
-      if (scrolling) { last = now; return; }
+      var st = scrolling ? 2 : 1;
       var t = now / 1000; lon0 += (reduce ? 1.2 : 2.4) * Math.min(dt, 100) / 1000;
       var cL = Math.cos(lon0 * D2R), sL = Math.sin(lon0 * D2R);
       var tw = tex.w, col = tex.col, lit = tex.lit, cl = tex.cl, ld = tex.ld, sh = lon0 / 360 * tw, csh = t * tw * 0.004;
@@ -378,8 +379,9 @@
       if (stopped) return; raf = requestAnimationFrame(frame);
       if (document.hidden || !visOn(cv) || (opts.paused && opts.paused())) { last = now; return; }
       if (!ready) return;
-      if (Date.now() - lastScroll < 180) { last = now; return; }
-      if (last && now - last < 1000 / (tier === 'hi' ? 30 : (tier === 'low' ? 20 : 24)) - 3) return;
+      var scrollOn = Date.now() - lastScroll < 180;               /* v245: نفس الفكرة على مسار WebGL */
+      var capG = scrollOn ? 8 : (tier === 'hi' ? 30 : (tier === 'low' ? 20 : 24));
+      if (last && now - last < 1000 / capG - 3) return;
       var dt = last ? now - last : 16; last = now;
       lon0 += (reduce ? 1.2 : 2.4) * Math.min(dt, 100) / 1000;
       var t = now / 1000;
