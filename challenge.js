@@ -22,10 +22,72 @@
   function setBest(v) { try { if (v > best()) localStorage.setItem(KEY, String(v)); } catch (e) {} }
   function ar() { return (document.documentElement.lang || 'ar').indexOf('ar') === 0; }
 
+
+  /* v238: تحدي صديق — الأسئلة والنتيجة متشفرة في اللينك، كله على المتصفح */
+  var F = null;
+  function b64e(o) {
+    try {
+      var u = encodeURIComponent(JSON.stringify(o)).replace(/%([0-9A-F]{2})/g, function (m, p) { return String.fromCharCode(parseInt(p, 16)); });
+      return btoa(u).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return ''; }
+  }
+  function b64d(t) {
+    try {
+      var s2 = atob(String(t).replace(/-/g, '+').replace(/_/g, '/'));
+      var u = decodeURIComponent(Array.prototype.map.call(s2, function (c) { return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2); }).join(''));
+      return JSON.parse(u);
+    } catch (e) { return null; }
+  }
+  function friendFromUrl() {
+    try {
+      var h = location.hash || '', k = h.indexOf('?c=');
+      if (k === -1) return null;
+      var raw = h.slice(k + 3), j = raw.indexOf('&'); if (j !== -1) raw = raw.slice(0, j);
+      var d = b64d(raw);
+      if (!d || !d.q || !d.q.length) return null;
+      var ok = true; for (var i = 0; i < d.q.length; i++) { var v = d.q[i]; if (typeof v !== 'number' || v < 0 || v >= Q.length) ok = false; }
+      return ok ? d : null;
+    } catch (e) { return null; }
+  }
+  function myName() { try { return (localStorage.getItem('pf-lbname') || '').trim().slice(0, 18); } catch (e) { return ''; } }
+  function pick10() {
+    var a = Q.map(function (_, k) { return k; });
+    for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = a[k]; a[k] = a[j]; a[j] = t; }
+    return a.slice(0, 10);
+  }
+  function shareNow(btn) {
+    var d = { q: pick10(), s: best(), n: myName() };
+    var url = location.origin + location.pathname + '#/challenge?c=' + b64e(d);
+    var box = document.getElementById('ch-link');
+    if (box) { box.value = url; box.hidden = false; try { box.select(); } catch (e) {} }
+    try {
+      if (navigator.share) { navigator.share({ title: ar() ? 'تحدي من عالم صقر' : 'A challenge from Ahmed Sakr', text: ar() ? 'جرب تحدي ١٠ أسئلة وتغلّب عليّ' : 'Try these 10 questions and beat me', url: url }).catch(function () {}); return; }
+    } catch (e) {}
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { var pr = navigator.clipboard.writeText(url); if (pr && pr.catch) pr.catch(function () {}); } } catch (e) {}
+    if (btn) { var o = btn.textContent; btn.textContent = ar() ? 'اتنسخ اللينك ✓' : 'Link copied ✓'; setTimeout(function () { btn.textContent = o; }, 1800); }
+  }
+  function shareBlock() {
+    return '<button type="button" class="ch-btn ch-alt" id="ch-share">' + (ar() ? '🔗 شارك تحدي مع صاحبك' : '🔗 Challenge a friend') + '</button>' +
+      '<input type="text" id="ch-link" class="ch-link" readonly hidden>';
+  }
+
   function mount(host) {
     T = { i: 0, score: 0, left: 60, timer: 0, locked: false, order: [], wrong: [], total: 10 };
-    host.innerHTML = intro();
-    host.querySelector('#ch-start').addEventListener('click', function () { start(host); });
+    F = friendFromUrl();
+    host.innerHTML = F ? friendIntro() : intro();
+    var st = host.querySelector('#ch-start');
+    if (st) st.addEventListener('click', function () { start(host, F ? F.q.slice() : null); });
+    var sh = host.querySelector('#ch-share');
+    if (sh) sh.addEventListener('click', function () { shareNow(sh); });
+  }
+  function friendIntro() {
+    var who = (F.n || (ar() ? 'صاحبك' : 'Your friend'));
+    return '<div class="ch-card">' +
+      '<p class="ch-lead">' + (ar() ? 'تحدي من ' : 'A challenge from ') + '<b>' + who.replace(/[<>&]/g, '') + '</b></p>' +
+      '<p class="ch-note">' + (ar() ? 'نفس الـ١٠ أسئلة اللي جاوبها. شوف تجيب كام.' : 'The same 10 questions they answered. See how you do.') + '</p>' +
+      '<div class="ch-best">' + (ar() ? 'نتيجته' : 'Their score') + ': <b>' + (F.s | 0) + '</b> / ' + F.q.length + '</div>' +
+      '<button type="button" class="ch-btn ch-main" id="ch-start">' + (ar() ? 'ابدأ التحدي' : 'Start') + '</button>' +
+      '<a class="ch-btn ch-alt" href="#/challenge">' + (ar() ? 'تحدي جديد لنفسي' : 'A fresh challenge') + '</a></div>';
   }
 
   function intro() {
@@ -34,7 +96,7 @@
       '<p class="ch-lead">' + (ar() ? '١٠ أسئلة من الأكاديمية، ٦٠ ثانية. كل إجابة صح بنقطة.' : '10 academy questions, 60 seconds. One point per correct answer.') + '</p>' +
       '<p class="ch-note">' + (ar() ? 'أفضل نتيجة ليك محفوظة على الجهاز ده بس، وفي الآخر هتشوف غلطاتك بالإجابات الصح. مفيش ترتيب بين الناس.' : 'Your best score is saved on this device only. There is no ranking against other people.') + '</p>' +
       '<div class="ch-best">' + (ar() ? 'أفضل نتيجة' : 'Best score') + ': <b>' + b + '</b> / 10</div>' +
-      '<button type="button" class="ch-btn ch-main" id="ch-start">' + (ar() ? 'ابدأ التحدي' : 'Start') + '</button></div>';
+      '<button type="button" class="ch-btn ch-main" id="ch-start">' + (ar() ? 'ابدأ التحدي' : 'Start') + '</button>' + shareBlock() + '</div>';
   }
 
   function start(host, only) {
@@ -113,9 +175,18 @@
       (wrong.length ? '<button type="button" class="ch-btn ch-main" id="ch-wrong-only">' + (ar() ? 'جرّب الغلط بس' : 'Retry only the ones you missed') + '</button>' : '') +
       '<button type="button" class="ch-btn ch-main" id="ch-again">' + (ar() ? 'حاول تاني' : 'Try again') + '</button>' +
       '<a class="ch-btn ch-alt" href="#/fun">' + (ar() ? 'رجوع للترفيه' : 'Back to fun') + '</a></div>';
+    if (F) {
+      var mine = T.score, theirs = F.s | 0;
+      var win = mine > theirs ? 1 : (mine < theirs ? -1 : 0);
+      html += '<div class="ch-cmp ' + (win > 0 ? 'win' : win < 0 ? 'lose' : 'tie') + '">' +
+        '<b>' + mine + '</b> / ' + T.total + ' &nbsp;—&nbsp; ' + theirs + ' / ' + (F.q.length) + '</div>' +
+        '<p class="ch-cmp-v">' + (win > 0 ? (ar() ? 'كسبت التحدي 🔥' : 'You won 🔥') : win < 0 ? (ar() ? 'خسرت التحدي — جرّب تاني' : 'You lost — try again') : (ar() ? 'تعادل' : 'A tie')) + '</p>';
+    }
+    var cut = html.lastIndexOf('</div>'); if (cut !== -1) html = html.slice(0, cut) + shareBlock() + '</div>';
     host.innerHTML = html;
     var a = host.querySelector('#ch-again'); if (a) a.addEventListener('click', function () { start(host); });
     var w = host.querySelector('#ch-wrong-only'); if (w) w.addEventListener('click', function () { start(host, wrong); });
+    var sh2 = host.querySelector('#ch-share'); if (sh2) sh2.addEventListener('click', function () { shareNow(sh2); });
   }
 
   window.pfChallenge = function (host) { if (host) mount(host); };

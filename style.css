@@ -161,25 +161,25 @@ html[data-theme="dark"] .pf-fabs .pf-theme-toggle { color: #9ef0fb; }
 
 @font-face {
     font-family: 'Space Grotesk';
-    src: url('./fonts/grotesk-400.woff2?v=2026-12-23-237') format('woff2');
+    src: url('./fonts/grotesk-400.woff2?v=2026-12-23-238') format('woff2');
     font-weight: 400 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans Arabic';
-    src: url('./fonts/plex-ar-400.woff2?v=2026-12-23-237') format('woff2');
+    src: url('./fonts/plex-ar-400.woff2?v=2026-12-23-238') format('woff2');
     font-weight: 400;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans Arabic';
-    src: url('./fonts/plex-ar-700.woff2?v=2026-12-23-237') format('woff2');
+    src: url('./fonts/plex-ar-700.woff2?v=2026-12-23-238') format('woff2');
     font-weight: 600 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'Cairo';
-    src: url('./fonts/cairo-ar-700.woff2?v=2026-12-23-237') format('woff2');
+    src: url('./fonts/cairo-ar-700.woff2?v=2026-12-23-238') format('woff2');
     font-weight: 700;
     font-display: swap;
 }
@@ -2743,3 +2743,10 @@ body.pf-card-open { overflow: hidden; }
 .pf-att-done { display: inline-flex; align-items: center; gap: 6px; margin: 0 8px 12px 0; padding: 9px 16px; border-radius: 999px; border: 1px solid rgb(34 197 94 / .45); background: rgb(34 197 94 / .12); color: #86efac; font-size: 13.5px; font-weight: 800; }
 html[data-theme="light"] .pf-att-done { color: #15803d; }
 .pf-att-btn b { font-weight: 800; }
+
+/* v238: تحدي صديق */
+.ch-link { width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(148,197,255,.28); background: rgba(8,14,26,.6); color: #cfe3ff; font-size: 12px; direction: ltr; }
+.ch-cmp { margin: 14px auto 4px; text-align: center; font-weight: 800; font-size: 30px; color: #e8edf7; }
+.ch-cmp.win { color: #22d3ee; }
+.ch-cmp.lose { color: #f59e0b; }
+.ch-cmp-v { text-align: center; font-weight: 700; margin: 0 0 12px; color: #93a1bd; }
