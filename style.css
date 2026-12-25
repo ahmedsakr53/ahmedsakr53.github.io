@@ -161,25 +161,25 @@ html[data-theme="dark"] .pf-fabs .pf-theme-toggle { color: #9ef0fb; }
 
 @font-face {
     font-family: 'Space Grotesk';
-    src: url('./fonts/grotesk-400.woff2?v=2026-12-23-236') format('woff2');
+    src: url('./fonts/grotesk-400.woff2?v=2026-12-23-237') format('woff2');
     font-weight: 400 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans Arabic';
-    src: url('./fonts/plex-ar-400.woff2?v=2026-12-23-236') format('woff2');
+    src: url('./fonts/plex-ar-400.woff2?v=2026-12-23-237') format('woff2');
     font-weight: 400;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans Arabic';
-    src: url('./fonts/plex-ar-700.woff2?v=2026-12-23-236') format('woff2');
+    src: url('./fonts/plex-ar-700.woff2?v=2026-12-23-237') format('woff2');
     font-weight: 600 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'Cairo';
-    src: url('./fonts/cairo-ar-700.woff2?v=2026-12-23-236') format('woff2');
+    src: url('./fonts/cairo-ar-700.woff2?v=2026-12-23-237') format('woff2');
     font-weight: 700;
     font-display: swap;
 }
@@ -1920,7 +1920,12 @@ body.pf-q-open .pf-exam-box { padding-bottom: 8px; }
 .pf-ck-w { color: var(--ds-ink-2, #5c6472); }
 .pf-ck-n { margin: 8px 0 0; font-size: 12.5px; font-weight: 800; color: #15803d; }
 .pf-ck-again { margin-top: 10px; min-height: 38px; padding: 6px 16px; border: 1.5px solid currentColor; border-radius: 999px; background: none; color: #92400e; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-.pf-ep-d.pf-ep-lkd { color: #b45309; font-weight: 700; }
+.pf-ep-d.pf-ep-lkd { font-weight: 700; opacity: 1; }
+body.pf-acad-world .pf-ep.pf-ep-lock { opacity: .95; }
+html[data-theme="dark"] body.pf-acad-world .pf-ep.pf-ep-lock { opacity: .95; }
+/* v237: الحلقات المقفولة تفضل باينة مقفولة من الوزن والحدود المتقطعة، مش من الخفوت */
+body.pf-acad-world .pf-ep.pf-ep-lock { opacity: .95; }
+html[data-theme="dark"] body.pf-acad-world .pf-ep.pf-ep-lock { opacity: .92; }
 .pf-lbp-t { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; opacity: .65; }
 .pf-lbp-none { display: block; padding: 10px 2px; font-size: 13px; opacity: .75; }
 .pf-lbp-form { margin: 16px 0 0; display: grid; gap: 10px; }
