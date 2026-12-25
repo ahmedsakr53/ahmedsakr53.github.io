@@ -57,7 +57,8 @@
   }
   function shareNow(btn) {
     var d = { q: pick10(), s: best(), n: myName() };
-    var url = location.origin + location.pathname + '#/challenge?c=' + b64e(d);
+    var path = location.pathname.replace(/index\.html$/, '');
+    var url = location.origin + path + '#/challenge?c=' + b64e(d);
     var box = document.getElementById('ch-link');
     if (box) { box.value = url; box.hidden = false; try { box.select(); } catch (e) {} }
     try {

@@ -268,7 +268,7 @@
     var go = function () { if (!box.firstChild) window.pfPlay.mount(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfPlay) return go();
     box.textContent = ar ? 'لحظة...' : 'One moment...';
-    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-23-238'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-23-239'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
     document.head.appendChild(sc);
   }
   // v227: بطاقة إنجاز (share card) — بتتحكم من لوحة التحكم (card.on)
@@ -292,12 +292,13 @@
     var go = function () { try { window.pfCard.open(cardData(tr, ar)); } catch (e) {} };
     if (window.pfCard) return go();
     var sc = document.createElement('script');
-    sc.src = 'card.js?v=2026-12-23-238';
+    sc.src = 'card.js?v=2026-12-23-239';
     sc.onload = go; sc.onerror = function () {};
     document.head.appendChild(sc);
   }
   function extraRows(tr, ar, esc) {
-    if (!EXAM_OK[tr.id]) return '';
+    var stRow = '<a class="pf-row-link pf-stats-link" href="#/stats">📊 <span>' + (ar ? 'إحصائياتي' : 'My stats') + '</span></a>';
+    if (!EXAM_OK[tr.id]) return stRow;
     var cy = tr.id === 'cyber', rw = function (id, ic, t) { return '<div class="pf-ep pf-exam pf-ep-on" id="' + id + '" tabindex="0" role="button"><span class="pf-ep-n">' + ic + '</span><span class="pf-ep-t">' + esc(t) + '</span><span class="pf-ep-s">' + esc(ar ? 'افتح' : 'Open') + '</span></div>'; };
     var p = prog(tr.id).length, cert = null, o = {}; try { cert = JSON.parse(localStorage.getItem('pf-cert-' + tr.id) || 'null'); } catch (e) {}
     var B = [['🎬', ar ? '٥ حلقات' : '5 episodes', p >= 5], ['📚', ar ? 'خلّصت العشر' : 'All 10 episodes', p >= 10], ['🎓', ar ? 'نجحت في الاختبار' : 'Passed the exam', !!cert], ['⭐', ar ? 'نجحت من أول مرة' : 'Passed first try', !!cert && localStorage.getItem(cy ? 'pf-ex-first' : 'pf-ex-first-' + tr.id) === '1'], ['💯', ar ? 'درجة كاملة' : 'Perfect score', !!cert && cert.score >= 20]];
@@ -317,7 +318,7 @@
     box.hidden = false; document.body.classList.add('pf-q-open'); box.innerHTML = '<p class="pf-ex-p">' + (ar ? 'لحظة...' : 'One moment...') + '</p>';
     var go = function () { if (kind === 'board') window.pfExam.board(box, ar); else if (kind === 'weekly') window.pfExam.weekly(box, ar); else if (kind === 'daily') window.pfExam.daily(box, ar, tid); else window.pfExam.open(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfExam) return go();
-    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-23-238'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-23-239'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
     document.head.appendChild(sc);
   }
 
@@ -541,5 +542,44 @@
     CFG = save;
     return out.reverse();
   }
-  window.pfAcademy = { render: render, wire: wire, tracks: TRACKS, latest: latest, dailyDone: dailyDone };
+
+  /* v239: صفحة «إحصائياتي» — كلها من الجهاز، مفيش سيرفر */
+  function misGet(tid) { try { return parseInt(localStorage.getItem('pf-acad-mis-' + tid) || '0', 10) || 0; } catch (e) { return 0; } }
+  function stats(host, ar) {
+    if (!host) return;
+    var arNum = function (x) { return n(x, ar); };
+    var rows = [], total = 0, done = 0, weak = null, weakN = 0;
+    for (var i = 0; i < TRACKS.length; i++) {
+      var t = TRACKS[i], p = prog(t.id).length, pts = ptsOf(t.id), mis = misGet(t.id);
+      total += pts; done += p;
+      if (mis > weakN) { weakN = mis; weak = t; }
+      rows.push({ t: t, p: p, pts: pts, mis: mis });
+    }
+    rows.sort(function (a, b) { return b.pts - a.pts; });
+    var st = streakLive();
+    var bar = function (n, of) {
+      var w = Math.round((n / of) * 100);
+      return '<div class="st-bar"><i style="width:' + w + '%"></i></div>';
+    };
+    var h = '<div class="st-wrap">' +
+      '<div class="st-top">' +
+      '<div class="st-kpi"><b>' + arNum(total) + '</b><span>' + (ar ? 'إجمالي النقط' : 'Total points') + '</span></div>' +
+      '<div class="st-kpi"><b>' + arNum(st) + '</b><span>' + (ar ? 'ستريك الأيام' : 'Day streak') + '</span></div>' +
+      '<div class="st-kpi"><b>' + arNum(done) + '</b><span>' + (ar ? 'حلقة خلصتها' : 'Episodes done') + '</span></div>' +
+      '</div>' +
+      '<h3 class="st-h">' + (ar ? 'المسارات' : 'Tracks') + '</h3>' +
+      rows.map(function (r) {
+        return '<div class="st-row"><div class="st-rh"><b>' + escH(ar ? r.t.ar : r.t.en) + '</b><span>' + arNum(r.p) + '/١٠</span></div>' +
+          bar(r.p, 10) + '<div class="st-rm"><span>' + arNum(r.pts) + ' ' + (ar ? 'نقطة' : 'pts') + '</span>' +
+          (r.mis ? '<span class="st-mis">' + arNum(r.mis) + ' ' + (ar ? 'غلطة' : 'wrong') + '</span>' : '') + '</div></div>';
+      }).join('') +
+      '<h3 class="st-h">' + (ar ? 'أضعف مسار' : 'Weakest track') + '</h3>' +
+      (weak ? '<div class="st-weak"><b>' + escH(ar ? weak.ar : weak.en) + '</b><span>' + arNum(weakN) + ' ' + (ar ? 'إجابة غلط' : 'wrong answers') + '</span></div>'
+            : '<p class="st-note">' + (ar ? 'لسه مفيش بيانات كفاية. جاوب أسئلة الحلقات وهتلاقي هنا أضعف مسار عندك.' : 'Not enough data yet. Answer episode questions and your weakest track shows up here.') + '</p>') +
+      '<p class="st-note">' + (ar ? 'كل ده محفوظ على جهازك بس، ومفيش تتبع لسلوكك.' : 'All of this stays on your device. No behaviour tracking.') + '</p>' +
+      '</div>';
+    host.innerHTML = h;
+  }
+
+  window.pfAcademy = { render: render, wire: wire, tracks: TRACKS, latest: latest, dailyDone: dailyDone, stats: stats };
 })();

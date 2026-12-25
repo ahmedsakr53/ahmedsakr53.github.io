@@ -17,6 +17,14 @@
     linux: { code: 'LNX', en1: 'LINUX TRACK', en2: 'Linux from Scratch', ar2: 'شهادة إتمام مسار «لينكس من الصفر»' }
   };
   var TRACK = 'cyber', LS = 'pf-cert-cyber', CODE = 'CYB';
+  /* v239: عدد الإجابات الغلط لكل مسار (على الجهاز بس) — بيغذي صفحة إحصائياتي */
+  function misAdd(n) {
+    try {
+      var k = 'pf-acad-mis-' + TRACK;
+      var v = (parseInt(localStorage.getItem(k) || '0', 10) || 0) + (n || 0);
+      localStorage.setItem(k, String(v));
+    } catch (e) {}
+  }
   function setTrack(t) { TRACK = TRK[t] ? t : 'cyber'; LS = 'pf-cert-' + TRACK; CODE = TRK[TRACK].code; }
   function ex(k) { return k + (TRACK === 'cyber' ? '' : '-' + TRACK); }
   function codeRe() { return new RegExp('^SA-(' + Object.keys(TRK).map(function (k) { return TRK[k].code; }).join('|') + ')-\\d{4}-\\d{6}$'); }
@@ -145,6 +153,7 @@
   }
   function failed(r) {
     S.step = 'fail';
+    misAdd(r && r.wrong ? r.wrong.length : 0);
     view('<div class="pf-ex-score bad"><b>' + dig(r.score) + '</b><span>/ ' + dig(r.total) + '</span></div>' + head(T('لسه مانجحتش، وده طبيعي', 'Not quite there yet, and that is normal'), T('محتاج ' + dig(S.pass) + ' على الأقل. راجع الحلقات وجرّب تاني. الأسئلة هتتغيّر شوية.', 'You need at least ' + S.pass + '. Rewatch the episodes and try again. Questions will vary a little.')) +
       (r.wrong && r.wrong.length ? '<p class="pf-ex-p">' + esc(T('الأسئلة اللي غلطت فيها: ', 'Questions you missed: ') + r.wrong.map(function (x) { return dig(x + 1); }).join(ar ? '، ' : ', ')) + '</p>' : '') +
       btn('pf-ex-again', T('أعد الاختبار', 'Retake the exam')));
@@ -152,6 +161,7 @@
   }
   function passed(r) {
     S.step = 'pass';
+    misAdd(r && r.wrong ? r.wrong.length : 0);
     view('<div class="pf-ex-score"><b>' + dig(r.score) + '</b><span>/ ' + dig(r.total) + '</span></div>' + head(T('مبروك، نجحت!', 'Congratulations, you passed!'), T('شهادتك جاهزة. رقمها: ', 'Your certificate is ready. ID: ')) +
       '<p class="pf-ex-id" dir="ltr">' + esc(r.id) + '</p><div class="pf-ex-prev" id="pf-ex-prevw"></div>' +
       btn('pf-ex-dl', T('نزّل الشهادة PDF', 'Download certificate PDF')) + shareBlock(r));
