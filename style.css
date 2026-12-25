@@ -161,25 +161,25 @@ html[data-theme="dark"] .pf-fabs .pf-theme-toggle { color: #9ef0fb; }
 
 @font-face {
     font-family: 'Space Grotesk';
-    src: url('./fonts/grotesk-400.woff2?v=2026-12-23-245') format('woff2');
+    src: url('./fonts/grotesk-400.woff2?v=2026-12-23-246') format('woff2');
     font-weight: 400 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans Arabic';
-    src: url('./fonts/plex-ar-400.woff2?v=2026-12-23-245') format('woff2');
+    src: url('./fonts/plex-ar-400.woff2?v=2026-12-23-246') format('woff2');
     font-weight: 400;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans Arabic';
-    src: url('./fonts/plex-ar-700.woff2?v=2026-12-23-245') format('woff2');
+    src: url('./fonts/plex-ar-700.woff2?v=2026-12-23-246') format('woff2');
     font-weight: 600 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'Cairo';
-    src: url('./fonts/cairo-ar-700.woff2?v=2026-12-23-245') format('woff2');
+    src: url('./fonts/cairo-ar-700.woff2?v=2026-12-23-246') format('woff2');
     font-weight: 700;
     font-display: swap;
 }
@@ -2810,3 +2810,5 @@ html[data-theme="dark"] .tg-item.on { background: rgba(34,211,238,.14); }
 .pf-tg-sub { color: var(--ds-ink-2); font-size: 13px; line-height: 1.7; }
 html[data-theme="dark"] .pf-tg-ico { color: #22d3ee; }
 .pf-page-pad { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+.ch-name-w { display: block; margin-top: 12px; text-align: start; }
+.ch-name-w span { display: block; font-size: 12px; color: var(--ds-ink-2); margin-bottom: 6px; }

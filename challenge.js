@@ -56,7 +56,9 @@
     return a.slice(0, 10);
   }
   function shareNow(btn) {
-    var d = { q: pick10(), s: best(), n: myName() };
+    var ni = document.getElementById('ch-name');
+    var nm = ni ? String(ni.value || '').trim().slice(0, 18) : '';   /* v246: الاسم اختياري وبس، مفيش سحب تلقائي من البروفايل */
+    var d = { q: pick10(), s: best(), n: nm };
     var path = location.pathname.replace(/index\.html$/, '');
     var url = location.origin + path + '#/challenge?c=' + b64e(d);
     var box = document.getElementById('ch-link');
@@ -69,6 +71,8 @@
   }
   function shareBlock() {
     return '<button type="button" class="ch-btn ch-alt" id="ch-share">' + (ar() ? '🔗 شارك تحدي مع صاحبك' : '🔗 Challenge a friend') + '</button>' +
+      '<label class="ch-name-w"><span>' + (ar() ? 'اسمك في التحدي (اختياري — سيبه فاضي وانت هتظهر «صاحبك»)' : 'Your name in the challenge (optional)') + '</span>' +
+      '<input type="text" id="ch-name" class="ch-link" maxlength="18" autocomplete="off" placeholder="' + (ar() ? 'مثال: أحمد' : 'e.g. Ahmed') + '"></label>' +
       '<input type="text" id="ch-link" class="ch-link" readonly hidden>';
   }
 
