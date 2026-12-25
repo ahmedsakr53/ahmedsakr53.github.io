@@ -161,25 +161,25 @@ html[data-theme="dark"] .pf-fabs .pf-theme-toggle { color: #9ef0fb; }
 
 @font-face {
     font-family: 'Space Grotesk';
-    src: url('./fonts/grotesk-400.woff2?v=2026-12-23-239') format('woff2');
+    src: url('./fonts/grotesk-400.woff2?v=2026-12-23-240') format('woff2');
     font-weight: 400 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans Arabic';
-    src: url('./fonts/plex-ar-400.woff2?v=2026-12-23-239') format('woff2');
+    src: url('./fonts/plex-ar-400.woff2?v=2026-12-23-240') format('woff2');
     font-weight: 400;
     font-display: swap;
 }
 @font-face {
     font-family: 'IBM Plex Sans Arabic';
-    src: url('./fonts/plex-ar-700.woff2?v=2026-12-23-239') format('woff2');
+    src: url('./fonts/plex-ar-700.woff2?v=2026-12-23-240') format('woff2');
     font-weight: 600 700;
     font-display: swap;
 }
 @font-face {
     font-family: 'Cairo';
-    src: url('./fonts/cairo-ar-700.woff2?v=2026-12-23-239') format('woff2');
+    src: url('./fonts/cairo-ar-700.woff2?v=2026-12-23-240') format('woff2');
     font-weight: 700;
     font-display: swap;
 }
@@ -2752,21 +2752,27 @@ html[data-theme="light"] .pf-att-done { color: #15803d; }
 .ch-cmp-v { text-align: center; font-weight: 700; margin: 0 0 12px; color: #93a1bd; }
 
 /* v239: صفحة إحصائياتي */
-.st-wrap { max-width: 720px; margin: 0 auto; }
+.st-wrap { max-width: 720px; margin: 0 auto; padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 .st-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-.st-kpi { background: rgba(34,211,238,.10); border: 1px solid rgba(34,211,238,.34); border-radius: 16px; padding: 12px 10px; text-align: center; }
+.st-kpi { background: rgba(255,255,255,.86); border: 1.5px solid var(--ds-hairline); border-radius: 16px; padding: 12px 10px; text-align: center; }
 .st-kpi b { display: block; font-size: 26px; color: var(--ds-ink); }
 .st-kpi span { font-size: 12px; color: var(--ds-ink-2); }
 .st-h { margin: 18px 0 10px; font-size: 15px; color: var(--ds-ink-2); font-weight: 700; }
-.st-row { background: rgba(148,197,255,.08); border: 1px solid var(--ds-hairline); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+.st-row { background: rgba(255,255,255,.86); border: 1.5px solid var(--ds-hairline); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
 .st-rh { display: flex; justify-content: space-between; font-size: 14px; color: var(--ds-ink); margin-bottom: 6px; }
 .st-rh span { color: var(--ds-ink-2); font-size: 12px; }
 .st-bar { height: 6px; border-radius: 99px; background: rgba(148,197,255,.16); overflow: hidden; }
 .st-bar i { display: block; height: 100%; background: linear-gradient(90deg,#22d3ee,#8b5cf6); }
 .st-rm { display: flex; gap: 12px; margin-top: 6px; font-size: 12px; color: var(--ds-ink-2); }
 .st-mis { color: #f59e0b; }
-.st-weak { background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.36); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; color: var(--ds-ink); }
+.st-weak { background: rgba(255,255,255,.9); border: 1.5px solid rgba(245,158,11,.55); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; color: var(--ds-ink); }
 .st-weak span { color: #f59e0b; font-size: 13px; }
 .st-note { font-size: 12px; color: var(--ds-ink-2); margin-top: 10px; }
 .pf-row-link { display: block; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--ds-hairline); color: var(--ds-ink); text-decoration: none; margin-top: 8px; }
 .pf-stuck-btn { margin: 14px auto 0; display: block; padding: 10px 18px; border-radius: 12px; border: 1px solid rgba(34,211,238,.5); background: rgba(34,211,238,.14); color: var(--ds-ink); font-weight: 700; }
+
+html[data-theme="dark"] .st-kpi, html[data-theme="dark"] .st-row { background: rgba(10,16,28,.72); border-color: rgba(148,197,255,.28); }
+html[data-theme="dark"] .st-weak { background: rgba(20,14,4,.72); }
+html[data-theme="dark"] .st-kpi span, html[data-theme="dark"] .st-rm, html[data-theme="dark"] .st-h, html[data-theme="dark"] .st-note { color: #b9c4d6; }
+body.pf-acad-world .st-kpi span, body.pf-acad-world .st-rm, body.pf-acad-world .st-h, body.pf-acad-world .st-note { color: #5b4453; }
+.st-frac { direction: ltr; unicode-bidi: isolate; }

@@ -268,7 +268,7 @@
     var go = function () { if (!box.firstChild) window.pfPlay.mount(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfPlay) return go();
     box.textContent = ar ? 'لحظة...' : 'One moment...';
-    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-23-239'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'playground.js?v=2026-12-23-240'; sc.onload = function () { box.textContent = ''; go(); }; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الملعب. جرّب تاني.' : 'Could not load the playground. Try again.'; };
     document.head.appendChild(sc);
   }
   // v227: بطاقة إنجاز (share card) — بتتحكم من لوحة التحكم (card.on)
@@ -292,7 +292,7 @@
     var go = function () { try { window.pfCard.open(cardData(tr, ar)); } catch (e) {} };
     if (window.pfCard) return go();
     var sc = document.createElement('script');
-    sc.src = 'card.js?v=2026-12-23-239';
+    sc.src = 'card.js?v=2026-12-23-240';
     sc.onload = go; sc.onerror = function () {};
     document.head.appendChild(sc);
   }
@@ -318,7 +318,7 @@
     box.hidden = false; document.body.classList.add('pf-q-open'); box.innerHTML = '<p class="pf-ex-p">' + (ar ? 'لحظة...' : 'One moment...') + '</p>';
     var go = function () { if (kind === 'board') window.pfExam.board(box, ar); else if (kind === 'weekly') window.pfExam.weekly(box, ar); else if (kind === 'daily') window.pfExam.daily(box, ar, tid); else window.pfExam.open(box, ar, tid); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.pfExam) return go();
-    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-23-239'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
+    var sc = document.createElement('script'); sc.src = 'academy-exam.js?v=2026-12-23-240'; sc.onload = go; sc.onerror = function () { box.textContent = ar ? 'مش قادرين نحمّل الاختبار. جرّب تاني.' : 'Could not load the exam. Try again.'; };
     document.head.appendChild(sc);
   }
 
@@ -569,9 +569,9 @@
       '</div>' +
       '<h3 class="st-h">' + (ar ? 'المسارات' : 'Tracks') + '</h3>' +
       rows.map(function (r) {
-        return '<div class="st-row"><div class="st-rh"><b>' + escH(ar ? r.t.ar : r.t.en) + '</b><span>' + arNum(r.p) + '/١٠</span></div>' +
-          bar(r.p, 10) + '<div class="st-rm"><span>' + arNum(r.pts) + ' ' + (ar ? 'نقطة' : 'pts') + '</span>' +
-          (r.mis ? '<span class="st-mis">' + arNum(r.mis) + ' ' + (ar ? 'غلطة' : 'wrong') + '</span>' : '') + '</div></div>';
+        return '<div class="st-row"><div class="st-rh"><b>' + escH(ar ? r.t.ar : r.t.en) + '</b><span class="st-frac">' + arNum(r.p) + ' / 10</span></div>' +
+          bar(r.p, 10) + '<div class="st-rm"><span class="st-frac">' + arNum(r.pts) + '</span> ' + (ar ? 'نقطة' : 'pts') +
+          (r.mis ? '<span class="st-mis"><span class="st-frac">' + arNum(r.mis) + '</span> ' + (ar ? 'غلطة' : 'wrong') + '</span>' : '') + '</div></div>';
       }).join('') +
       '<h3 class="st-h">' + (ar ? 'أضعف مسار' : 'Weakest track') + '</h3>' +
       (weak ? '<div class="st-weak"><b>' + escH(ar ? weak.ar : weak.en) + '</b><span>' + arNum(weakN) + ' ' + (ar ? 'إجابة غلط' : 'wrong answers') + '</span></div>'
