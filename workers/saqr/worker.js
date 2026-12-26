@@ -2681,6 +2681,19 @@ async function readSessionFull(env, request) {
   } catch (e) { return null; }
 }
 
+
+async function profExtra(env, uid) {
+  try { return (await env.SAQR_CHATS.get('prof:' + uid, 'json')) || {}; } catch (e) { return {}; }
+}
+async function profMerge(env, user) {
+  if (!user) return user;
+  const ex = await profExtra(env, user.id);
+  const out = Object.assign({}, user);
+  if (ex.bio) out.bio = ex.bio;
+  if (ex.picture) out.picture = ex.picture;
+  return out;
+}
+
 function acctDayKey() { return new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10); }
 function acctCleanName(s) {
   const t = String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -2772,7 +2785,7 @@ async function handleMe(request, env, origin, url) {
     const user = await acctUser(env, uid);
     if (!user) return acctJson({ ok: false, err: 'auth' }, origin, 401);
     const days = await acctDays(env, uid);
-    const out = { ok: true, user: Object.assign({}, user, { days }) };
+    const out = { ok: true, user: Object.assign({}, await profMerge(env, user), { days }) };
     const full = await readSessionFull(env, request);
     const nowS = Math.floor(Date.now() / 1000);
     if (full && full.exp && full.exp - nowS < 120 * 86400) out.token = await issueSession(env, uid);
@@ -2782,11 +2795,22 @@ async function handleMe(request, env, origin, url) {
   if (url.pathname === '/me/profile' && request.method === 'POST') {
     let b;
     try { b = await request.json(); } catch (e) { return acctJson({ ok: false, err: 'bad' }, origin, 400); }
-    const name = acctCleanName(b && b.name);
-    if (!name) return acctJson({ ok: false, err: 'name' }, origin, 400);
-    await env.DB.prepare('UPDATE users SET name = ?2, updated_at = ?3 WHERE id = ?1').bind(uid, name, new Date().toISOString()).run();
+    const hasName = !!(b && b.name !== undefined);
+    const hasBio = !!(b && b.bio !== undefined);
+    const hasPic = !!(b && b.picture !== undefined);
+    if (!hasName && !hasBio && !hasPic) return acctJson({ ok: false, err: 'empty' }, origin, 400);
+    const now = new Date().toISOString();
+    if (hasName) {
+      const name = acctCleanName(b.name);
+      if (!name) return acctJson({ ok: false, err: 'name' }, origin, 400);
+      await env.DB.prepare('UPDATE users SET name = ?2, updated_at = ?3 WHERE id = ?1').bind(uid, name, now).run();
+    }
+    const ex = await profExtra(env, uid);
+    if (hasBio) ex.bio = String(b.bio || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
+    if (hasPic) ex.picture = acctSafePic(b.picture);
+    try { await env.SAQR_CHATS.put('prof:' + uid, JSON.stringify(ex), { expirationTtl: 15552000 }); } catch (e) {}
     const user = await acctUser(env, uid);
-    return acctJson({ ok: true, user }, origin);
+    return acctJson({ ok: true, user: await profMerge(env, user) }, origin);
   }
 
   if (url.pathname === '/me/sync' && request.method === 'POST') {

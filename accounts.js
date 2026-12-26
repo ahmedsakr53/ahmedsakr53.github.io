@@ -120,6 +120,8 @@
     if (f) f.onsubmit = function (e) { e.preventDefault(); saveName(); };
     var ou = panelEl.querySelector('#pf-acct-out');
     if (ou) ou.onclick = signOut;
+    var st = panelEl.querySelector('#pf-acct-settings');
+    if (st) st.onclick = function (e) { e.stopPropagation(); openSettings(); };
     var myav = panelEl.querySelector('#pf-acct-myav');
     if (myav && u.picture) myav.onclick = function (e) { e.stopPropagation(); if (window.pfFriends && window.pfFriends.zoom) window.pfFriends.zoom(u.picture); };
     var x = panelEl.querySelector('#pf-acct-close');
@@ -147,12 +149,9 @@
       + '<button type="button" class="pf-acct-x" id="pf-acct-close" aria-label="close">×</button></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('النقط', 'Points')) + '</span><b>' + (u.points || 0) + '</b></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('سلسلة الأيام', 'Streak')) + '</span><b>' + (u.streak || 0) + '</b></div>'
-      + '<form id="pf-acct-form" autocomplete="off">'
-      + '<label class="pf-acct-row" style="display:block">' + esc(T('اسمك على الموقع', 'Your display name')) + '</label>'
-      + '<input id="pf-acct-name" maxlength="40" value="' + esc(u.name || '') + '">'
-      + '<button type="submit" class="pf-acct-save" id="pf-acct-save">' + esc(T('حفظ الاسم', 'Save name')) + '</button>'
-      + '</form>'
+      + (u.bio ? '<div class="pf-acct-note" style="color:#cfd9ee">' + esc(u.bio) + '</div>' : '')
       + '<div class="pf-acct-msg' + (state.msg === T('اتحفظ ✓', 'Saved ✓') ? ' ok' : (state.msg ? ' err' : '')) + '" id="pf-acct-msg">' + esc(state.msg || '') + '</div>'
+      + '<button type="button" class="pf-acct-out" id="pf-acct-settings">⚙️ ' + esc(T('ضبط الاسم والصورة والبائو', 'Name, photo and bio')) + '</button>'
       + '<button type="button" class="pf-acct-out" id="pf-acct-out">' + esc(T('تسجيل الخروج', 'Sign out')) + '</button>'
       + '<div class="pf-acct-note">' + esc(T('النقط والسلسلة بيتزامنوا مع حسابك على كل أجهزتك.', 'Your points and streak sync with your account on every device.')) + '</div>'
       + '<a class="pf-acct-link" href="privacy.html">' + esc(T('سياسة الخصوصية', 'Privacy policy')) + '</a>'
@@ -250,6 +249,54 @@
       var m2 = document.getElementById('pf-acct-msg');
       if (m2) { m2.textContent = state.msg; m2.className = 'pf-acct-msg err'; }
     });
+  }
+
+
+  function openSettings() {
+    var u = state.user || {};
+    var wrap = document.createElement('div');
+    wrap.className = 'pf-acct-wrap';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9650';
+    wrap.innerHTML = '<div class="pf-acct-panel" style="top:12vh;right:10px;left:auto;width:320px;max-height:76vh">'
+      + '<div style="display:flex;align-items:center;gap:8px"><h4 style="flex:1">' + esc(T('ضبط الحساب', 'Account settings')) + '</h4>'
+      + '<button type="button" class="pf-acct-x" id="pf-set-x">×</button></div>'
+      + '<div style="display:flex;justify-content:center;margin:6px 0 12px"><span id="pf-set-pic">' + (u.picture ? '<img src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer" style="width:74px;height:74px;border-radius:50%;object-fit:cover">' : '') + '</span></div>'
+      + '<label class="pf-acct-row" style="display:block">' + esc(T('الاسم', 'Name')) + '</label>'
+      + '<input id="pf-set-name" maxlength="40" value="' + esc(u.name || '') + '">'
+      + '<label class="pf-acct-row" style="display:block">' + esc(T('البايو', 'Bio')) + '</label>'
+      + '<input id="pf-set-bio" maxlength="160" placeholder="' + esc(T('سطر عنك', 'One line about you')) + '" value="' + esc(u.bio || '') + '">'
+      + '<label class="pf-acct-row" style="display:block">' + esc(T('لينك الصورة', 'Photo link')) + '</label>'
+      + '<input id="pf-set-pic-url" placeholder="https://…" value="' + esc(u.picture || '') + '">'
+      + '<button type="button" class="pf-acct-save" id="pf-set-save">' + esc(T('حفظ', 'Save')) + '</button>'
+      + '<button type="button" class="pf-acct-out" id="pf-set-reset">' + esc(T('رجّع صورة جوجل', 'Use my Google photo')) + '</button>'
+      + '<div class="pf-acct-msg" id="pf-set-msg"></div>'
+      + '</div>';
+    document.body.appendChild(wrap);
+    function close() { wrap.remove(); }
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    wrap.querySelector('#pf-set-x').onclick = close;
+    function send(body) {
+      var m = wrap.querySelector('#pf-set-msg');
+      m.className = 'pf-acct-msg'; m.textContent = T('بيتحفظ…', 'Saving…');
+      api('/me/profile', { method: 'POST', body: body }).then(function (r) {
+        if (r && r.ok && r.user) {
+          state.user = r.user;
+          m.className = 'pf-acct-msg ok'; m.textContent = T('اتحفظ ✓', 'Saved ✓');
+          var pv = wrap.querySelector('#pf-set-pic');
+          if (pv && r.user.picture) pv.innerHTML = '<img src="' + esc(r.user.picture) + '" alt="" referrerpolicy="no-referrer" style="width:74px;height:74px;border-radius:50%;object-fit:cover">';
+          render();
+        } else {
+          m.className = 'pf-acct-msg err'; m.textContent = T('مش قادر أحفظ، جرّب تاني.', 'Could not save, try again.');
+        }
+      }).catch(function () { m.className = 'pf-acct-msg err'; m.textContent = T('النت قطع؟ جرّب تاني.', 'Network problem? Try again.'); });
+    }
+    wrap.querySelector('#pf-set-save').onclick = function () {
+      send({ name: wrap.querySelector('#pf-set-name').value, bio: wrap.querySelector('#pf-set-bio').value, picture: wrap.querySelector('#pf-set-pic-url').value });
+    };
+    wrap.querySelector('#pf-set-reset').onclick = function () {
+      wrap.querySelector('#pf-set-pic-url').value = '';
+      send({ picture: '' });
+    };
   }
 
   function signOut() {
