@@ -2851,13 +2851,20 @@ async function socFriendsList(env, uid) {
     else if (x.b === uid) incoming.push(item);
     else outgoing.push(item);
   }
+  const last = await env.DB.prepare(
+    'SELECT m.id, m.sender, m.body, m.created_at, CASE WHEN m.sender = ?1 THEN m.recipient ELSE m.sender END AS peer ' +
+    'FROM messages m JOIN (SELECT MAX(id) AS mid FROM messages WHERE sender = ?1 OR recipient = ?1 ' +
+    'GROUP BY (CASE WHEN sender = ?1 THEN recipient ELSE sender END)) x ON x.mid = m.id'
+  ).bind(uid).all();
+  const lastBy = {};
+  for (const m of (last && last.results) || []) lastBy[m.peer] = { body: m.body, created_at: m.created_at, mine: m.sender === uid };
   const un = await env.DB.prepare(
     'SELECT sender, COUNT(*) AS n FROM messages WHERE recipient = ?1 AND read_at IS NULL GROUP BY sender'
   ).bind(uid).all();
   const counts = {};
   let total = 0;
   for (const u of (un && un.results) || []) { counts[u.sender] = u.n; total += u.n; }
-  friends.forEach((f) => { f.unread = counts[f.id] || 0; });
+  friends.forEach((f) => { f.unread = counts[f.id] || 0; f.last = lastBy[f.id] || null; });
   friends.sort((a, b) => (b.unread - a.unread) || String(a.name).localeCompare(String(b.name)));
   return { friends, incoming, outgoing, unread: total };
 }

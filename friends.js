@@ -52,13 +52,25 @@
     + '.pf-fr-search{display:flex;gap:8px;padding:6px 2px 10px}'
     + '.pf-fr-search input{flex:1;background:#0b1020;border:1px solid #22304d;border-radius:12px;color:#e8eefc;padding:9px 12px;font-size:13px;font-family:inherit}'
     + '.pf-fr-msgs{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:8px}'
-    + '.pf-fr-m{max-width:78%;padding:8px 12px;border-radius:14px;font-size:13.5px;line-height:1.6;word-wrap:break-word;white-space:pre-wrap}'
-    + '.pf-fr-m.me{align-self:flex-start;background:#1e4d78;border-bottom-left-radius:4px}'
-    + '.pf-fr-m.them{align-self:flex-end;background:#1b2740;border-bottom-right-radius:4px}'
+    + '.pf-fr-m{max-width:80%;padding:9px 13px;border-radius:18px;font-size:13.5px;line-height:1.6;word-wrap:break-word;white-space:pre-wrap}'
+    + '.pf-fr-m.me{align-self:flex-start;background:#1e6fbd;border-bottom-left-radius:6px}'
+    + '.pf-fr-m.them{align-self:flex-end;background:#1b2740;border-bottom-right-radius:6px}'
     + '.pf-fr-t{font-size:10.5px;color:#8fa0c0;margin-top:3px}'
     + '.pf-fr-comp{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #22304d;background:#0d1524}'
     + '.pf-fr-comp input{flex:1;background:#0b1020;border:1px solid #22304d;border-radius:12px;color:#e8eefc;padding:10px 12px;font-size:13.5px;font-family:inherit}'
     + '.pf-fr-send{background:#3ea6ff;color:#04121f;border:0;border-radius:12px;padding:0 16px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}'
+    + '.pf-fr-conv{padding:10px 4px}'
+    + '.pf-fr-meta{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:44px}'
+    + '.pf-fr-meta i{font-style:normal;font-size:10.5px;color:#8fa0c0}'
+    + '.pf-fr-del{border:0;background:transparent;color:#6f7f9d;font-size:15px;padding:0 2px;cursor:pointer}'
+    + '.pf-chat-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #22304d;background:#0f1728}'
+    + '.pf-chat-back{border:0;background:transparent;color:#3ea6ff;font-size:26px;line-height:1;cursor:pointer;padding:0 4px}'
+    + '.pf-chat-who{display:flex;flex-direction:column;min-width:0}'
+    + '.pf-chat-who b{font-size:14px}.pf-chat-who span{font-size:11px;color:#8fa0c0}'
+    + '.pf-chat-comp{padding:8px 10px 12px;border-top:1px solid #22304d;background:#0d1524}'
+    + '.pf-chat-bar{display:flex;align-items:center;gap:8px;background:#1b2740;border:1px solid #22304d;border-radius:999px;padding:4px 4px 4px 14px}'
+    + '.pf-chat-bar input{flex:1;background:transparent;border:0;color:#e8eefc;padding:10px 0;font-size:14px;font-family:inherit;outline:none}'
+    + '.pf-chat-send{width:34px;height:34px;border-radius:50%;border:0;background:#3ea6ff;color:#04121f;font-size:15px;cursor:pointer;flex:0 0 34px}'
     + '.pf-fr-dot{position:absolute;top:-3px;inset-inline-end:-3px;min-width:16px;height:16px;border-radius:999px;background:#ff4d5e;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}';
 
   function style() {
@@ -133,10 +145,12 @@
       return;
     }
     body(d.friends.map(function (f) {
-      return '<div class="pf-fr-row" data-id="' + f.id + '">' + av(f.picture, f.name, 38)
-        + '<div class="pf-fr-nm"><b>' + esc(f.name) + (f.owner ? ' 👑' : '') + '</b><span>' + esc(f.unread ? T('رسالة جديدة', 'New message') : T('افتح الشات', 'Open chat')) + '</span></div>'
-        + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '')
-        + '<button class="pf-fr-mini" data-rm="' + f.id + '">' + esc(T('حذف', 'Remove')) + '</button></div>';
+      var last = f.last ? ((f.last.mine ? T('إنت: ', 'You: ') : '') + f.last.body) : T('ابدأ الكلام', 'Say hello');
+      var t = f.last ? timeOf(f.last.created_at) : '';
+      return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 48)
+        + '<div class="pf-fr-nm"><b>' + esc(f.name) + (f.owner ? ' 👑' : '') + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
+        + '<div class="pf-fr-meta">' + (t ? '<i>' + esc(t) + '</i>' : '') + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '') + '</div>'
+        + '<button class="pf-fr-mini pf-fr-del" data-rm="' + f.id + '">×</button></div>';
     }).join(''));
     var b = S.el.querySelector('#pf-fr-body');
     Array.prototype.forEach.call(b.querySelectorAll('[data-rm]'), function (btn) {
@@ -284,11 +298,12 @@
     S.chat = f; S.msgs = []; S.lastId = 0;
     if (S.el) S.el.querySelector('.pf-fr-tabs').style.display = 'none';
     var b = S.el.querySelector('#pf-fr-body');
-    b.innerHTML = '<div class="pf-fr-h" style="padding:8px 0;border:0"><button class="pf-fr-x" id="pf-fr-back">↩</button>'
-      + av(f.picture, f.name, 30) + '<b style="font-size:14px">' + esc(f.name) + '</b></div>'
+    b.innerHTML = '<div class="pf-chat-h"><button class="pf-chat-back" id="pf-fr-back" aria-label="back">‹</button>'
+      + av(f.picture, f.name, 34) + '<div class="pf-chat-who"><b>' + esc(f.name) + (f.owner ? ' 👑' : '') + '</b>'
+      + '<span>' + esc(T('متصل غالبًا', 'usually replies')) + '</span></div></div>'
       + '<div class="pf-fr-msgs" id="pf-fr-msgs"></div>'
-      + '<div class="pf-fr-comp"><input id="pf-fr-txt" maxlength="500" placeholder="' + esc(T('اكتب رسالة…', 'Write a message…')) + '">'
-      + '<button class="pf-fr-send" id="pf-fr-do">' + esc(T('إرسال', 'Send')) + '</button></div>';
+      + '<div class="pf-chat-comp"><div class="pf-chat-bar"><input id="pf-fr-txt" maxlength="500" placeholder="' + esc(T('اكتب رسالة…', 'Aa')) + '">'
+      + '<button class="pf-chat-send" id="pf-fr-do" aria-label="send">➤</button></div></div>';
     b.style.padding = '0';
     b.style.display = 'flex';
     b.style.flexDirection = 'column';
