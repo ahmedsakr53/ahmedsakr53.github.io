@@ -28,7 +28,7 @@
     + '.pf-gate .pf-gate-note{font-size:11.5px;color:#7f8da8;margin-top:12px}'
     + '.pf-hero-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:104px;height:104px;padding:10px;border-radius:20px;text-decoration:none;font-weight:800;font-size:14px;line-height:1.2;box-shadow:0 10px 30px rgba(62,166,255,.25);flex:0 0 auto}'
     + '.pf-hero-btn svg{width:26px;height:26px}'
-    + '@media (max-width:380px){.pf-hero-btn{min-width:76px;height:76px;font-size:12px;border-radius:16px}.pf-hero-btn svg{width:22px;height:22px}}'
+    + '@media (max-width:430px){.pf-hero-btn{min-width:84px;height:84px;font-size:12px;border-radius:16px}.pf-hero-btn svg{width:22px;height:22px}}'
     + '.pf-hero-btn svg{width:18px;height:18px;fill:currentColor}';
 
   function style() {
@@ -124,7 +124,9 @@
     row.style.display = 'flex';
     row.style.alignItems = 'center';
     row.style.gap = '10px';
-    row.style.flexWrap = 'wrap';
+    row.style.flexWrap = 'nowrap';
+    row.style.justifyContent = 'center';
+    row.style.maxWidth = '100%';
     row.appendChild(b);
   }
 

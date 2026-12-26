@@ -432,6 +432,9 @@
 
   /* ---------- add the entry point to the account panel ---------- */
   function injectButton() {
+    var old = document.getElementById('pf-fr-open');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    return;
     var panel = document.querySelector('.pf-acct-panel');
     if (!panel || panel.querySelector('#pf-fr-open')) return;
     var b = document.createElement('button');
