@@ -39,7 +39,7 @@
   var css = ''
     + '.pf-acct{position:relative;display:inline-flex;align-items:center}'
     + '.pf-acct-lbl{white-space:nowrap}'
-    + '@media (max-width:430px){.pf-acct-btn .pf-acct-nm{display:none}.pf-acct-btn{padding:6px 10px}}'
+    + '@media (max-width:360px){.pf-acct-btn .pf-acct-nm{display:none}}'
     + '.pf-acct-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(18,26,46,.94);color:#e8eefc;border:1px solid #2b3d61;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1}'
     + '.pf-acct-btn:hover{border-color:#3ea6ff}'
     + '.pf-acct-btn.pf-pulse{animation:pf-glow 2.8s ease-in-out infinite}'
@@ -47,7 +47,7 @@
     + '@media (prefers-reduced-motion: reduce){.pf-acct-btn.pf-pulse{animation:none}}'
     + '.pf-acct-av{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid #22304d;background:#22304d}'
     + '.pf-acct-x{border:0;background:#1b2740;color:#e8eefc;border-radius:10px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}'
-    + '.pf-acct-own{font-size:12px;line-height:1}'
+    + '.pf-acct-own{font-size:11px;line-height:1;background:#3ea6ff;color:#04121f;border-radius:999px;padding:3px 5px}'
     + '.pf-acct-g{width:16px;height:16px;border-radius:50%;background:#fff;color:#4285f4;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px}'
     + '.pf-acct-panel{position:fixed;top:56px;left:10px;right:auto;display:block;width:290px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9600}'
     + '.pf-acct-panel h4{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}'
@@ -106,7 +106,7 @@
       return;
     }
     var av = u.picture ? '<img class="pf-acct-av" src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span class="pf-acct-av"></span>';
-    inner = '<button type="button" class="pf-acct-btn" id="pf-acct-open">' + av + '<span class="pf-acct-nm">' + esc(String(u.name || '').slice(0, 14)) + '</span>' + (u.owner ? '<span class="pf-acct-own" title="owner">👑</span>' : '') + '</button>';
+    inner = '<button type="button" class="pf-acct-btn" id="pf-acct-open">' + av + '<span class="pf-acct-nm">' + esc(String(u.name || '').slice(0, 14)) + '</span>' + (u.owner ? '<span class="pf-acct-own" title="' + esc(T('المالك', 'Owner')) + '">👑</span>' : '') + '</button>';
     box.innerHTML = inner;
     var chipBtn = box.querySelector('#pf-acct-open');
     if (chipBtn) chipBtn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); toggle(!state.open); };
