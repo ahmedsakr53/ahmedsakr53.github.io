@@ -252,6 +252,8 @@
   }
 
 
+  var settingsEl = null;
+  function closeSettings() { if (settingsEl) { settingsEl.remove(); settingsEl = null; } }
   function openSettings() {
     var u = state.user || {};
     var wrap = document.createElement('div');
@@ -271,8 +273,8 @@
       + '<button type="button" class="pf-acct-out" id="pf-set-reset">' + esc(T('رجّع صورة جوجل', 'Use my Google photo')) + '</button>'
       + '<div class="pf-acct-msg" id="pf-set-msg"></div>'
       + '</div>';
-    document.body.appendChild(wrap);
-    function close() { wrap.remove(); }
+    document.body.appendChild(wrap); settingsEl = wrap;
+    function close() { wrap.remove(); settingsEl = null; }
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
     wrap.querySelector('#pf-set-x').onclick = close;
     function send(body) {
@@ -353,7 +355,7 @@
     window.addEventListener('resize', function () { host(); });
   }
 
-  window.pfAccount = { close: function () { closePanel(); }, open: function () { toggle(true); } };
+  window.pfAccount = { close: function () { closePanel(); closeSettings(); }, open: function () { toggle(true); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
