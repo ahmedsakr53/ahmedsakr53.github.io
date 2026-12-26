@@ -187,7 +187,10 @@
   function renderSearch() {
     body('<div class="pf-fr-search"><input id="pf-fr-q" autocomplete="off" placeholder="' + esc(T('اسم أو إيميل', 'Name or email')) + '">'
       + '<button class="pf-fr-mini pri" id="pf-fr-go">' + esc(T('دوّر', 'Search')) + '</button></div>'
-      + '<div id="pf-fr-sug"></div><div id="pf-fr-res"><div class="pf-fr-empty">' + esc(T('اكتب حرفين على الأقل وهتظهرلك الاقتراحات تحت.', 'Type at least two letters and suggestions appear below.')) + '</div></div>');
+      + '<div id="pf-fr-sug"></div>'
+      + '<div style="margin:10px 2px 4px"><button class="pf-fr-mini" id="pf-fr-sugg">' + esc(T('اقتراحات لناس تضيفهم', 'People you can add')) + '</button></div>'
+      + '<div id="pf-fr-slist" style="display:none"></div>'
+      + '<div id="pf-fr-res"><div class="pf-fr-empty">' + esc(T('اكتب حرفين على الأقل وهتظهرلك الاقتراحات تحت.', 'Type at least two letters and suggestions appear below.')) + '</div></div>');
     var q = S.el.querySelector('#pf-fr-q');
     var sug = S.el.querySelector('#pf-fr-sug');
     var res = S.el.querySelector('#pf-fr-res');
@@ -256,6 +259,22 @@
     });
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(tmr); run(q.value, false); } });
     S.el.querySelector('#pf-fr-go').onclick = function () { clearTimeout(tmr); run(q.value, false); };
+    var sb = S.el.querySelector('#pf-fr-sugg');
+    var sl = S.el.querySelector('#pf-fr-slist');
+    sb.onclick = function () {
+      if (sl.style.display === 'none' && sl.innerHTML) { sl.style.display = ''; return; }
+      sl.style.display = '';
+      sl.innerHTML = '<div class="pf-fr-empty">…</div>';
+      api('/friends/suggest').then(function (r) {
+        var items = (r && r.items) || [];
+        if (!items.length) {
+          sl.innerHTML = '<div class="pf-fr-empty">' + esc(T('مفيش حد جديد تضيفه دلوقتي.', 'Nobody new to add right now.')) + '</div>';
+          return;
+        }
+        sl.innerHTML = items.map(rowHtml).join('');
+        bind(sl);
+      }).catch(function () { sl.innerHTML = ''; });
+    };
     setTimeout(function () { try { q.focus(); } catch (e) {} }, 60);
   }
 

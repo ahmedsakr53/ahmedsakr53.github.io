@@ -2898,6 +2898,17 @@ async function handleFriends(request, env, origin, url) {
     return socOut({ ok: true, items }, origin);
   }
 
+  // ---- people to add (not friends, no pending request), newest first
+  if (url.pathname === '/friends/suggest' && request.method === 'GET') {
+    const rel = await env.DB.prepare('SELECT a, b FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
+    const skip = new Set();
+    for (const x of (rel && rel.results) || []) skip.add(x.a === uid ? x.b : x.a);
+    const r = await env.DB.prepare('SELECT id, name, picture FROM users WHERE id != ?1 ORDER BY id DESC LIMIT 40').bind(uid).all();
+    const items = ((r && r.results) || []).filter((u) => !skip.has(u.id)).slice(0, 10)
+      .map((u) => ({ id: u.id, name: u.name, picture: u.picture || '' }));
+    return socOut({ ok: true, items }, origin);
+  }
+
   // ---- send a request (auto-accepts if they already asked me)
   if (url.pathname === '/friends/request' && request.method === 'POST') {
     let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
@@ -3007,7 +3018,7 @@ export default {
     }
     if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
     if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);
-    if ((url.pathname === '/friends' || url.pathname === '/friends/search') && request.method === 'GET') return handleFriends(request, env, origin, url);
+    if ((url.pathname === '/friends' || url.pathname === '/friends/search' || url.pathname === '/friends/suggest') && request.method === 'GET') return handleFriends(request, env, origin, url);
     if ((url.pathname === '/friends/request' || url.pathname === '/friends/respond' || url.pathname === '/friends/remove') && request.method === 'POST') return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat' && (request.method === 'GET' || request.method === 'POST')) return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat/status') return handleStatus(env, origin);
