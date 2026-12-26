@@ -131,6 +131,8 @@
     if (f) f.onsubmit = function (e) { e.preventDefault(); saveName(); };
     var ou = panelEl.querySelector('#pf-acct-out');
     if (ou) ou.onclick = signOut;
+    var myav = panelEl.querySelector('#pf-acct-myav');
+    if (myav && u.picture) myav.onclick = function (e) { e.stopPropagation(); if (window.pfFriends && window.pfFriends.zoom) window.pfFriends.zoom(u.picture); };
     var x = panelEl.querySelector('#pf-acct-close');
     if (x) x.onclick = closePanel;
   }

@@ -71,6 +71,13 @@
     + '.pf-chat-bar{display:flex;align-items:center;gap:8px;background:#1b2740;border:1px solid #22304d;border-radius:999px;padding:4px 4px 4px 14px}'
     + '.pf-chat-bar input{flex:1;background:transparent;border:0;color:#e8eefc;padding:10px 0;font-size:14px;font-family:inherit;outline:none}'
     + '.pf-chat-send{width:34px;height:34px;border-radius:50%;border:0;background:#3ea6ff;color:#04121f;font-size:15px;cursor:pointer;flex:0 0 34px}'
+    + '.pf-zoom{width:100%;height:100%;display:flex;align-items:center;justify-content:center}'
+    + '.pf-zoom img{max-width:94vw;max-height:86vh;border-radius:14px}'
+    + '.pf-prof{position:relative;background:#0f1728;color:#e8eefc;border:1px solid #22304d;border-radius:20px;padding:26px 20px 20px;width:100%;max-width:360px;text-align:center}'
+    + '.pf-prof-pic{display:flex;justify-content:center;cursor:zoom-in}'
+    + '.pf-prof-nm{margin-top:12px;font-size:17px;font-weight:800}'
+    + '.pf-own{font-size:11px;font-weight:800;background:#3ea6ff;color:#04121f;border-radius:999px;padding:2px 8px;vertical-align:middle}'
+    + '.pf-prof-acts{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}'
     + '.pf-fr-dot{position:absolute;top:-3px;inset-inline-end:-3px;min-width:16px;height:16px;border-radius:999px;background:#ff4d5e;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}';
 
   function style() {
@@ -162,7 +169,11 @@
       };
     });
     Array.prototype.forEach.call(b.querySelectorAll('.pf-fr-row'), function (row) {
-      row.onclick = function () { openChat(+row.getAttribute('data-id')); };
+      row.onclick = function (e) {
+        var id = +row.getAttribute('data-id');
+        if (e.target && e.target.tagName === 'IMG') return openProfile(id);
+        openChat(id);
+      };
     });
   }
 
@@ -307,6 +318,8 @@
     b.style.padding = '0';
     b.style.display = 'flex';
     b.style.flexDirection = 'column';
+    var who = b.querySelector('.pf-chat-who');
+    if (who) who.onclick = function () { openProfile(f.id); };
     b.querySelector('#pf-fr-back').onclick = function () {
       S.chat = null; clearInterval(S.timer);
       S.timer = setInterval(function () { S.chat ? pollChat() : load(true); }, 7000);
@@ -357,6 +370,48 @@
     box.scrollTop = box.scrollHeight;
   }
 
+
+  /* ---------- photo zoom + person profile ---------- */
+  function overlay(html, cls) {
+    var o = document.createElement('div');
+    o.className = 'pf-fr-ov ' + (cls || '');
+    o.style.zIndex = '9700';
+    o.innerHTML = html;
+    o.addEventListener('click', function (e) { if (e.target === o) o.remove(); });
+    document.body.appendChild(o);
+    return o;
+  }
+  function zoom(pic) {
+    if (!pic) return;
+    var o = overlay('<div class="pf-zoom"><img src="' + esc(pic) + '" alt="" referrerpolicy="no-referrer"></div>');
+    o.querySelector('.pf-zoom').onclick = function () { o.remove(); };
+  }
+  function openProfile(id) {
+    var f = ((S.data && S.data.friends) || []).filter(function (x) { return x.id === id; })[0] || null;
+    var html = '<div class="pf-prof"><button class="pf-acct-x" id="pf-prof-x" style="position:absolute;top:10px;inset-inline-end:10px">×</button>'
+      + '<div class="pf-prof-pic" id="pf-prof-pic">' + av(f ? f.picture : '', f ? f.name : '…', 120) + '</div>'
+      + '<div class="pf-prof-nm">' + esc(f ? f.name : '') + (f && f.owner ? ' <span class="pf-own">' + esc(T('المالك', 'Owner')) + '</span>' : '') + '</div>'
+      + '<div class="pf-prof-acts">'
+      + (f ? '<button class="pf-fr-mini pri" id="pf-prof-msg">' + esc(T('رسالة', 'Message')) + '</button>'
+           + '<button class="pf-fr-mini" id="pf-prof-rm">' + esc(T('حذف صديق', 'Remove friend')) + '</button>'
+           : '<button class="pf-fr-mini pri" id="pf-prof-add">' + esc(T('أضِف صديق', 'Add friend')) + '</button>')
+      + '</div></div>';
+    var o = overlay(html);
+    o.querySelector('#pf-prof-x').onclick = function () { o.remove(); };
+    o.querySelector('#pf-prof-pic').onclick = function () { if (f && f.picture) zoom(f.picture); };
+    var m = o.querySelector('#pf-prof-msg');
+    if (m) m.onclick = function () { o.remove(); close(); open(); setTimeout(function () { openChat(id); }, 250); };
+    var rm = o.querySelector('#pf-prof-rm');
+    if (rm) rm.onclick = function () {
+      if (!confirm(T('تحذف صديق؟', 'Remove this friend?'))) return;
+      api('/friends/remove', { method: 'POST', body: { id: id } }).then(function () { o.remove(); load(); });
+    };
+    var ad = o.querySelector('#pf-prof-add');
+    if (ad) ad.onclick = function () {
+      api('/friends/request', { method: 'POST', body: { id: id } }).then(function () { ad.textContent = T('اتبعت ✓', 'Sent ✓'); load(); });
+    };
+  }
+
   /* ---------- badge on the account chip ---------- */
   function badge(n) {
     S.unread = n || 0;
@@ -395,7 +450,7 @@
     // light background check for the badge
     setInterval(function () { if (token() && !S.open) load(true); }, 60000);
     if (token()) setTimeout(function () { load(true); }, 3000);
-    window.pfFriends = { open: open, close: close, refresh: function () { load(); } };
+    window.pfFriends = { open: open, close: close, refresh: function () { load(); }, zoom: zoom };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
