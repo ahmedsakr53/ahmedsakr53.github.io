@@ -71,6 +71,13 @@
     + '.pf-chat-bar{display:flex;align-items:center;gap:8px;background:#1b2740;border:1px solid #22304d;border-radius:999px;padding:4px 4px 4px 14px}'
     + '.pf-chat-bar input{flex:1;background:transparent;border:0;color:#e8eefc;padding:10px 0;font-size:14px;font-family:inherit;outline:none}'
     + '.pf-chat-send{width:34px;height:34px;border-radius:50%;border:0;background:#3ea6ff;color:#04121f;font-size:15px;cursor:pointer;flex:0 0 34px}'
+    + '.pf-own-mark{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#2f2405,#4a3708);border:1px solid #b8860b;border-radius:999px;padding:1px 6px 1px 3px;vertical-align:middle;margin-inline-start:4px}'
+    + '.pf-own-svg{width:12px;height:12px;flex:0 0 12px}'
+    + '.pf-own-mark b{font-size:9.5px;color:#ffd76a;font-weight:800;letter-spacing:.2px}'
+    + '.pf-ask{background:#121a2e;border:1px solid #22304d;border-radius:18px;padding:18px;width:100%;max-width:320px;color:#e8eefc;text-align:center}'
+    + '.pf-ask p{margin:0 0 14px;font-size:14px;line-height:1.8}'
+    + '.pf-ask-b{display:flex;gap:8px;justify-content:center}'
+    + '.pf-ask-danger{background:#ff4d5e;border-color:#ff4d5e;color:#fff;font-weight:800}'
     + '.pf-zoom{width:100%;height:100%;display:flex;align-items:center;justify-content:center}'
     + '.pf-zoom img{max-width:94vw;max-height:86vh;border-radius:14px}'
     + '.pf-prof{position:relative;background:#0f1728;color:#e8eefc;border:1px solid #22304d;border-radius:20px;padding:26px 20px 20px;width:100%;max-width:360px;text-align:center}'
@@ -156,7 +163,7 @@
       var last = f.last ? ((f.last.mine ? T('إنت: ', 'You: ') : '') + f.last.body) : T('ابدأ الكلام', 'Say hello');
       var t = f.last ? timeOf(f.last.created_at) : '';
       return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 48)
-        + '<div class="pf-fr-nm"><b>' + esc(f.name) + (f.owner ? ' 👑' : '') + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
+        + '<div class="pf-fr-nm"><b>' + esc(f.name) + ownerMark(false) + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
         + '<div class="pf-fr-meta">' + (t ? '<i>' + esc(t) + '</i>' : '') + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '') + '</div>'
         + '<button class="pf-fr-mini pf-fr-del" data-rm="' + f.id + '">×</button></div>';
     }).join(''));
@@ -165,8 +172,9 @@
       btn.onclick = function (e) {
         e.stopPropagation();
         var id = +btn.getAttribute('data-rm');
-        if (!confirm(T('تحذف صديق؟', 'Remove this friend?'))) return;
-        api('/friends/remove', { method: 'POST', body: { id: id } }).then(function () { load(); });
+        ask(T('تحذف صديق؟', 'Remove this friend?'), T('احذف', 'Remove'), function () {
+          api('/friends/remove', { method: 'POST', body: { id: id } }).then(function () { load(); });
+        });
       };
     });
     Array.prototype.forEach.call(b.querySelectorAll('.pf-fr-row'), function (row) {
@@ -231,7 +239,7 @@
     function rowHtml(u) {
       var lb = label(u);
       return '<div class="pf-fr-row" data-pick="' + u.id + '" data-rel="' + (u.rel || '') + '">' + av(u.picture, u.name, 34)
-        + '<div class="pf-fr-nm"><b>' + esc(u.name) + (u.owner ? ' 👑' : '') + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
+        + '<div class="pf-fr-nm"><b>' + esc(u.name) + ownerMark(false) + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
         + (u.rel ? '<span class="pf-fr-bdg" style="background:#1b2740;color:#a7b4d0">' + (u.rel === 'friend' ? '💬' : '…') + '</span>'
           : '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('أضِف', 'Add')) + '</button>') + '</div>';
     }
@@ -311,7 +319,7 @@
     if (S.el) S.el.querySelector('.pf-fr-tabs').style.display = 'none';
     var b = S.el.querySelector('#pf-fr-body');
     b.innerHTML = '<div class="pf-chat-h"><button class="pf-chat-back" id="pf-fr-back" aria-label="back">‹</button>'
-      + av(f.picture, f.name, 34) + '<div class="pf-chat-who"><b>' + esc(f.name) + (f.owner ? ' 👑' : '') + '</b>'
+      + av(f.picture, f.name, 34) + '<div class="pf-chat-who"><b>' + esc(f.name) + ownerMark(false) + '</b>'
       + '<span>' + esc(T('متصل غالبًا', 'usually replies')) + '</span></div></div>'
       + '<div class="pf-fr-msgs" id="pf-fr-msgs"></div>'
       + '<div class="pf-chat-comp"><div class="pf-chat-bar"><input id="pf-fr-txt" maxlength="500" placeholder="' + esc(T('اكتب رسالة…', 'Aa')) + '">'
@@ -372,6 +380,25 @@
   }
 
 
+
+  /* ---------- in-app confirm (no native dialogs anywhere) ---------- */
+  function ask(text, okTxt, onOk) {
+    var o = overlay('<div class="pf-ask"><p>' + esc(text) + '</p><div class="pf-ask-b">'
+      + '<button class="pf-fr-mini" id="pf-ask-no">' + esc(T('إلغاء', 'Cancel')) + '</button>'
+      + '<button class="pf-fr-mini pf-ask-danger" id="pf-ask-yes">' + esc(okTxt) + '</button></div></div>');
+    o.querySelector('#pf-ask-no').onclick = function () { o.remove(); };
+    o.querySelector('#pf-ask-yes').onclick = function () { o.remove(); onOk(); };
+  }
+
+
+  function ownerMark(withText) {
+    var svg = '<svg class="pf-own-svg" viewBox="0 0 24 24" aria-hidden="true">'
+      + '<path fill="#f7c948" d="M3.5 8.2l4 3.1 4.5-5.6 4.5 5.6 4-3.1-1.9 10.3H5.4L3.5 8.2z"/>'
+      + '<path fill="#b8860b" d="M5.4 18.5h13.2l.5 2.5H4.9l.5-2.5z"/>'
+      + '<circle cx="12" cy="12.6" r="1.5" fill="#7a5a06"/></svg>';
+    return '<span class="pf-own-mark" title="' + esc(T('المالك', 'Owner')) + '">' + svg + (withText ? '<b>' + esc(T('المالك', 'Owner')) + '</b>' : '') + '</span>';
+  }
+
   /* ---------- photo zoom + person profile ---------- */
   function overlay(html, cls) {
     var o = document.createElement('div');
@@ -391,7 +418,7 @@
     var f = ((S.data && S.data.friends) || []).filter(function (x) { return x.id === id; })[0] || null;
     var html = '<div class="pf-prof"><button class="pf-acct-x" id="pf-prof-x" style="position:absolute;top:10px;inset-inline-end:10px">×</button>'
       + '<div class="pf-prof-pic" id="pf-prof-pic">' + av(f ? f.picture : '', f ? f.name : '…', 120) + '</div>'
-      + '<div class="pf-prof-nm">' + esc(f ? f.name : '') + (f && f.owner ? ' <span class="pf-own">' + esc(T('المالك', 'Owner')) + '</span>' : '') + '</div>'
+      + '<div class="pf-prof-nm">' + esc(f ? f.name : '') + (f && f.owner ? ' ' + ownerMark(true) : '') + '</div>'
       + '<div class="pf-prof-acts">'
       + (f ? '<button class="pf-fr-mini pri" id="pf-prof-msg">' + esc(T('رسالة', 'Message')) + '</button>'
            + '<button class="pf-fr-mini" id="pf-prof-rm">' + esc(T('حذف صديق', 'Remove friend')) + '</button>'
@@ -404,8 +431,9 @@
     if (m) m.onclick = function () { o.remove(); close(); open(); setTimeout(function () { openChat(id); }, 250); };
     var rm = o.querySelector('#pf-prof-rm');
     if (rm) rm.onclick = function () {
-      if (!confirm(T('تحذف صديق؟', 'Remove this friend?'))) return;
-      api('/friends/remove', { method: 'POST', body: { id: id } }).then(function () { o.remove(); load(); });
+      ask(T('تحذف صديق؟', 'Remove this friend?'), T('احذف', 'Remove'), function () {
+        api('/friends/remove', { method: 'POST', body: { id: id } }).then(function () { o.remove(); load(); });
+      });
     };
     var ad = o.querySelector('#pf-prof-add');
     if (ad) ad.onclick = function () {

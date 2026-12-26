@@ -52,7 +52,9 @@
     + '.pf-acct-act svg{width:20px;height:20px;fill:#9fc4ff}'
     + '.pf-acct-act-out svg{fill:#ff9aa5}'
     + '.pf-acct-x{border:0;background:#1b2740;color:#e8eefc;border-radius:10px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}'
-    + '.pf-acct-own{font-size:11px;line-height:1;background:#3ea6ff;color:#04121f;border-radius:999px;padding:3px 5px}'
+    + '.pf-own-mark{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#2f2405,#4a3708);border:1px solid #b8860b;border-radius:999px;padding:1px 6px 1px 3px;vertical-align:middle;margin-inline-start:4px}'
+    + '.pf-own-svg{width:12px;height:12px;flex:0 0 12px}'
+    + '.pf-own-mark b{font-size:9.5px;color:#ffd76a;font-weight:800}'
     + '.pf-acct-g{width:16px;height:16px;border-radius:50%;background:#fff;color:#4285f4;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px}'
     + '.pf-acct-panel{position:fixed;top:58px;right:10px;left:auto;display:block;width:290px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9600}'
     + '.pf-acct-panel h4{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}'
@@ -86,6 +88,15 @@
     if (!box.parentNode) document.body.appendChild(box);
   }
 
+
+  function ownerMark(withText) {
+    var svg = '<svg class="pf-own-svg" viewBox="0 0 24 24" aria-hidden="true">'
+      + '<path fill="#f7c948" d="M3.5 8.2l4 3.1 4.5-5.6 4.5 5.6 4-3.1-1.9 10.3H5.4L3.5 8.2z"/>'
+      + '<path fill="#b8860b" d="M5.4 18.5h13.2l.5 2.5H4.9l.5-2.5z"/>'
+      + '<circle cx="12" cy="12.6" r="1.5" fill="#7a5a06"/></svg>';
+    return '<span class="pf-own-mark" title="' + esc(T('المالك', 'Owner')) + '">' + svg + (withText ? '<b>' + esc(T('المالك', 'Owner')) + '</b>' : '') + '</span>';
+  }
+
   function render() {
     if (!box) return;
     var u = state.user;
@@ -100,7 +111,7 @@
       return;
     }
     var av = u.picture ? '<img class="pf-acct-av" src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span class="pf-acct-av"></span>';
-    inner = '<button type="button" class="pf-acct-btn" id="pf-acct-open">' + av + '<span class="pf-acct-nm">' + esc(String(u.name || '').slice(0, 14)) + '</span>' + (u.owner ? '<span class="pf-acct-own" title="' + esc(T('المالك', 'Owner')) + '">👑</span>' : '') + '</button>';
+    inner = '<button type="button" class="pf-acct-btn" id="pf-acct-open">' + av + '<span class="pf-acct-nm">' + esc(String(u.name || '').slice(0, 14)) + '</span>' + (u.owner ? ownerMark(false) : '') + '</button>';
     box.innerHTML = inner;
     var chipBtn = box.querySelector('#pf-acct-open');
     if (chipBtn) chipBtn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); toggle(!state.open); };
@@ -153,7 +164,7 @@
 
   function panel(u, av) {
     return '<div class="pf-acct-panel">'
-      + '<div style="display:flex;align-items:center;gap:8px"><h4 style="flex:1">' + av + esc(u.name || '') + (u.owner ? ' <span style="font-size:11px;font-weight:800;background:#3ea6ff;color:#04121f;border-radius:999px;padding:2px 8px">' + esc(T('المالك', 'Owner')) + '</span>' : '') + '</h4>'
+      + '<div style="display:flex;align-items:center;gap:8px"><h4 style="flex:1">' + av + esc(u.name || '') + (u.owner ? ' ' + ownerMark(true) : '') + '</h4>'
       + '<button type="button" class="pf-acct-x" id="pf-acct-close" aria-label="close">×</button></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('النقط', 'Points')) + '</span><b>' + (u.points || 0) + '</b></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('سلسلة الأيام', 'Streak')) + '</span><b>' + (u.streak || 0) + '</b></div>'
