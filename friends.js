@@ -185,37 +185,78 @@
   }
 
   function renderSearch() {
-    body('<div class="pf-fr-search"><input id="pf-fr-q" placeholder="' + esc(T('اسم أو إيميل', 'Name or email')) + '">'
+    body('<div class="pf-fr-search"><input id="pf-fr-q" autocomplete="off" placeholder="' + esc(T('اسم أو إيميل', 'Name or email')) + '">'
       + '<button class="pf-fr-mini pri" id="pf-fr-go">' + esc(T('دوّر', 'Search')) + '</button></div>'
-      + '<div id="pf-fr-res"><div class="pf-fr-empty">' + esc(T('اكتب حرفين على الأقل وابدأ البحث.', 'Type at least two letters to search.')) + '</div></div>');
+      + '<div id="pf-fr-sug"></div><div id="pf-fr-res"><div class="pf-fr-empty">' + esc(T('اكتب حرفين على الأقل وهتظهرلك الاقتراحات تحت.', 'Type at least two letters and suggestions appear below.')) + '</div></div>');
     var q = S.el.querySelector('#pf-fr-q');
-    var go = function () {
-      var v = (q.value || '').trim();
-      if (v.length < 2) return;
-      var res = S.el.querySelector('#pf-fr-res');
-      res.innerHTML = '<div class="pf-fr-empty">…</div>';
+    var sug = S.el.querySelector('#pf-fr-sug');
+    var res = S.el.querySelector('#pf-fr-res');
+    var tmr = null, seq = 0;
+
+    function label(u) {
+      if (u.rel === 'friend') return T('صديق بالفعل', 'Already friends');
+      if (u.rel === 'out') return T('طلب مرسل ومستني', 'Request sent');
+      if (u.rel === 'in') return T('بعتهالك طلب', 'Sent you a request');
+      return '';
+    }
+    function rowHtml(u) {
+      var lb = label(u);
+      return '<div class="pf-fr-row" data-pick="' + u.id + '" data-rel="' + (u.rel || '') + '">' + av(u.picture, u.name, 34)
+        + '<div class="pf-fr-nm"><b>' + esc(u.name) + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
+        + (u.rel ? '<span class="pf-fr-bdg" style="background:#1b2740;color:#a7b4d0">' + (u.rel === 'friend' ? '💬' : '…') + '</span>'
+          : '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('أضِف', 'Add')) + '</button>') + '</div>';
+    }
+    function bind(scope) {
+      Array.prototype.forEach.call(scope.querySelectorAll('[data-add]'), function (btn) {
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          btn.disabled = true;
+          api('/friends/request', { method: 'POST', body: { id: +btn.getAttribute('data-add') } }).then(function (x) {
+            btn.textContent = (x && x.accepted) ? T('اتقبلت', 'Accepted') : T('اتبعت', 'Sent');
+            load();
+          });
+        };
+      });
+      Array.prototype.forEach.call(scope.querySelectorAll('[data-pick]'), function (r) {
+        r.onclick = function () { pick(+r.getAttribute('data-pick'), r.getAttribute('data-rel') || ''); };
+      });
+    }
+    function pick(id, rel) {
+      if (rel === 'friend') return openChat(id);
+      if (rel === 'in') {
+        api('/friends/respond', { method: 'POST', body: { id: id, accept: true } }).then(function () { load(); openChat(id); });
+        return;
+      }
+      if (rel === 'out') return;
+      api('/friends/request', { method: 'POST', body: { id: id } }).then(function (x) {
+        load();
+        if (x && x.accepted) openChat(id);
+        else { sug.innerHTML = '<div class="pf-fr-empty">' + esc(T('اتبعتله طلب صداقة ✓', 'Friend request sent ✓')) + '</div>'; }
+      });
+    }
+    function run(v, live) {
+      v = (v || '').trim();
+      var target = live ? sug : res;
+      if (v.length < 2) { target.innerHTML = ''; return; }
+      var my = ++seq;
       api('/friends/search?q=' + encodeURIComponent(v)).then(function (r) {
+        if (my !== seq) return;
         var items = (r && r.items) || [];
-        if (!items.length) { res.innerHTML = '<div class="pf-fr-empty">' + esc(T('مفيش نتايج. جرّب الإيميل بالكامل.', 'No matches. Try the full email.')) + '</div>'; return; }
-        res.innerHTML = items.map(function (u) {
-          return '<div class="pf-fr-row">' + av(u.picture, u.name, 38)
-            + '<div class="pf-fr-nm"><b>' + esc(u.name) + '</b></div>'
-            + '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('أضِف', 'Add')) + '</button></div>';
-        }).join('');
-        Array.prototype.forEach.call(res.querySelectorAll('[data-add]'), function (btn) {
-          btn.onclick = function () {
-            btn.disabled = true;
-            api('/friends/request', { method: 'POST', body: { id: +btn.getAttribute('data-add') } }).then(function (x) {
-              btn.textContent = (x && x.accepted) ? T('اتقبلت', 'Accepted') : T('اتبعت', 'Sent');
-              load();
-            });
-          };
-        });
-      }).catch(function () { res.innerHTML = '<div class="pf-fr-empty">' + esc(T('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')) + '</div>'; });
-    };
-    S.el.querySelector('#pf-fr-go').onclick = go;
-    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-    setTimeout(function () { try { q.focus(); } catch (e) {} }, 50);
+        if (!items.length) {
+          target.innerHTML = '<div class="pf-fr-empty">' + esc(T('مفيش حد بالاسم أو الإيميل ده. جرّب تكتب الإيميل كامل.', 'Nobody matches that name or email. Try the full email.')) + '</div>';
+          return;
+        }
+        target.innerHTML = items.slice(0, 6).map(rowHtml).join('');
+        bind(target);
+      }).catch(function () { target.innerHTML = '<div class="pf-fr-empty">' + esc(T('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')) + '</div>'; });
+    }
+    q.addEventListener('input', function () {
+      clearTimeout(tmr);
+      tmr = setTimeout(function () { run(q.value, true); }, 320);
+    });
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(tmr); run(q.value, false); } });
+    S.el.querySelector('#pf-fr-go').onclick = function () { clearTimeout(tmr); run(q.value, false); };
+    setTimeout(function () { try { q.focus(); } catch (e) {} }, 60);
   }
 
   /* ---------- chat ---------- */

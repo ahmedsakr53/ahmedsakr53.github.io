@@ -2664,6 +2664,23 @@ async function readSession(env, request) {
   } catch (e) { return null; }
 }
 
+
+async function readSessionFull(env, request) {
+  const h = request.headers.get('Authorization') || '';
+  const tok = h.replace(/^Bearer\s+/i, '').trim();
+  if (!tok) return null;
+  const parts = tok.split('.');
+  if (parts.length !== 2) return null;
+  try {
+    const key = await sessionKey(env);
+    const ok = await crypto.subtle.verify('HMAC', key, b64uToBytes(parts[1]), new TextEncoder().encode(parts[0]));
+    if (!ok) return null;
+    const p = JSON.parse(new TextDecoder().decode(b64uToBytes(parts[0])));
+    if (!p || !p.u) return null;
+    return { u: p.u, exp: p.exp || 0 };
+  } catch (e) { return null; }
+}
+
 function acctDayKey() { return new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10); }
 function acctCleanName(s) {
   const t = String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -2751,7 +2768,11 @@ async function handleMe(request, env, origin, url) {
     const user = await acctUser(env, uid);
     if (!user) return acctJson({ ok: false, err: 'auth' }, origin, 401);
     const days = await acctDays(env, uid);
-    return acctJson({ ok: true, user: Object.assign({}, user, { days }) }, origin);
+    const out = { ok: true, user: Object.assign({}, user, { days }) };
+    const full = await readSessionFull(env, request);
+    const nowS = Math.floor(Date.now() / 1000);
+    if (full && full.exp && full.exp - nowS < 120 * 86400) out.token = await issueSession(env, uid);
+    return acctJson(out, origin);
   }
 
   if (url.pathname === '/me/profile' && request.method === 'POST') {
@@ -2863,15 +2884,17 @@ async function handleFriends(request, env, origin, url) {
     if (q.length < 2) return socOut({ ok: true, items: [] }, origin);
     const like = '%' + q.toLowerCase() + '%';
     const r = await env.DB.prepare(
-      'SELECT id, name, picture FROM users WHERE id != ?1 AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY id DESC LIMIT 30'
-    ).bind(uid, like).all();
+      'SELECT id, name, picture FROM users WHERE id != ?1 AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY (lower(name) LIKE ?3) DESC, id DESC LIMIT 30'
+    ).bind(uid, like, q.toLowerCase() + '%').all();
     const rel = await env.DB.prepare('SELECT a, b, status FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
-    const blocked = new Set();
-    for (const x of (rel && rel.results) || []) blocked.add(x.a === uid ? x.b : x.a);
-    const items = ((r && r.results) || [])
-      .filter((u) => !blocked.has(u.id))
-      .slice(0, 20)
-      .map((u) => ({ id: u.id, name: u.name, picture: u.picture || '' }));
+    const state = {};
+    for (const x of (rel && rel.results) || []) {
+      const other = x.a === uid ? x.b : x.a;
+      state[other] = x.status === 'accepted' ? 'friend' : (x.b === uid ? 'in' : 'out');
+    }
+    const items = ((r && r.results) || []).slice(0, 20).map((u) => ({
+      id: u.id, name: u.name, picture: u.picture || '', rel: state[u.id] || ''
+    }));
     return socOut({ ok: true, items }, origin);
   }
 

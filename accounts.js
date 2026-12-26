@@ -258,7 +258,10 @@
 
     if (token()) {
       api('/me').then(function (r) {
-        if (r && r.ok && r.user) { state.user = r.user; render(); sync(); }
+        if (r && r.ok && r.user) {
+          if (r.token) setToken(r.token);
+          state.user = r.user; render(); sync();
+        }
       }).catch(function () {});
     }
 
