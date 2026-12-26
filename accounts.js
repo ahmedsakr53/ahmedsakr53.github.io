@@ -49,7 +49,7 @@
     + '.pf-acct-x{border:0;background:#1b2740;color:#e8eefc;border-radius:10px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}'
     + '.pf-acct-own{font-size:11px;line-height:1;background:#3ea6ff;color:#04121f;border-radius:999px;padding:3px 5px}'
     + '.pf-acct-g{width:16px;height:16px;border-radius:50%;background:#fff;color:#4285f4;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px}'
-    + '.pf-acct-panel{position:fixed;top:56px;left:10px;right:auto;display:block;width:290px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9600}'
+    + '.pf-acct-panel{position:fixed;top:58px;right:10px;left:auto;display:block;width:290px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9600}'
     + '.pf-acct-panel h4{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}'
     + '.pf-acct-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#a7b4d0;margin:6px 0}'
     + '.pf-acct-row b{color:#e8eefc;font-size:14px}'
@@ -72,22 +72,11 @@
   var box;
   function host() {
     if (!box) { box = document.createElement('div'); box.className = 'pf-acct'; }
-    box.style.position = ''; box.style.top = ''; box.style.right = ''; box.style.left = ''; box.style.zIndex = '';
-    var row = document.querySelector('.pf-switch');
-    if (row) {
-      if (box.parentNode !== row) row.appendChild(box);
-      return;
-    }
-    var fabs = document.querySelector('.pf-fabs');
-    var fabsVisible = false;
-    try { fabsVisible = !!(fabs && getComputedStyle(fabs).display !== 'none' && fabs.getBoundingClientRect().width > 0); } catch (e) {}
-    if (fabsVisible) {
-      if (box.parentNode !== fabs) fabs.insertBefore(box, fabs.firstChild);
-      return;
-    }
+    // top-right corner, physically: the site's own pills sit top-left in both languages
     box.style.position = 'fixed';
-    box.style.top = '56px';
+    box.style.top = '10px';
     box.style.right = '10px';
+    box.style.left = 'auto';
     box.style.zIndex = '9000';
     if (!box.parentNode) document.body.appendChild(box);
   }
