@@ -46,6 +46,11 @@
     + '@keyframes pf-glow{0%,100%{box-shadow:0 0 0 0 rgba(62,166,255,.55)}55%{box-shadow:0 0 0 9px rgba(62,166,255,0)}}'
     + '@media (prefers-reduced-motion: reduce){.pf-acct-btn.pf-pulse{animation:none}}'
     + '.pf-acct-av{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid #22304d;background:#22304d}'
+    + '.pf-acct-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}'
+    + '.pf-acct-act{display:flex;flex-direction:column;align-items:center;gap:5px;background:rgba(30,42,68,.6);border:1px solid #22304d;border-radius:14px;padding:10px 4px;color:#cfd9ee;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s}'
+    + '.pf-acct-act:hover{border-color:#3ea6ff;background:rgba(62,166,255,.12)}'
+    + '.pf-acct-act svg{width:20px;height:20px;fill:#9fc4ff}'
+    + '.pf-acct-act-out svg{fill:#ff9aa5}'
     + '.pf-acct-x{border:0;background:#1b2740;color:#e8eefc;border-radius:10px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}'
     + '.pf-acct-own{font-size:11px;line-height:1;background:#3ea6ff;color:#04121f;border-radius:999px;padding:3px 5px}'
     + '.pf-acct-g{width:16px;height:16px;border-radius:50%;background:#fff;color:#4285f4;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px}'
@@ -120,6 +125,8 @@
     if (f) f.onsubmit = function (e) { e.preventDefault(); saveName(); };
     var ou = panelEl.querySelector('#pf-acct-out');
     if (ou) ou.onclick = signOut;
+    var cm = panelEl.querySelector('#pf-acct-friends2');
+    if (cm) cm.onclick = function (e) { e.stopPropagation(); closePanel(); if (window.pfCommunity) window.pfCommunity.open(); };
     var st = panelEl.querySelector('#pf-acct-settings');
     if (st) st.onclick = function (e) { e.stopPropagation(); openSettings(); };
     var myav = panelEl.querySelector('#pf-acct-myav');
@@ -151,8 +158,17 @@
       + '<div class="pf-acct-row"><span>' + esc(T('سلسلة الأيام', 'Streak')) + '</span><b>' + (u.streak || 0) + '</b></div>'
       + (u.bio ? '<div class="pf-acct-note" style="color:#cfd9ee">' + esc(u.bio) + '</div>' : '')
       + '<div class="pf-acct-msg' + (state.msg === T('اتحفظ ✓', 'Saved ✓') ? ' ok' : (state.msg ? ' err' : '')) + '" id="pf-acct-msg">' + esc(state.msg || '') + '</div>'
-      + '<button type="button" class="pf-acct-out" id="pf-acct-settings">⚙️ ' + esc(T('ضبط الاسم والصورة والبائو', 'Name, photo and bio')) + '</button>'
-      + '<button type="button" class="pf-acct-out" id="pf-acct-out">' + esc(T('تسجيل الخروج', 'Sign out')) + '</button>'
+      + '<div class="pf-acct-acts">'
+      + '<button type="button" class="pf-acct-act" id="pf-acct-settings" title="' + esc(T('الضبط', 'Settings')) + '">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.4 4a6.4 6.4 0 0 0-.1-1.1l2-1.5-2-3.4-2.3 1a6.6 6.6 0 0 0-1.9-1.1L15.7 3h-3.9l-.4 2.5a6.6 6.6 0 0 0-1.9 1.1l-2.3-1-2 3.4 2 1.5a6.4 6.4 0 0 0 0 2.2l-2 1.5 2 3.4 2.3-1a6.6 6.6 0 0 0 1.9 1.1l.4 2.5h3.9l.4-2.5a6.6 6.6 0 0 0 1.9-1.1l2.3 1 2-3.4-2-1.5c.1-.4.1-.7.1-1.1z"/></svg>'
+      + '<span>' + esc(T('الضبط', 'Settings')) + '</span></button>'
+      + '<button type="button" class="pf-acct-act" id="pf-acct-friends2" title="' + esc(T('المجتمع', 'Community')) + '">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>'
+      + '<span>' + esc(T('المجتمع', 'Community')) + '</span></button>'
+      + '<button type="button" class="pf-acct-act pf-acct-act-out" id="pf-acct-out" title="' + esc(T('خروج', 'Sign out')) + '">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4v-2H6V5h4V3zm7.6 5.6L16.2 10l1.9 1.9H9v2h9.1l-1.9 1.9 1.4 1.4L22 12l-4.4-3.4z"/></svg>'
+      + '<span>' + esc(T('خروج', 'Sign out')) + '</span></button>'
+      + '</div>'
       + '<div class="pf-acct-note">' + esc(T('النقط والسلسلة بيتزامنوا مع حسابك على كل أجهزتك.', 'Your points and streak sync with your account on every device.')) + '</div>'
       + '<a class="pf-acct-link" href="privacy.html">' + esc(T('سياسة الخصوصية', 'Privacy policy')) + '</a>'
       + '</div>';

@@ -28,7 +28,7 @@
     + '.pf-gate .pf-gate-note{font-size:11.5px;color:#7f8da8;margin-top:12px}'
     + '.pf-hero-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:104px;height:104px;padding:10px;border-radius:20px;text-decoration:none;font-weight:800;font-size:14px;line-height:1.2;box-shadow:0 10px 30px rgba(62,166,255,.25);flex:0 0 auto}'
     + '.pf-hero-btn svg{width:26px;height:26px}'
-    + '@media (max-width:360px){.pf-hero-btn{min-width:92px;height:92px;font-size:13px}}'
+    + '@media (max-width:380px){.pf-hero-btn{min-width:76px;height:76px;font-size:12px;border-radius:16px}.pf-hero-btn svg{width:22px;height:22px}}'
     + '.pf-hero-btn svg{width:18px;height:18px;fill:currentColor}';
 
   function style() {
