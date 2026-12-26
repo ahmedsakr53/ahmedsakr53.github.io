@@ -110,9 +110,8 @@
 
   var panelEl = null;
   function paintPanel(u, av) {
-    if (!state.open || !u) { if (panelEl) { panelEl.remove(); panelEl = null; } if (state.open && !u) return; }
     if (!state.open) { if (panelEl) { panelEl.remove(); panelEl = null; } return; }
-    var html = panel(u, av);
+    var html = u ? panel(u, av) : signInPanel();
     if (!panelEl) {
       panelEl = document.createElement('div');
       panelEl.className = 'pf-acct-wrap';
@@ -125,6 +124,8 @@
     if (f) f.onsubmit = function (e) { e.preventDefault(); saveName(); };
     var ou = panelEl.querySelector('#pf-acct-out');
     if (ou) ou.onclick = signOut;
+    var sx = panelEl.querySelector('#pf-acct-close');
+    if (sx) sx.onclick = closePanel;
     var cm = panelEl.querySelector('#pf-acct-friends2');
     if (cm) cm.onclick = function (e) { e.stopPropagation(); closePanel(); if (window.pfCommunity) window.pfCommunity.open(); };
     var st = panelEl.querySelector('#pf-acct-settings');
