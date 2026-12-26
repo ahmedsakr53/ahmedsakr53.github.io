@@ -107,6 +107,7 @@
 
   function open() {
     if (!token()) return;
+    if (window.pfAccount && window.pfAccount.close) { try { window.pfAccount.close(); } catch (e) {} }
     style(); build(); S.open = true;
     render();
     load();

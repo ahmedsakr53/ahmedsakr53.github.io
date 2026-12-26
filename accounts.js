@@ -162,6 +162,7 @@
   function toggle(v) {
     state.open = !!v;
     state.msg = '';
+    if (state.open && window.pfFriends && window.pfFriends.close) { try { window.pfFriends.close(); } catch (e) {} }
     render();
     if (state.open && !state.user) mountGoogle();
     if (state.open && state.user) {
@@ -305,6 +306,7 @@
     window.addEventListener('resize', function () { host(); });
   }
 
+  window.pfAccount = { close: function () { closePanel(); }, open: function () { toggle(true); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
