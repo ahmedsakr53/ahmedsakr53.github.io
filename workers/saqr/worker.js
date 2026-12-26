@@ -1187,6 +1187,7 @@ async function handleAdminApi(request, env, ctx, url) {
   if (!env.ADMIN_PASSWORD) return new Response('Not found', { status: 404 });
   if (!(await isAdmin(request, env))) return Response.json({ ok: false, error: 'auth' }, { status: 401 });
   if (url.pathname === '/admin/api/accounts' && request.method === 'GET') return handleAdminAccounts(env, '');
+  if (url.pathname === '/admin/api/social') return handleAdminSocial(request, env);
 
   if (url.pathname === '/admin/api/features' && request.method === 'GET') {
     return Response.json({ ok: true, features: await featRaw(env) });
@@ -2796,6 +2797,182 @@ async function handleAdminAccounts(env, origin) {
 }
 // ===== end accounts =====
 
+// ===== v249: friends + one-to-one chat (D1) =====
+// Auth: the same HMAC session as the accounts module. Guests never reach here.
+// Global on/off lives in KV cfg:social {on:true|false}.
+
+async function socCfg(env) {
+  try {
+    const c = await env.SAQR_CHATS.get('cfg:social', 'json');
+    return { on: !(c && c.on === false) };
+  } catch (e) { return { on: true }; }
+}
+function socOut(o, origin, st) { return Response.json(o, { status: st || 200, headers: corsHeaders(origin) }); }
+function socName(s) { return String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+function socBody(s) { return String(s || '').replace(/\u0000/g, '').trim().slice(0, 500); }
+
+async function socFriendsList(env, uid) {
+  const r = await env.DB.prepare(
+    'SELECT f.a, f.b, f.status, f.created_at, u.id AS oid, u.name AS oname, u.picture AS opic FROM friends f ' +
+    'JOIN users u ON u.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END ' +
+    'WHERE f.a = ?1 OR f.b = ?1'
+  ).bind(uid).all();
+  const rows = (r && r.results) || [];
+  const friends = [], incoming = [], outgoing = [];
+  for (const x of rows) {
+    const item = { id: x.oid, name: x.oname, picture: x.opic || '' };
+    if (x.status === 'accepted') friends.push(item);
+    else if (x.b === uid) incoming.push(item);
+    else outgoing.push(item);
+  }
+  const un = await env.DB.prepare(
+    'SELECT sender, COUNT(*) AS n FROM messages WHERE recipient = ?1 AND read_at IS NULL GROUP BY sender'
+  ).bind(uid).all();
+  const counts = {};
+  let total = 0;
+  for (const u of (un && un.results) || []) { counts[u.sender] = u.n; total += u.n; }
+  friends.forEach((f) => { f.unread = counts[f.id] || 0; });
+  friends.sort((a, b) => (b.unread - a.unread) || String(a.name).localeCompare(String(b.name)));
+  return { friends, incoming, outgoing, unread: total };
+}
+
+async function socAreFriends(env, uid, other) {
+  if (!uid || !other || uid === other) return false;
+  const r = await env.DB.prepare(
+    'SELECT 1 AS ok FROM friends WHERE status = ?3 AND ((a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)) LIMIT 1'
+  ).bind(uid, other, 'accepted').first();
+  return !!(r && r.ok);
+}
+
+async function handleFriends(request, env, origin, url) {
+  if (!env.DB) return socOut({ ok: false, err: 'db' }, origin, 503);
+  const uid = await readSession(env, request);
+  if (!uid) return socOut({ ok: false, err: 'auth' }, origin, 401);
+  const cfg = await socCfg(env);
+  if (!cfg.on) return socOut({ ok: false, err: 'off' }, origin, 403);
+
+  // ---- list
+  if (url.pathname === '/friends' && request.method === 'GET') {
+    const data = await socFriendsList(env, uid);
+    return socOut(Object.assign({ ok: true }, data), origin);
+  }
+
+  // ---- search by name or email
+  if (url.pathname === '/friends/search' && request.method === 'GET') {
+    const q = String(url.searchParams.get('q') || '').trim().slice(0, 40);
+    if (q.length < 2) return socOut({ ok: true, items: [] }, origin);
+    const like = '%' + q.toLowerCase() + '%';
+    const r = await env.DB.prepare(
+      'SELECT id, name, picture FROM users WHERE id != ?1 AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY id DESC LIMIT 30'
+    ).bind(uid, like).all();
+    const rel = await env.DB.prepare('SELECT a, b, status FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
+    const blocked = new Set();
+    for (const x of (rel && rel.results) || []) blocked.add(x.a === uid ? x.b : x.a);
+    const items = ((r && r.results) || [])
+      .filter((u) => !blocked.has(u.id))
+      .slice(0, 20)
+      .map((u) => ({ id: u.id, name: u.name, picture: u.picture || '' }));
+    return socOut({ ok: true, items }, origin);
+  }
+
+  // ---- send a request (auto-accepts if they already asked me)
+  if (url.pathname === '/friends/request' && request.method === 'POST') {
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const to = Math.round(+b.id);
+    if (!to || to === uid) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const target = await env.DB.prepare('SELECT id FROM users WHERE id = ?1').bind(to).first();
+    if (!target) return socOut({ ok: false, err: 'nouser' }, origin, 404);
+    const rev = await env.DB.prepare('SELECT status FROM friends WHERE a = ?1 AND b = ?2').bind(to, uid).first();
+    const now = new Date().toISOString();
+    if (rev) {
+      if (rev.status === 'accepted') return socOut({ ok: true, already: true }, origin);
+      await env.DB.prepare('UPDATE friends SET status = ?3, updated_at = ?4 WHERE a = ?1 AND b = ?2').bind(to, uid, 'accepted', now).run();
+      return socOut({ ok: true, accepted: true }, origin);
+    }
+    const mine = await env.DB.prepare('SELECT status FROM friends WHERE a = ?1 AND b = ?2').bind(uid, to).first();
+    if (mine) return socOut({ ok: true, already: true }, origin);
+    await env.DB.prepare('INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)')
+      .bind(uid, to, 'pending', now).run();
+    return socOut({ ok: true, sent: true }, origin);
+  }
+
+  // ---- accept / decline
+  if (url.pathname === '/friends/respond' && request.method === 'POST') {
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const from = Math.round(+b.id);
+    if (!from) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const now = new Date().toISOString();
+    if (b.accept === true) {
+      await env.DB.prepare('UPDATE friends SET status = ?3, updated_at = ?4 WHERE a = ?1 AND b = ?2 AND status = ?5')
+        .bind(from, uid, 'accepted', now, 'pending').run();
+      return socOut({ ok: true, accepted: true }, origin);
+    }
+    await env.DB.prepare('DELETE FROM friends WHERE a = ?1 AND b = ?2 AND status = ?3').bind(from, uid, 'pending').run();
+    return socOut({ ok: true, declined: true }, origin);
+  }
+
+  // ---- remove a friend (or cancel my own pending request)
+  if (url.pathname === '/friends/remove' && request.method === 'POST') {
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const other = Math.round(+b.id);
+    if (!other) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    await env.DB.prepare('DELETE FROM friends WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)').bind(uid, other).run();
+    return socOut({ ok: true, removed: true }, origin);
+  }
+
+  // ---- messages with one friend
+  if (url.pathname === '/chat' && request.method === 'GET') {
+    const other = Math.round(+url.searchParams.get('with'));
+    if (!other) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    if (!(await socAreFriends(env, uid, other))) return socOut({ ok: false, err: 'notfriends' }, origin, 403);
+    const after = Math.max(0, Math.round(+url.searchParams.get('after') || 0));
+    const r = await env.DB.prepare(
+      'SELECT id, sender, body, created_at FROM messages WHERE ((sender = ?1 AND recipient = ?2) OR (sender = ?2 AND recipient = ?1)) AND id > ?3 ORDER BY id LIMIT 200'
+    ).bind(uid, other, after).all();
+    await env.DB.prepare('UPDATE messages SET read_at = ?3 WHERE recipient = ?1 AND sender = ?2 AND read_at IS NULL')
+      .bind(uid, other, new Date().toISOString()).run();
+    return socOut({ ok: true, me: uid, items: (r && r.results) || [] }, origin);
+  }
+
+  // ---- send a message
+  if (url.pathname === '/chat' && request.method === 'POST') {
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const to = Math.round(+b.to);
+    const body = socBody(b.body);
+    if (!to || !body) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    if (!(await socAreFriends(env, uid, to))) return socOut({ ok: false, err: 'notfriends' }, origin, 403);
+    if (!ckRate(request.headers.get('CF-Connecting-IP') || 'unknown', 60)) return socOut({ ok: false, err: 'rate' }, origin, 429);
+    const now = new Date().toISOString();
+    const ins = await env.DB.prepare('INSERT INTO messages (sender, recipient, body, created_at) VALUES (?1, ?2, ?3, ?4)')
+      .bind(uid, to, body, now).run();
+    const id = (ins && ins.meta && ins.meta.last_row_id) || 0;
+    return socOut({ ok: true, item: { id, sender: uid, body, created_at: now } }, origin);
+  }
+
+  return socOut({ ok: false, err: 'notfound' }, origin, 404);
+}
+
+async function handleAdminSocial(request, env) {
+  if (!env.DB) return Response.json({ ok: false, err: 'db' }, { status: 503 });
+  if (request.method === 'GET') {
+    const cfg = await socCfg(env);
+    const u = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
+    const f = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted'").first();
+    const p = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'pending'").first();
+    const m = await env.DB.prepare('SELECT COUNT(*) AS n FROM messages').first();
+    return Response.json({
+      ok: true, on: cfg.on,
+      users: (u && u.n) || 0, friendships: (f && f.n) || 0,
+      pending: (p && p.n) || 0, messages: (m && m.n) || 0
+    }, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+  let b; try { b = await request.json(); } catch (e) { return Response.json({ ok: false }, { status: 400 }); }
+  const on = !(b && b.on === false);
+  await env.SAQR_CHATS.put('cfg:social', JSON.stringify({ on }), { expirationTtl: 15552000 });
+  return Response.json({ ok: true, on });
+}
+// ===== end friends/chat =====
+
 export default {
   async fetch(request, env0, ctx) {
     const env = Object.assign({}, env0, { SAQR_CHATS: safeKV(env0.SAQR_CHATS), RAW_KV: env0.SAQR_CHATS });
@@ -2807,6 +2984,9 @@ export default {
     }
     if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
     if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);
+    if ((url.pathname === '/friends' || url.pathname === '/friends/search') && request.method === 'GET') return handleFriends(request, env, origin, url);
+    if ((url.pathname === '/friends/request' || url.pathname === '/friends/respond' || url.pathname === '/friends/remove') && request.method === 'POST') return handleFriends(request, env, origin, url);
+    if (url.pathname === '/chat' && (request.method === 'GET' || request.method === 'POST')) return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat/status') return handleStatus(env, origin);
     if (url.pathname === '/exam/start' && (request.method === 'POST' || request.method === 'GET')) return handleExamStart(request, env, origin);
     if (url.pathname === '/exam/submit' && request.method === 'POST') return handleExamSubmit(request, env, origin);

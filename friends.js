@@ -1,0 +1,323 @@
+/* عالم صقر — الأصدقاء والشات (friends + chat, phase 2/3)
+   Depends on the account session from accounts.js (localStorage pf-acct-token). */
+(function () {
+  'use strict';
+  var API = 'https://saqr-ahmed.ahmedsakr5326.workers.dev';
+  var S = { data: null, tab: 'friends', chat: null, msgs: [], lastId: 0, timer: null, unread: 0, open: false, el: null };
+
+  function lang() { try { return localStorage.getItem('pf-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
+  function T(ar, en) { return lang() === 'en' ? en : ar; }
+  function token() { try { return localStorage.getItem('pf-acct-token') || ''; } catch (e) { return ''; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function api(path, opts) {
+    opts = opts || {};
+    var h = { 'content-type': 'application/json' };
+    var t = token();
+    if (t) h.Authorization = 'Bearer ' + t;
+    return fetch(API + path, { method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }); });
+  }
+  function av(pic, name, size) {
+    var s = 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 ' + size + 'px;background:#22304d';
+    return pic ? '<img src="' + esc(pic) + '" alt="" referrerpolicy="no-referrer" style="' + s + '">'
+      : '<span style="' + s + ';display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#9fb0d0">' + esc((name || '?').slice(0, 1)) + '</span>';
+  }
+  function timeOf(iso) {
+    try {
+      var d = new Date(iso.indexOf('Z') > -1 || iso.indexOf('+') > -1 ? iso : iso + 'Z');
+      return d.toLocaleTimeString(lang() === 'en' ? 'en-GB' : 'ar-EG', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  var css = ''
+    + '.pf-fr-ov{position:fixed;inset:0;background:rgba(4,8,18,.62);z-index:9500;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}'
+    + '.pf-fr{width:100%;max-width:520px;height:86vh;background:#0f1728;color:#e8eefc;border:1px solid #22304d;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;font-family:inherit}'
+    + '@media(min-width:600px){.pf-fr-ov{align-items:center}.pf-fr{height:80vh;border-radius:20px}}'
+    + '.pf-fr-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #22304d}'
+    + '.pf-fr-h b{font-size:15px;flex:1}'
+    + '.pf-fr-x{border:0;background:#1b2740;color:#e8eefc;border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}'
+    + '.pf-fr-tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid #22304d}'
+    + '.pf-fr-tab{flex:1;border:1px solid #22304d;background:#131d33;color:#a7b4d0;border-radius:999px;padding:7px 8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;position:relative}'
+    + '.pf-fr-tab.on{background:#3ea6ff;border-color:#3ea6ff;color:#04121f}'
+    + '.pf-fr-body{flex:1;overflow-y:auto;padding:8px 12px 16px}'
+    + '.pf-fr-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid rgba(34,48,77,.7);cursor:pointer}'
+    + '.pf-fr-row:hover{background:rgba(62,166,255,.07)}'
+    + '.pf-fr-nm{flex:1;min-width:0}'
+    + '.pf-fr-nm b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.pf-fr-nm span{font-size:11.5px;color:#a7b4d0}'
+    + '.pf-fr-bdg{background:#3ea6ff;color:#04121f;border-radius:999px;font-size:11px;font-weight:800;padding:2px 8px}'
+    + '.pf-fr-mini{border:1px solid #22304d;background:#1b2740;color:#e8eefc;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit}'
+    + '.pf-fr-mini.pri{background:#3ea6ff;border-color:#3ea6ff;color:#04121f;font-weight:700}'
+    + '.pf-fr-empty{color:#a7b4d0;font-size:12.5px;text-align:center;padding:28px 12px;line-height:1.9}'
+    + '.pf-fr-search{display:flex;gap:8px;padding:6px 2px 10px}'
+    + '.pf-fr-search input{flex:1;background:#0b1020;border:1px solid #22304d;border-radius:12px;color:#e8eefc;padding:9px 12px;font-size:13px;font-family:inherit}'
+    + '.pf-fr-msgs{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:8px}'
+    + '.pf-fr-m{max-width:78%;padding:8px 12px;border-radius:14px;font-size:13.5px;line-height:1.6;word-wrap:break-word;white-space:pre-wrap}'
+    + '.pf-fr-m.me{align-self:flex-start;background:#1e4d78;border-bottom-left-radius:4px}'
+    + '.pf-fr-m.them{align-self:flex-end;background:#1b2740;border-bottom-right-radius:4px}'
+    + '.pf-fr-t{font-size:10.5px;color:#8fa0c0;margin-top:3px}'
+    + '.pf-fr-comp{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #22304d;background:#0d1524}'
+    + '.pf-fr-comp input{flex:1;background:#0b1020;border:1px solid #22304d;border-radius:12px;color:#e8eefc;padding:10px 12px;font-size:13.5px;font-family:inherit}'
+    + '.pf-fr-send{background:#3ea6ff;color:#04121f;border:0;border-radius:12px;padding:0 16px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}'
+    + '.pf-fr-dot{position:absolute;top:-3px;inset-inline-end:-3px;min-width:16px;height:16px;border-radius:999px;background:#ff4d5e;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}';
+
+  function style() {
+    if (document.getElementById('pf-fr-css')) return;
+    var s = document.createElement('style'); s.id = 'pf-fr-css'; s.textContent = css; document.head.appendChild(s);
+  }
+
+  /* ---------- overlay ---------- */
+  function build() {
+    if (S.el) return S.el;
+    var ov = document.createElement('div');
+    ov.className = 'pf-fr-ov';
+    ov.innerHTML = '<div class="pf-fr"><div class="pf-fr-h"><b>' + esc(T('الأصدقاء', 'Friends')) + '</b>'
+      + '<button class="pf-fr-x" id="pf-fr-close">' + esc(T('إغلاق', 'Close')) + '</button></div>'
+      + '<div class="pf-fr-tabs" id="pf-fr-tabs"></div><div class="pf-fr-body" id="pf-fr-body"></div></div>';
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    document.body.appendChild(ov);
+    ov.querySelector('#pf-fr-close').onclick = close;
+    S.el = ov;
+    return ov;
+  }
+
+  function close() {
+    if (S.el) { S.el.remove(); S.el = null; }
+    S.open = false; S.chat = null; clearInterval(S.timer); S.timer = null;
+  }
+
+  function open() {
+    if (!token()) return;
+    style(); build(); S.open = true;
+    render();
+    load();
+    clearInterval(S.timer);
+    S.timer = setInterval(function () { S.chat ? pollChat() : load(true); }, 7000);
+  }
+
+  function load(quiet) {
+    api('/friends').then(function (r) {
+      if (!r || !r.ok) {
+        if (!quiet && r && r.err === 'off') body('<div class="pf-fr-empty">' + esc(T('الأصدقاء متوقفين مؤقتًا.', 'Friends is turned off right now.')) + '</div>');
+        return;
+      }
+      S.data = r;
+      badge(r.unread + (r.incoming || []).length);
+      if (!S.chat) render();
+    }).catch(function () {});
+  }
+
+  function render() {
+    if (!S.el) return;
+    var d = S.data || { friends: [], incoming: [], outgoing: [], unread: 0 };
+    var tabs = S.el.querySelector('#pf-fr-tabs');
+    tabs.innerHTML = ''
+      + '<button class="pf-fr-tab' + (S.tab === 'friends' ? ' on' : '') + '" data-t="friends">' + esc(T('أصدقائي', 'Friends')) + ' (' + d.friends.length + ')</button>'
+      + '<button class="pf-fr-tab' + (S.tab === 'req' ? ' on' : '') + '" data-t="req">' + esc(T('الطلبات', 'Requests'))
+      + (d.incoming.length ? '<span class="pf-fr-dot">' + d.incoming.length + '</span>' : '') + '</button>'
+      + '<button class="pf-fr-tab' + (S.tab === 'search' ? ' on' : '') + '" data-t="search">' + esc(T('بحث', 'Search')) + '</button>';
+    Array.prototype.forEach.call(tabs.querySelectorAll('.pf-fr-tab'), function (b) {
+      b.onclick = function () { S.tab = b.getAttribute('data-t'); render(); };
+    });
+    if (S.tab === 'friends') renderFriends();
+    else if (S.tab === 'req') renderReqs();
+    else renderSearch();
+  }
+
+  function body(html) { var b = S.el && S.el.querySelector('#pf-fr-body'); if (b) b.innerHTML = html; }
+
+  function renderFriends() {
+    var d = S.data || { friends: [] };
+    if (!d.friends.length) {
+      body('<div class="pf-fr-empty">' + esc(T('لسه مفيش أصدقاء. روح تبويب «بحث» ودوّر على حد بالاسم أو الإيميل وابعتله طلب.', 'No friends yet. Open the Search tab, find someone by name or email and send a request.')) + '</div>');
+      return;
+    }
+    body(d.friends.map(function (f) {
+      return '<div class="pf-fr-row" data-id="' + f.id + '">' + av(f.picture, f.name, 38)
+        + '<div class="pf-fr-nm"><b>' + esc(f.name) + '</b><span>' + esc(f.unread ? T('رسالة جديدة', 'New message') : T('افتح الشات', 'Open chat')) + '</span></div>'
+        + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '')
+        + '<button class="pf-fr-mini" data-rm="' + f.id + '">' + esc(T('حذف', 'Remove')) + '</button></div>';
+    }).join(''));
+    var b = S.el.querySelector('#pf-fr-body');
+    Array.prototype.forEach.call(b.querySelectorAll('[data-rm]'), function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        var id = +btn.getAttribute('data-rm');
+        if (!confirm(T('تحذف صديق؟', 'Remove this friend?'))) return;
+        api('/friends/remove', { method: 'POST', body: { id: id } }).then(function () { load(); });
+      };
+    });
+    Array.prototype.forEach.call(b.querySelectorAll('.pf-fr-row'), function (row) {
+      row.onclick = function () { openChat(+row.getAttribute('data-id')); };
+    });
+  }
+
+  function renderReqs() {
+    var d = S.data || { incoming: [], outgoing: [] };
+    var html = '';
+    if (d.incoming.length) {
+      html += '<div class="pf-fr-nm" style="padding:8px 4px"><b style="font-size:12.5px;color:#a7b4d0">' + esc(T('طلبات جاتلك', 'Requests to you')) + '</b></div>';
+      html += d.incoming.map(function (u) {
+        return '<div class="pf-fr-row">' + av(u.picture, u.name, 38)
+          + '<div class="pf-fr-nm"><b>' + esc(u.name) + '</b></div>'
+          + '<button class="pf-fr-mini pri" data-ac="' + u.id + '">' + esc(T('قبول', 'Accept')) + '</button>'
+          + '<button class="pf-fr-mini" data-no="' + u.id + '">' + esc(T('رفض', 'Decline')) + '</button></div>';
+      }).join('');
+    }
+    if (d.outgoing.length) {
+      html += '<div class="pf-fr-nm" style="padding:14px 4px 8px"><b style="font-size:12.5px;color:#a7b4d0">' + esc(T('طلبات بعتها ولسه مستنية', 'Requests you sent')) + '</b></div>';
+      html += d.outgoing.map(function (u) {
+        return '<div class="pf-fr-row">' + av(u.picture, u.name, 38)
+          + '<div class="pf-fr-nm"><b>' + esc(u.name) + '</b><span>' + esc(T('مستنية القبول', 'Waiting')) + '</span></div>'
+          + '<button class="pf-fr-mini" data-cn="' + u.id + '">' + esc(T('إلغاء', 'Cancel')) + '</button></div>';
+      }).join('');
+    }
+    body(html || '<div class="pf-fr-empty">' + esc(T('مفيش طلبات دلوقتي.', 'No requests right now.')) + '</div>');
+    var b = S.el.querySelector('#pf-fr-body');
+    function bind(attr, fn) {
+      Array.prototype.forEach.call(b.querySelectorAll('[' + attr + ']'), function (x) {
+        x.onclick = function (e) { e.stopPropagation(); fn(+x.getAttribute(attr)); };
+      });
+    }
+    bind('data-ac', function (id) { api('/friends/respond', { method: 'POST', body: { id: id, accept: true } }).then(function () { load(); }); });
+    bind('data-no', function (id) { api('/friends/respond', { method: 'POST', body: { id: id, accept: false } }).then(function () { load(); }); });
+    bind('data-cn', function (id) { api('/friends/remove', { method: 'POST', body: { id: id } }).then(function () { load(); }); });
+  }
+
+  function renderSearch() {
+    body('<div class="pf-fr-search"><input id="pf-fr-q" placeholder="' + esc(T('اسم أو إيميل', 'Name or email')) + '">'
+      + '<button class="pf-fr-mini pri" id="pf-fr-go">' + esc(T('دوّر', 'Search')) + '</button></div>'
+      + '<div id="pf-fr-res"><div class="pf-fr-empty">' + esc(T('اكتب حرفين على الأقل وابدأ البحث.', 'Type at least two letters to search.')) + '</div></div>');
+    var q = S.el.querySelector('#pf-fr-q');
+    var go = function () {
+      var v = (q.value || '').trim();
+      if (v.length < 2) return;
+      var res = S.el.querySelector('#pf-fr-res');
+      res.innerHTML = '<div class="pf-fr-empty">…</div>';
+      api('/friends/search?q=' + encodeURIComponent(v)).then(function (r) {
+        var items = (r && r.items) || [];
+        if (!items.length) { res.innerHTML = '<div class="pf-fr-empty">' + esc(T('مفيش نتايج. جرّب الإيميل بالكامل.', 'No matches. Try the full email.')) + '</div>'; return; }
+        res.innerHTML = items.map(function (u) {
+          return '<div class="pf-fr-row">' + av(u.picture, u.name, 38)
+            + '<div class="pf-fr-nm"><b>' + esc(u.name) + '</b></div>'
+            + '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('أضِف', 'Add')) + '</button></div>';
+        }).join('');
+        Array.prototype.forEach.call(res.querySelectorAll('[data-add]'), function (btn) {
+          btn.onclick = function () {
+            btn.disabled = true;
+            api('/friends/request', { method: 'POST', body: { id: +btn.getAttribute('data-add') } }).then(function (x) {
+              btn.textContent = (x && x.accepted) ? T('اتقبلت', 'Accepted') : T('اتبعت', 'Sent');
+              load();
+            });
+          };
+        });
+      }).catch(function () { res.innerHTML = '<div class="pf-fr-empty">' + esc(T('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')) + '</div>'; });
+    };
+    S.el.querySelector('#pf-fr-go').onclick = go;
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    setTimeout(function () { try { q.focus(); } catch (e) {} }, 50);
+  }
+
+  /* ---------- chat ---------- */
+  function openChat(id) {
+    var f = ((S.data && S.data.friends) || []).filter(function (x) { return x.id === id; })[0] || { id: id, name: '', picture: '' };
+    S.chat = f; S.msgs = []; S.lastId = 0;
+    if (S.el) S.el.querySelector('.pf-fr-tabs').style.display = 'none';
+    var b = S.el.querySelector('#pf-fr-body');
+    b.innerHTML = '<div class="pf-fr-h" style="padding:8px 0;border:0"><button class="pf-fr-x" id="pf-fr-back">↩</button>'
+      + av(f.picture, f.name, 30) + '<b style="font-size:14px">' + esc(f.name) + '</b></div>'
+      + '<div class="pf-fr-msgs" id="pf-fr-msgs"></div>'
+      + '<div class="pf-fr-comp"><input id="pf-fr-txt" maxlength="500" placeholder="' + esc(T('اكتب رسالة…', 'Write a message…')) + '">'
+      + '<button class="pf-fr-send" id="pf-fr-do">' + esc(T('إرسال', 'Send')) + '</button></div>';
+    b.style.padding = '0';
+    b.querySelector('#pf-fr-back').onclick = function () {
+      S.chat = null; clearInterval(S.timer);
+      S.timer = setInterval(function () { S.chat ? pollChat() : load(true); }, 7000);
+      if (S.el) S.el.querySelector('.pf-fr-tabs').style.display = '';
+      b.style.padding = ''; render(); load();
+    };
+    var send = function () {
+      var inp = b.querySelector('#pf-fr-txt');
+      var v = (inp.value || '').trim();
+      if (!v) return;
+      inp.value = '';
+      api('/chat', { method: 'POST', body: { to: S.chat.id, body: v } }).then(function (r) {
+        if (r && r.ok && r.item) { S.msgs.push(r.item); S.lastId = Math.max(S.lastId, r.item.id); paintMsgs(); }
+      });
+    };
+    b.querySelector('#pf-fr-do').onclick = send;
+    b.querySelector('#pf-fr-txt').addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+    fetchMsgs();
+  }
+
+  function fetchMsgs() {
+    if (!S.chat) return;
+    api('/chat?with=' + S.chat.id + '&after=' + S.lastId).then(function (r) {
+      if (!r || !r.ok) return;
+      (r.items || []).forEach(function (m) { S.msgs.push(m); S.lastId = Math.max(S.lastId, m.id); });
+      paintMsgs();
+      if (r.items && r.items.length) load(true);
+    }).catch(function () {});
+  }
+  function pollChat() { fetchMsgs(); }
+
+  function paintMsgs() {
+    var box = S.el && S.el.querySelector('#pf-fr-msgs');
+    if (!box) return;
+    if (!S.msgs.length) {
+      box.innerHTML = '<div class="pf-fr-empty">' + esc(T('لسه مفيش رسايل. ابدأ إنت الكلام 🙂', 'No messages yet. Say hello 🙂')) + '</div>';
+      return;
+    }
+    var me = null;
+    box.innerHTML = S.msgs.map(function (m) {
+      var mine = m.mine === true || (S.me && m.sender === S.me) || m.sender !== S.chat.id;
+      return '<div class="pf-fr-m ' + (mine ? 'me' : 'them') + '">' + esc(m.body)
+        + '<div class="pf-fr-t">' + esc(timeOf(m.created_at || '')) + '</div></div>';
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  /* ---------- badge on the account chip ---------- */
+  function badge(n) {
+    S.unread = n || 0;
+    var chip = document.querySelector('.pf-acct-btn');
+    if (!chip) return;
+    var dot = chip.querySelector('.pf-fr-chipdot');
+    if (!S.unread) { if (dot) dot.remove(); return; }
+    if (!dot) {
+      dot = document.createElement('span');
+      dot.className = 'pf-fr-chipdot';
+      dot.style.cssText = 'position:absolute;top:-4px;inset-inline-end:-4px;min-width:16px;height:16px;border-radius:999px;background:#ff4d5e;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px';
+      chip.style.position = 'relative';
+      chip.appendChild(dot);
+    }
+    dot.textContent = S.unread > 9 ? '9+' : S.unread;
+  }
+
+  /* ---------- add the entry point to the account panel ---------- */
+  function injectButton() {
+    var panel = document.querySelector('.pf-acct-panel');
+    if (!panel || panel.querySelector('#pf-fr-open')) return;
+    var b = document.createElement('button');
+    b.id = 'pf-fr-open';
+    b.className = 'pf-acct-out';
+    b.textContent = T('الأصدقاء والشات', 'Friends and chat');
+    b.onclick = function () { open(); };
+    var out = panel.querySelector('#pf-acct-out');
+    if (out && out.parentNode) out.parentNode.insertBefore(b, out);
+    else panel.appendChild(b);
+  }
+
+  function boot() {
+    style();
+    new MutationObserver(function () { injectButton(); }).observe(document.body, { childList: true, subtree: true });
+    setInterval(injectButton, 3000);
+    // light background check for the badge
+    setInterval(function () { if (token() && !S.open) load(true); }, 60000);
+    if (token()) setTimeout(function () { load(true); }, 3000);
+    window.pfFriends = { open: open, close: close, refresh: function () { load(); } };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
