@@ -51,7 +51,7 @@
     + '.pf-fr-empty{color:#a7b4d0;font-size:12.5px;text-align:center;padding:28px 12px;line-height:1.9}'
     + '.pf-fr-search{display:flex;gap:8px;padding:6px 2px 10px}'
     + '.pf-fr-search input{flex:1;background:#0b1020;border:1px solid #22304d;border-radius:12px;color:#e8eefc;padding:9px 12px;font-size:13px;font-family:inherit}'
-    + '.pf-fr-msgs{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:8px}'
+    + '.pf-fr-msgs{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:8px}'
     + '.pf-fr-m{max-width:78%;padding:8px 12px;border-radius:14px;font-size:13.5px;line-height:1.6;word-wrap:break-word;white-space:pre-wrap}'
     + '.pf-fr-m.me{align-self:flex-start;background:#1e4d78;border-bottom-left-radius:4px}'
     + '.pf-fr-m.them{align-self:flex-end;background:#1b2740;border-bottom-right-radius:4px}'
@@ -230,11 +230,16 @@
       + '<div class="pf-fr-comp"><input id="pf-fr-txt" maxlength="500" placeholder="' + esc(T('اكتب رسالة…', 'Write a message…')) + '">'
       + '<button class="pf-fr-send" id="pf-fr-do">' + esc(T('إرسال', 'Send')) + '</button></div>';
     b.style.padding = '0';
+    b.style.display = 'flex';
+    b.style.flexDirection = 'column';
     b.querySelector('#pf-fr-back').onclick = function () {
       S.chat = null; clearInterval(S.timer);
       S.timer = setInterval(function () { S.chat ? pollChat() : load(true); }, 7000);
       if (S.el) S.el.querySelector('.pf-fr-tabs').style.display = '';
-      b.style.padding = ''; render(); load();
+      b.style.padding = '';
+      b.style.display = '';
+      b.style.flexDirection = '';
+      render(); load();
     };
     var send = function () {
       var inp = b.querySelector('#pf-fr-txt');
