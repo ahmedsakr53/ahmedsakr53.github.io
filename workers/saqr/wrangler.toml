@@ -6,7 +6,14 @@ compatibility_date = "2026-11-25"
 [vars]
 # MODEL = "gemini-2.5-flash"   # optional override
 # Secret (never commit): wrangler secret put GEMINI_API_KEY
+GOOGLE_CLIENT_ID = "1067455892861-s763onpn6qms6tsdq39k7f3h6lqgfrg0.apps.googleusercontent.com"
 
 [[kv_namespaces]]
 binding = "SAQR_CHATS"
 id = "3ef20d2782064b29a1ec69634167aa33"
+
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sakr-world-db"
+database_id = "79a74c59-07d2-4b5e-8210-539fb8221714"

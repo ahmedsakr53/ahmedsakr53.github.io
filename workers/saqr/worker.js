@@ -110,8 +110,8 @@ function corsHeaders(origin) {
   const allowed = ALLOWED_ORIGINS.some((o) => origin && origin.startsWith(o));
   return {
     'Access-Control-Allow-Origin': allowed ? origin : ALLOWED_ORIGINS[0],
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Vary': 'Origin',
   };
 }
@@ -1186,6 +1186,7 @@ async function handleProjectsConfig(env, origin) {
 async function handleAdminApi(request, env, ctx, url) {
   if (!env.ADMIN_PASSWORD) return new Response('Not found', { status: 404 });
   if (!(await isAdmin(request, env))) return Response.json({ ok: false, error: 'auth' }, { status: 401 });
+  if (url.pathname === '/admin/api/accounts' && request.method === 'GET') return handleAdminAccounts(env, '');
 
   if (url.pathname === '/admin/api/features' && request.method === 'GET') {
     return Response.json({ ok: true, features: await featRaw(env) });
@@ -2565,6 +2566,236 @@ async function handleGamesScore(request, env, origin) {
   return examJson({ ok: true }, origin);
 }
 
+// ===== v248: Google sign-in accounts (D1) =====
+// Verified server-side: the browser sends the Google ID token (credential) it gets from
+// Google Identity Services; this worker checks the RS256 signature against Google's JWKS,
+// then issues its own HMAC session token. Needs: DB (D1 binding), GOOGLE_CLIENT_ID (var),
+// SESSION_SECRET (secret).
+
+const GJWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
+let gJwks = null, gJwksAt = 0;
+
+function b64uToBytes(s) {
+  s = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function b64uFromBytes(buf) {
+  const b = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64uFromStr(str) { return b64uFromBytes(new TextEncoder().encode(str)); }
+
+async function googleKeys(fresh) {
+  if (!fresh && gJwks && Date.now() - gJwksAt < 3600000) return gJwks;
+  const r = await fetch(GJWKS_URL, { cf: { cacheTtl: 3600 } });
+  if (!r.ok) throw new Error('jwks');
+  const j = await r.json();
+  gJwks = (j && j.keys) || [];
+  gJwksAt = Date.now();
+  return gJwks;
+}
+
+async function verifyGoogleIdToken(idToken, clientId) {
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3) return null;
+  let header, payload;
+  try {
+    header = JSON.parse(new TextDecoder().decode(b64uToBytes(parts[0])));
+    payload = JSON.parse(new TextDecoder().decode(b64uToBytes(parts[1])));
+  } catch (e) { return null; }
+  if (!header || header.alg !== 'RS256') return null;
+  let keys = await googleKeys(false);
+  let jwk = keys.find((k) => k.kid === header.kid);
+  if (!jwk) { keys = await googleKeys(true); jwk = keys.find((k) => k.kid === header.kid); }
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey(
+    'jwk',
+    { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: 'RS256', ext: true },
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['verify']
+  );
+  const ok = await crypto.subtle.verify(
+    'RSASSA-PKCS1-v1_5',
+    key,
+    b64uToBytes(parts[2]),
+    new TextEncoder().encode(parts[0] + '.' + parts[1])
+  );
+  if (!ok) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (!(payload.exp > now)) return null;
+  if (payload.iat && payload.iat > now + 300) return null;
+  if (payload.iss !== 'https://accounts.google.com' && payload.iss !== 'accounts.google.com') return null;
+  if (payload.aud !== clientId) return null;
+  if (!payload.sub) return null;
+  return payload;
+}
+
+async function sessionKey(env) {
+  if (!env.SESSION_SECRET) throw new Error('nosecret');
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+async function issueSession(env, uid) {
+  const payload = b64uFromStr(JSON.stringify({ u: uid, exp: Math.floor(Date.now() / 1000) + 15552000 })); // 180 days
+  const key = await sessionKey(env);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  return payload + '.' + b64uFromBytes(sig);
+}
+async function readSession(env, request) {
+  const h = request.headers.get('Authorization') || '';
+  const tok = h.replace(/^Bearer\s+/i, '').trim();
+  if (!tok) return null;
+  const parts = tok.split('.');
+  if (parts.length !== 2) return null;
+  try {
+    const key = await sessionKey(env);
+    const ok = await crypto.subtle.verify('HMAC', key, b64uToBytes(parts[1]), new TextEncoder().encode(parts[0]));
+    if (!ok) return null;
+    const p = JSON.parse(new TextDecoder().decode(b64uToBytes(parts[0])));
+    if (!p || !p.u || !(p.exp > Math.floor(Date.now() / 1000))) return null;
+    return p.u;
+  } catch (e) { return null; }
+}
+
+function acctDayKey() { return new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10); }
+function acctCleanName(s) {
+  const t = String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  return t.length >= 2 ? t : '';
+}
+function acctSafePic(s) {
+  const t = String(s || '').trim();
+  return /^https:\/\/[a-z0-9.-]+\//i.test(t) && t.length < 500 ? t : '';
+}
+function acctPoints(days, step) {
+  const a = days.slice().sort();
+  let pts = 0, run = 0, prev = 0;
+  for (let i = 0; i < a.length; i++) {
+    const t = Date.parse(a[i] + 'T00:00:00Z');
+    if (!t) continue;
+    run = prev && (t - prev) === 86400000 ? run + 1 : 1;
+    pts += run % 7 === 0 ? 20 : step;
+    prev = t;
+  }
+  return pts;
+}
+function acctStreak(days) {
+  const set = new Set(days);
+  const today = acctDayKey();
+  const y = new Date(Date.parse(today + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  let cur = set.has(today) ? today : set.has(y) ? y : null;
+  let n = 0;
+  while (cur && set.has(cur)) {
+    n++;
+    cur = new Date(Date.parse(cur + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  }
+  return n;
+}
+function acctDayOk(d) { return typeof d === 'string' && /^20[2-9][0-9]-\d\d-\d\d$/.test(d); }
+
+async function acctDays(env, uid) {
+  const r = await env.DB.prepare('SELECT day FROM user_days WHERE user_id = ?1 ORDER BY day').bind(uid).all();
+  return ((r && r.results) || []).map((x) => x.day);
+}
+async function acctUser(env, uid) {
+  const r = await env.DB.prepare('SELECT id, email, name, picture, points, streak, created_at FROM users WHERE id = ?1').bind(uid).first();
+  return r || null;
+}
+function acctJson(obj, origin, status) {
+  return Response.json(obj, { status: status || 200, headers: corsHeaders(origin) });
+}
+
+async function handleGoogleAuth(request, env, origin) {
+  if (!env.DB) return acctJson({ ok: false, err: 'db' }, origin, 503);
+  if (!env.GOOGLE_CLIENT_ID || !env.SESSION_SECRET) return acctJson({ ok: false, err: 'setup' }, origin, 503);
+  if (!ckRate(request.headers.get('CF-Connecting-IP') || 'unknown', 20)) return acctJson({ ok: false, err: 'rate' }, origin, 429);
+  let b;
+  try { b = await request.json(); } catch (e) { return acctJson({ ok: false, err: 'bad' }, origin, 400); }
+  let p;
+  try { p = await verifyGoogleIdToken(b && b.credential, env.GOOGLE_CLIENT_ID); } catch (e) { p = null; }
+  if (!p) return acctJson({ ok: false, err: 'token' }, origin, 401);
+
+  const now = new Date().toISOString();
+  const name = acctCleanName(p.name) || acctCleanName(String(p.email || '').split('@')[0]) || 'Player';
+  const pic = acctSafePic(p.picture);
+  const email = String(p.email || '').toLowerCase().slice(0, 160);
+  let row = await env.DB.prepare('SELECT id FROM users WHERE sub = ?1').bind(p.sub).first();
+  if (!row) {
+    await env.DB.prepare(
+      'INSERT INTO users (sub, email, name, picture, points, streak, created_at, updated_at, last_seen) VALUES (?1, ?2, ?3, ?4, 0, 0, ?5, ?5, ?5)'
+    ).bind(p.sub, email, name, pic, now).run();
+    row = await env.DB.prepare('SELECT id FROM users WHERE sub = ?1').bind(p.sub).first();
+  } else {
+    await env.DB.prepare('UPDATE users SET email = ?2, last_seen = ?3, picture = CASE WHEN ?4 = \'\' THEN picture ELSE ?4 END WHERE id = ?1')
+      .bind(row.id, email, now, pic).run();
+  }
+  if (!row) return acctJson({ ok: false, err: 'db' }, origin, 503);
+  const user = await acctUser(env, row.id);
+  const days = await acctDays(env, row.id);
+  const token = await issueSession(env, row.id);
+  return acctJson({ ok: true, token, user: Object.assign({}, user, { days }) }, origin);
+}
+
+async function handleMe(request, env, origin, url) {
+  if (!env.DB) return acctJson({ ok: false, err: 'db' }, origin, 503);
+  const uid = await readSession(env, request);
+  if (!uid) return acctJson({ ok: false, err: 'auth' }, origin, 401);
+
+  if (url.pathname === '/me' && request.method === 'GET') {
+    const user = await acctUser(env, uid);
+    if (!user) return acctJson({ ok: false, err: 'auth' }, origin, 401);
+    const days = await acctDays(env, uid);
+    return acctJson({ ok: true, user: Object.assign({}, user, { days }) }, origin);
+  }
+
+  if (url.pathname === '/me/profile' && request.method === 'POST') {
+    let b;
+    try { b = await request.json(); } catch (e) { return acctJson({ ok: false, err: 'bad' }, origin, 400); }
+    const name = acctCleanName(b && b.name);
+    if (!name) return acctJson({ ok: false, err: 'name' }, origin, 400);
+    await env.DB.prepare('UPDATE users SET name = ?2, updated_at = ?3 WHERE id = ?1').bind(uid, name, new Date().toISOString()).run();
+    const user = await acctUser(env, uid);
+    return acctJson({ ok: true, user }, origin);
+  }
+
+  if (url.pathname === '/me/sync' && request.method === 'POST') {
+    let b;
+    try { b = await request.json(); } catch (e) { return acctJson({ ok: false, err: 'bad' }, origin, 400); }
+    const incoming = (Array.isArray(b && b.days) ? b.days : []).filter(acctDayOk).slice(0, 800);
+    const now = new Date().toISOString();
+    const stmts = incoming.map((d) =>
+      env.DB.prepare('INSERT OR IGNORE INTO user_days (user_id, day) VALUES (?1, ?2)').bind(uid, d)
+    );
+    if (stmts.length) await env.DB.batch(stmts);
+    const days = await acctDays(env, uid);
+    const points = acctPoints(days, 5);
+    const streak = acctStreak(days);
+    await env.DB.prepare('UPDATE users SET points = ?2, streak = ?3, updated_at = ?4, last_seen = ?4 WHERE id = ?1')
+      .bind(uid, points, streak, now).run();
+    return acctJson({ ok: true, points, streak, days }, origin);
+  }
+
+  return acctJson({ ok: false, err: 'notfound' }, origin, 404);
+}
+
+async function handleAdminAccounts(env, origin) {
+  if (!env.DB) return acctJson({ ok: false, err: 'db' }, origin, 503);
+  const total = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
+  const r = await env.DB.prepare(
+    'SELECT id, name, email, picture, points, streak, created_at, last_seen FROM users ORDER BY id DESC LIMIT 200'
+  ).all();
+  return Response.json(
+    { ok: true, count: (total && total.n) || 0, items: (r && r.results) || [] },
+    { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }
+  );
+}
+// ===== end accounts =====
+
 export default {
   async fetch(request, env0, ctx) {
     const env = Object.assign({}, env0, { SAQR_CHATS: safeKV(env0.SAQR_CHATS), RAW_KV: env0.SAQR_CHATS });
@@ -2574,6 +2805,8 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
+    if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
+    if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);
     if (url.pathname === '/chat/status') return handleStatus(env, origin);
     if (url.pathname === '/exam/start' && (request.method === 'POST' || request.method === 'GET')) return handleExamStart(request, env, origin);
     if (url.pathname === '/exam/submit' && request.method === 'POST') return handleExamSubmit(request, env, origin);
