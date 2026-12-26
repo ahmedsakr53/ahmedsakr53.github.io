@@ -26,7 +26,9 @@
     + '.pf-gate p{color:#a7b4d0;font-size:13px;line-height:1.9;margin:0 0 16px}'
     + '.pf-gate button{background:#3ea6ff;color:#04121f;border:0;border-radius:14px;padding:12px 20px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}'
     + '.pf-gate .pf-gate-note{font-size:11.5px;color:#7f8da8;margin-top:12px}'
-    + '.pf-hero-btn{display:inline-flex;align-items:center;gap:8px}'
+    + '.pf-hero-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:104px;height:104px;padding:10px;border-radius:20px;text-decoration:none;font-weight:800;font-size:14px;line-height:1.2;box-shadow:0 10px 30px rgba(62,166,255,.25);flex:0 0 auto}'
+    + '.pf-hero-btn svg{width:26px;height:26px}'
+    + '@media (max-width:360px){.pf-hero-btn{min-width:92px;height:92px;font-size:13px}}'
     + '.pf-hero-btn svg{width:18px;height:18px;fill:currentColor}';
 
   function style() {
@@ -114,9 +116,15 @@
     var b = document.createElement('a');
     b.id = 'pf-com-btn';
     b.href = '#/community';
-    b.className = (target.className || '') + ' pf-hero-btn';
+    b.className = 'pf-hero-btn';
+    b.style.background = 'linear-gradient(135deg,#3ea6ff,#7ee787)';
+    b.style.color = '#04121f';
+    b.style.marginInlineStart = '10px';
     b.innerHTML = ICON + '<span>' + esc(T('المجتمع', 'Community')) + '</span>';
-    b.style.marginInlineStart = '8px';
+    row.style.display = 'flex';
+    row.style.alignItems = 'center';
+    row.style.gap = '10px';
+    row.style.flexWrap = 'wrap';
     row.appendChild(b);
   }
 
