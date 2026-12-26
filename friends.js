@@ -161,10 +161,11 @@
     }).catch(function () {});
   }
 
-  function render() {
+  function paintTabs() {
     if (!S.el) return;
     var d = S.data || { friends: [], incoming: [], outgoing: [], unread: 0 };
     var tabs = S.el.querySelector('#pf-fr-tabs');
+    if (!tabs) return;
     tabs.innerHTML = ''
       + '<button class="pf-fr-tab' + (S.tab === 'friends' ? ' on' : '') + '" data-t="friends">' + esc(T('أصدقائي', 'Friends')) + ' (' + d.friends.length + ')</button>'
       + '<button class="pf-fr-tab' + (S.tab === 'req' ? ' on' : '') + '" data-t="req">' + esc(T('الطلبات', 'Requests'))
@@ -173,6 +174,13 @@
     Array.prototype.forEach.call(tabs.querySelectorAll('.pf-fr-tab'), function (b) {
       b.onclick = function () { S.tab = b.getAttribute('data-t'); render(); };
     });
+  }
+
+  function render() {
+    if (!S.el) return;
+    paintTabs();
+    // a background refresh must never rebuild the search panel under the user's fingers
+    if (S.tab === 'search' && S.el.querySelector('#pf-fr-q')) return;
     if (S.tab === 'friends') renderFriends();
     else if (S.tab === 'req') renderReqs();
     else renderSearch();
@@ -190,7 +198,7 @@
       var last = f.last ? ((f.last.mine ? T('إنت: ', 'You: ') : '') + f.last.body) : T('ابدأ الكلام', 'Say hello');
       var t = f.last ? timeOf(f.last.created_at) : '';
       return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 48)
-        + '<div class="pf-fr-nm"><b>' + esc(f.name) + ownerMark(false) + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
+        + '<div class="pf-fr-nm"><b>' + esc(f.name) + (f.owner ? ownerMark(false) : '') + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
         + '<div class="pf-fr-meta">' + (t ? '<i>' + esc(t) + '</i>' : '') + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '') + '</div>'
         + '<button class="pf-fr-mini pf-fr-del" data-rm="' + f.id + '">×</button></div>';
     }).join(''));
@@ -246,16 +254,22 @@
   }
 
   function renderSearch() {
+    var st = S.search || (S.search = { q: '', live: '', res: '', sug: false, sugHtml: '' });
     body('<div class="pf-fr-search"><input id="pf-fr-q" autocomplete="off" placeholder="' + esc(T('اسم أو إيميل', 'Name or email')) + '">'
       + '<button class="pf-fr-mini pri" id="pf-fr-go">' + esc(T('دوّر', 'Search')) + '</button></div>'
-      + '<div id="pf-fr-sug"></div>'
-      + '<div style="margin:10px 2px 4px"><button class="pf-fr-mini" id="pf-fr-sugg">' + esc(T('اقتراحات لناس تضيفهم', 'People you can add')) + '</button></div>'
+      + '<div id="pf-fr-live"></div>'
+      + '<div style="margin:10px 2px 4px"><button class="pf-fr-mini" id="pf-fr-sugg" aria-expanded="' + (st.sug ? 'true' : 'false') + '">' + esc(T('اقتراحات لناس تضيفهم', 'People you can add')) + '</button></div>'
       + '<div id="pf-fr-slist" style="display:none"></div>'
-      + '<div id="pf-fr-res"><div class="pf-fr-empty">' + esc(T('اكتب حرفين على الأقل وهتظهرلك الاقتراحات تحت.', 'Type at least two letters and suggestions appear below.')) + '</div></div>');
+      + '<div id="pf-fr-res"></div>');
     var q = S.el.querySelector('#pf-fr-q');
-    var sug = S.el.querySelector('#pf-fr-sug');
+    var live = S.el.querySelector('#pf-fr-live');
     var res = S.el.querySelector('#pf-fr-res');
-    var tmr = null, seq = 0;
+    var sl = S.el.querySelector('#pf-fr-slist');
+    var sb = S.el.querySelector('#pf-fr-sugg');
+    var tmr = null, seqLive = 0, seqRes = 0;
+    var HINT = '<div class="pf-fr-empty">' + esc(T('اكتب حرفين على الأقل وهتظهرلك الاقتراحات تحت.', 'Type at least two letters and suggestions appear below.')) + '</div>';
+    var NONE = '<div class="pf-fr-empty">' + esc(T('مفيش حد بالاسم أو الإيميل ده. جرّب تكتب الإيميل كامل.', 'Nobody matches that name or email. Try the full email.')) + '</div>';
+    var ERR = '<div class="pf-fr-empty">' + esc(T('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')) + '</div>';
 
     function label(u) {
       if (u.rel === 'friend') return T('صديق بالفعل', 'Already friends');
@@ -266,17 +280,19 @@
     function rowHtml(u) {
       var lb = label(u);
       return '<div class="pf-fr-row" data-pick="' + u.id + '" data-rel="' + (u.rel || '') + '">' + av(u.picture, u.name, 34)
-        + '<div class="pf-fr-nm"><b>' + esc(u.name) + ownerMark(false) + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
+        + '<div class="pf-fr-nm"><b>' + esc(u.name) + (u.owner ? ownerMark(false) : '') + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
         + (u.rel ? '<span class="pf-fr-bdg" style="background:#1b2740;color:#a7b4d0">' + (u.rel === 'friend' ? '💬' : '…') + '</span>'
           : '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('أضِف', 'Add')) + '</button>') + '</div>';
     }
     function bind(scope) {
+      if (!scope) return;
       Array.prototype.forEach.call(scope.querySelectorAll('[data-add]'), function (btn) {
         btn.onclick = function (e) {
           e.stopPropagation();
           btn.disabled = true;
           api('/friends/request', { method: 'POST', body: { id: +btn.getAttribute('data-add') } }).then(function (x) {
             btn.textContent = (x && x.accepted) ? T('اتقبلت', 'Accepted') : T('اتبعت', 'Sent');
+            st.sugHtml = '';
             load();
           });
         };
@@ -288,55 +304,69 @@
     function pick(id, rel) {
       if (rel === 'friend') return openChat(id);
       if (rel === 'in') {
-        api('/friends/respond', { method: 'POST', body: { id: id, accept: true } }).then(function () { load(); openChat(id); });
+        api('/friends/respond', { method: 'POST', body: { id: id, accept: true } }).then(function () { st.live = ''; st.res = ''; load(); openChat(id); });
         return;
       }
       if (rel === 'out') return;
       api('/friends/request', { method: 'POST', body: { id: id } }).then(function (x) {
+        st.sugHtml = ''; st.live = ''; st.res = '';
         load();
         if (x && x.accepted) openChat(id);
-        else { sug.innerHTML = '<div class="pf-fr-empty">' + esc(T('اتبعتله طلب صداقة ✓', 'Friend request sent ✓')) + '</div>'; }
+        else { res.innerHTML = '<div class="pf-fr-empty">' + esc(T('اتبعتله طلب صداقة ✓', 'Friend request sent ✓')) + '</div>'; st.res = res.innerHTML; }
       });
     }
-    function run(v, live) {
+    function run(v, target) {
       v = (v || '').trim();
-      var target = live ? sug : res;
-      if (v.length < 2) { target.innerHTML = ''; return; }
-      var my = ++seq;
+      var isLive = target === live;
+      if (v.length < 2) { target.innerHTML = ''; if (isLive) st.live = ''; else st.res = HINT; return; }
+      var my = isLive ? ++seqLive : ++seqRes;
       api('/friends/search?q=' + encodeURIComponent(v)).then(function (r) {
-        if (my !== seq) return;
+        if (isLive ? my !== seqLive : my !== seqRes) return;
         var items = (r && r.items) || [];
-        if (!items.length) {
-          target.innerHTML = '<div class="pf-fr-empty">' + esc(T('مفيش حد بالاسم أو الإيميل ده. جرّب تكتب الإيميل كامل.', 'Nobody matches that name or email. Try the full email.')) + '</div>';
-          return;
-        }
-        target.innerHTML = items.slice(0, 6).map(rowHtml).join('');
+        var html = items.length ? items.slice(0, 6).map(rowHtml).join('') : NONE;
+        target.innerHTML = html;
+        if (isLive) st.live = html; else st.res = html;
         bind(target);
-      }).catch(function () { target.innerHTML = '<div class="pf-fr-empty">' + esc(T('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')) + '</div>'; });
+      }).catch(function () {
+        target.innerHTML = ERR;
+        if (isLive) st.live = ERR; else st.res = ERR;
+      });
     }
+
+    // restore what the visitor already had, so a background refresh or a tab switch never wipes it
+    q.value = st.q || '';
+    live.innerHTML = st.live || '';
+    res.innerHTML = st.res || HINT;
+    sl.innerHTML = st.sugHtml || '';
+    sl.style.display = st.sug ? '' : 'none';
+    if (st.sug && st.sugHtml) bind(sl);
+    bind(live); bind(res);
+
     q.addEventListener('input', function () {
+      st.q = q.value;
       clearTimeout(tmr);
-      tmr = setTimeout(function () { run(q.value, true); }, 320);
+      tmr = setTimeout(function () { run(q.value, live); }, 320);
     });
-    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(tmr); run(q.value, false); } });
-    S.el.querySelector('#pf-fr-go').onclick = function () { clearTimeout(tmr); run(q.value, false); };
-    var sb = S.el.querySelector('#pf-fr-sugg');
-    var sl = S.el.querySelector('#pf-fr-slist');
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(tmr); run(q.value, res); } });
+    S.el.querySelector('#pf-fr-go').onclick = function () { clearTimeout(tmr); run(q.value, res); };
+
     sb.onclick = function () {
-      if (sl.style.display === 'none' && sl.innerHTML) { sl.style.display = ''; return; }
-      sl.style.display = '';
+      st.sug = !st.sug;
+      sb.setAttribute('aria-expanded', st.sug ? 'true' : 'false');
+      sl.style.display = st.sug ? '' : 'none';
+      if (!st.sug) return;
+      if (st.sugHtml) { sl.innerHTML = st.sugHtml; bind(sl); return; }
       sl.innerHTML = '<div class="pf-fr-empty">…</div>';
       api('/friends/suggest').then(function (r) {
         var items = (r && r.items) || [];
-        if (!items.length) {
-          sl.innerHTML = '<div class="pf-fr-empty">' + esc(T('مفيش حد جديد تضيفه دلوقتي.', 'Nobody new to add right now.')) + '</div>';
-          return;
-        }
-        sl.innerHTML = items.map(rowHtml).join('');
-        bind(sl);
-      }).catch(function () { sl.innerHTML = ''; });
+        st.sugHtml = items.length ? items.map(rowHtml).join('')
+          : '<div class="pf-fr-empty">' + esc(T('مفيش حد جديد تضيفه دلوقتي.', 'Nobody new to add right now.')) + '</div>';
+        if (!st.sug) return;
+        sl.innerHTML = st.sugHtml;
+        if (items.length) bind(sl);
+      }).catch(function () { if (st.sug) { sl.innerHTML = ERR; } });
     };
-    setTimeout(function () { try { q.focus(); } catch (e) {} }, 60);
+    setTimeout(function () { try { if (document.activeElement !== q) q.focus(); } catch (e) {} }, 60);
   }
 
   /* ---------- chat ---------- */
@@ -346,7 +376,7 @@
     if (S.el) S.el.querySelector('.pf-fr-tabs').style.display = 'none';
     var b = S.el.querySelector('#pf-fr-body');
     b.innerHTML = '<div class="pf-chat-h"><button class="pf-chat-back" id="pf-fr-back" aria-label="back">‹</button>'
-      + av(f.picture, f.name, 34) + '<div class="pf-chat-who"><b>' + esc(f.name) + ownerMark(false) + '</b>'
+      + av(f.picture, f.name, 34) + '<div class="pf-chat-who"><b>' + esc(f.name) + (f.owner ? ownerMark(false) : '') + '</b>'
       + '<span>' + esc(T('متصل غالبًا', 'usually replies')) + '</span></div></div>'
       + '<div class="pf-fr-msgs" id="pf-fr-msgs"></div>'
       + '<div class="pf-chat-comp"><div class="pf-chat-bar"><input id="pf-fr-txt" maxlength="500" placeholder="' + esc(T('اكتب رسالة…', 'Aa')) + '">'

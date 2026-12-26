@@ -60,6 +60,7 @@
   function leave() {
     if (window.pfFriends && window.pfFriends.detach) { try { window.pfFriends.detach(); } catch (e) {} }
     if (S.page) { S.page.remove(); S.page = null; }
+    fitEl = null;
     if (location.hash.indexOf('#/community') === 0) {
       history.replaceState(null, '', location.pathname + location.search);
     }
@@ -77,14 +78,35 @@
     };
   }
 
+  var fitEl = null;
+  function fitHost(host) {
+    if (!host) return;
+    fitEl = host;
+    var vv = window.visualViewport;
+    var vh = vv ? vv.height : window.innerHeight;
+    var top = host.getBoundingClientRect().top - (vv ? vv.offsetTop : 0);
+    var h = Math.round(vh - top - 12);
+    if (h < 320) h = 320;
+    host.style.height = h + 'px';
+  }
+  function watchFit() {
+    if (!window.visualViewport || watchFit.on) return;
+    watchFit.on = true;
+    var go = function () { if (fitEl && document.body.contains(fitEl)) fitHost(fitEl); };
+    window.visualViewport.addEventListener('resize', go);
+    window.visualViewport.addEventListener('scroll', go);
+  }
+
   function mountFriends(body) {
     if (!window.pfFriends || !window.pfFriends.attach) return false;
     var host = document.createElement('div');
-    host.style.cssText = 'display:flex;flex-direction:column;min-height:60vh;background:#0f1728;border:1px solid #22304d;border-radius:18px;overflow:hidden';
-    host.innerHTML = '<div class="pf-fr-tabs" id="pf-fr-tabs" style="display:flex"></div><div class="pf-fr-body" id="pf-fr-body" style="flex:1;overflow:visible;padding:8px 12px 14px"></div>';
+    host.style.cssText = 'display:flex;flex-direction:column;height:calc(100dvh - 160px);min-height:340px;background:#0f1728;border:1px solid #22304d;border-radius:18px;overflow:hidden';
+    host.innerHTML = '<div class="pf-fr-tabs" id="pf-fr-tabs" style="display:flex"></div><div class="pf-fr-body" id="pf-fr-body" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 12px 14px"></div>';
     body.innerHTML = '';
     body.appendChild(host);
+    fitHost(host);
     try { window.pfFriends.attach(host); } catch (e) { return false; }
+    watchFit();
     return true;
   }
 
