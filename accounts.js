@@ -46,9 +46,10 @@
     + '@keyframes pf-glow{0%,100%{box-shadow:0 0 0 0 rgba(62,166,255,.55)}55%{box-shadow:0 0 0 9px rgba(62,166,255,0)}}'
     + '@media (prefers-reduced-motion: reduce){.pf-acct-btn.pf-pulse{animation:none}}'
     + '.pf-acct-av{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid #22304d;background:#22304d}'
+    + '.pf-acct-x{border:0;background:#1b2740;color:#e8eefc;border-radius:10px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}'
     + '.pf-acct-own{font-size:12px;line-height:1}'
     + '.pf-acct-g{width:16px;height:16px;border-radius:50%;background:#fff;color:#4285f4;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px}'
-    + '.pf-acct-panel{position:fixed;top:56px;left:10px;right:auto;width:290px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9600}'
+    + '.pf-acct-panel{position:fixed;top:56px;left:10px;right:auto;display:block;width:290px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9600}'
     + '.pf-acct-panel h4{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}'
     + '.pf-acct-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#a7b4d0;margin:6px 0}'
     + '.pf-acct-row b{color:#e8eefc;font-size:14px}'
@@ -99,26 +100,49 @@
       inner = '<button type="button" class="pf-acct-btn' + (state.busy ? '' : ' pf-pulse') + '" id="pf-acct-open">'
         + '<span class="pf-acct-g">G</span><span class="pf-acct-lbl">' + esc(T('دخول', 'Sign in')) + '</span></button>';
       box.innerHTML = inner;
-      box.querySelector('#pf-acct-open').onclick = function () { toggle(true); };
-      if (state.open) box.insertAdjacentHTML('beforeend', signInPanel());
+      var b2 = box.querySelector('#pf-acct-open');
+      if (b2) b2.onclick = function (e) { e.preventDefault(); e.stopPropagation(); toggle(true); };
+      paintPanel(null, '');
       return;
     }
     var av = u.picture ? '<img class="pf-acct-av" src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span class="pf-acct-av"></span>';
     inner = '<button type="button" class="pf-acct-btn" id="pf-acct-open">' + av + '<span class="pf-acct-nm">' + esc(String(u.name || '').slice(0, 14)) + '</span>' + (u.owner ? '<span class="pf-acct-own" title="owner">👑</span>' : '') + '</button>';
-    if (state.open) inner += panel(u, av);
     box.innerHTML = inner;
-    box.querySelector('#pf-acct-open').onclick = function () { toggle(!state.open); };
-    if (state.open) {
-      var f = box.querySelector('#pf-acct-form');
-      if (f) f.onsubmit = function (e) { e.preventDefault(); saveName(); };
-      var ou = box.querySelector('#pf-acct-out');
-      if (ou) ou.onclick = signOut;
+    var chipBtn = box.querySelector('#pf-acct-open');
+    if (chipBtn) chipBtn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); toggle(!state.open); };
+    paintPanel(u, av);
+  }
+
+
+  var panelEl = null;
+  function paintPanel(u, av) {
+    if (!state.open || !u) { if (panelEl) { panelEl.remove(); panelEl = null; } if (state.open && !u) return; }
+    if (!state.open) { if (panelEl) { panelEl.remove(); panelEl = null; } return; }
+    var html = panel(u, av);
+    if (!panelEl) {
+      panelEl = document.createElement('div');
+      panelEl.className = 'pf-acct-wrap';
+      panelEl.style.cssText = 'position:fixed;inset:0;z-index:9550';
+      panelEl.addEventListener('click', function (e) { if (e.target === panelEl) closePanel(); });
+      document.body.appendChild(panelEl);
     }
+    panelEl.innerHTML = html;
+    var f = panelEl.querySelector('#pf-acct-form');
+    if (f) f.onsubmit = function (e) { e.preventDefault(); saveName(); };
+    var ou = panelEl.querySelector('#pf-acct-out');
+    if (ou) ou.onclick = signOut;
+    var x = panelEl.querySelector('#pf-acct-close');
+    if (x) x.onclick = closePanel;
+  }
+  function closePanel() {
+    state.open = false;
+    if (panelEl) { panelEl.remove(); panelEl = null; }
   }
 
   function signInPanel() {
     return '<div class="pf-acct-panel">'
-      + '<h4>' + esc(T('حسابك في عالم صقر', 'Your Sakr World account')) + '</h4>'
+      + '<div style="display:flex;align-items:center;gap:8px"><h4 style="flex:1">' + esc(T('حسابك في عالم صقر', 'Your Sakr World account')) + '</h4>'
+      + '<button type="button" class="pf-acct-x" id="pf-acct-close" aria-label="close">×</button></div>'
       + '<div class="pf-acct-note">' + esc(T('سجّل بجوجل عشان النقط والسلسلة يفضلوا معاك على أي جهاز. الاسم وصورة البروفايل بس اللي بيوصلنا.', 'Sign in with Google so your points and streak follow you across devices. We only receive your name and profile photo.')) + '</div>'
       + '<div id="pf-acct-gsi" style="margin-top:10px;display:flex;justify-content:center"></div>'
       + '<div class="pf-acct-msg' + (state.msg ? ' err' : '') + '">' + esc(state.msg || '') + '</div>'
@@ -128,7 +152,8 @@
 
   function panel(u, av) {
     return '<div class="pf-acct-panel">'
-      + '<h4>' + av + esc(u.name || '') + (u.owner ? ' <span style="font-size:11px;font-weight:800;background:#3ea6ff;color:#04121f;border-radius:999px;padding:2px 8px">' + esc(T('المالك', 'Owner')) + '</span>' : '') + '</h4>'
+      + '<div style="display:flex;align-items:center;gap:8px"><h4 style="flex:1">' + av + esc(u.name || '') + (u.owner ? ' <span style="font-size:11px;font-weight:800;background:#3ea6ff;color:#04121f;border-radius:999px;padding:2px 8px">' + esc(T('المالك', 'Owner')) + '</span>' : '') + '</h4>'
+      + '<button type="button" class="pf-acct-x" id="pf-acct-close" aria-label="close">×</button></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('النقط', 'Points')) + '</span><b>' + (u.points || 0) + '</b></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('سلسلة الأيام', 'Streak')) + '</span><b>' + (u.streak || 0) + '</b></div>'
       + '<form id="pf-acct-form" autocomplete="off">'
@@ -148,6 +173,11 @@
     state.msg = '';
     render();
     if (state.open && !state.user) mountGoogle();
+    if (state.open && state.user) {
+      api('/me').then(function (r) {
+        if (r && r.ok && r.user) { if (r.token) setToken(r.token); state.user = r.user; render(); }
+      }).catch(function () {});
+    }
   }
 
   function loadGis(cb) {
@@ -179,7 +209,7 @@
         if (r && r.ok && r.token) {
           setToken(r.token);
           state.user = r.user;
-          state.open = true;
+          state.open = false;
           state.msg = r.gift ? T('🎁 ' + r.gift + ' نقطة هدية على أول تسجيل', '🎁 ' + r.gift + ' welcome points for your first sign-in') : '';
           render();
           sync();
@@ -210,9 +240,13 @@
     api('/me/profile', { method: 'POST', body: { name: v } }).then(function (r) {
       if (btn) { btn.disabled = false; btn.textContent = T('حفظ الاسم', 'Save name'); }
       if (r && r.ok && r.user) {
-        state.user.name = r.user.name;
         state.msg = T('اتحفظ ✓', 'Saved ✓');
-        render();
+        // read the profile back from the server so nothing stale can overwrite it
+        return api('/me').then(function (m) {
+          if (m && m.ok && m.user) { if (m.token) setToken(m.token); state.user = m.user; }
+          else { state.user.name = r.user.name; }
+          render();
+        }).catch(function () { state.user.name = r.user.name; render(); });
       } else {
         state.msg = T('مش قادر أحفظ، جرّب تاني.', 'Could not save, try again.');
         var m = document.getElementById('pf-acct-msg');
@@ -270,9 +304,10 @@
       var t = e.target;
       if (!t || !t.closest) return;
       if (t.closest('#pf-att-btn') || t.closest('.pf-att-btn') || t.closest('.pf-daily-home')) setTimeout(sync, 1200);
-      if (!t.closest('.pf-acct') && state.open) { state.open = false; render(); }
+      if (state.open && !t.closest('.pf-acct') && !t.closest('.pf-acct-wrap')) closePanel();
     }, true);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.open) closePanel(); });
 
     // the site re-renders its top bar on route changes: keep the button mounted
     new MutationObserver(function () { host(); }).observe(document.body, { childList: true, subtree: true });
