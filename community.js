@@ -26,9 +26,9 @@
     + '.pf-gate p{color:#a7b4d0;font-size:13px;line-height:1.9;margin:0 0 16px}'
     + '.pf-gate button{background:#3ea6ff;color:#04121f;border:0;border-radius:14px;padding:12px 20px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}'
     + '.pf-gate .pf-gate-note{font-size:11.5px;color:#7f8da8;margin-top:12px}'
-    + '.pf-hero-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:104px;height:104px;padding:10px;border-radius:20px;text-decoration:none;font-weight:800;font-size:14px;line-height:1.2;box-shadow:0 10px 30px rgba(62,166,255,.25);flex:0 0 auto}'
+    + '.pf-hero-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:112px;height:112px;padding:12px;border-radius:24px;text-decoration:none;font-weight:800;font-size:14px;line-height:1.2;color:#fff;background:linear-gradient(150deg,#6c4cf1,#9b6bff);box-shadow:0 14px 34px rgba(108,76,241,.38),inset 0 1px 0 rgba(255,255,255,.25);flex:0 0 auto;border:1px solid rgba(255,255,255,.16)}'
     + '.pf-hero-btn svg{width:26px;height:26px}'
-    + '@media (max-width:430px){.pf-hero-btn{min-width:84px;height:84px;font-size:12px;border-radius:16px}.pf-hero-btn svg{width:22px;height:22px}}'
+    + '@media (max-width:430px){.pf-hero-btn{min-width:96px;height:96px;font-size:13px;border-radius:22px}.pf-hero-btn svg{width:24px;height:24px}}'
     + '.pf-hero-btn svg{width:18px;height:18px;fill:currentColor}';
 
   function style() {
@@ -103,31 +103,29 @@
   }
 
   /* homepage entry point: a second button beside «ابدأ من الأكاديمية» */
+  var CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.9 3 3 6.5 3 10.8c0 2.3 1.2 4.4 3.2 5.8L5.4 20l3.6-1.6c1 .2 2 .4 3 .4 5.1 0 9-3.5 9-7.9S17.1 3 12 3zm-3.2 9.1a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm3.2 0a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm3.2 0a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>';
+
   function heroButton() {
     var target = null;
     var btns = document.querySelectorAll('a,button');
     for (var i = 0; i < btns.length; i++) {
       var t = (btns[i].innerText || '').trim();
-      if (t.indexOf(T('ابدأ من الأكاديمية', 'Start the academy')) === 0 || t.indexOf('ابدأ من الأكاديمية') === 0) { target = btns[i]; break; }
+      if (t.indexOf('ابدأ من الأكاديمية') === 0) { target = btns[i]; break; }
     }
     if (!target || !target.parentNode) return;
+    if (document.getElementById('pf-com-btn')) return;
     var row = target.parentNode;
-    if (row.querySelector('#pf-com-btn')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'pf-com-wrap';
+    wrap.style.cssText = 'display:flex;justify-content:center;width:100%;margin:14px 0 4px';
     var b = document.createElement('a');
     b.id = 'pf-com-btn';
     b.href = '#/community';
     b.className = 'pf-hero-btn';
-    b.style.background = 'linear-gradient(135deg,#3ea6ff,#7ee787)';
-    b.style.color = '#04121f';
-    b.style.marginInlineStart = '10px';
-    b.innerHTML = ICON + '<span>' + esc(T('المجتمع', 'Community')) + '</span>';
-    row.style.display = 'flex';
-    row.style.alignItems = 'center';
-    row.style.gap = '10px';
-    row.style.flexWrap = 'nowrap';
-    row.style.justifyContent = 'center';
-    row.style.maxWidth = '100%';
-    row.appendChild(b);
+    b.innerHTML = CHAT + '<span>' + esc(T('المجتمع', 'Community')) + '</span>';
+    wrap.appendChild(b);
+    if (row.parentNode) row.parentNode.insertBefore(wrap, row.nextSibling);
+    else row.appendChild(wrap);
   }
 
   function route() {
