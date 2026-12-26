@@ -67,22 +67,20 @@
 
   var box;
   function host() {
-    var fabs = document.querySelector('.pf-fabs');
-    if (fabs) {
-      if (box && box.parentNode === fabs) return fabs;
-      if (!box) { box = document.createElement('div'); box.className = 'pf-acct'; }
-      fabs.insertBefore(box, fabs.firstChild);
-      return fabs;
-    }
     if (!box) { box = document.createElement('div'); box.className = 'pf-acct'; }
-    if (!box.parentNode) {
-      box.style.position = 'fixed';
-      box.style.top = '10px';
-      box.style.insetInlineEnd = '10px';
-      box.style.zIndex = '9000';
-      document.body.appendChild(box);
+    var fabs = document.querySelector('.pf-fabs');
+    var fabsVisible = false;
+    try { fabsVisible = !!(fabs && getComputedStyle(fabs).display !== 'none' && fabs.getBoundingClientRect().width > 0); } catch (e) {}
+    if (fabsVisible) {
+      box.style.position = ''; box.style.top = ''; box.style.insetInlineEnd = ''; box.style.zIndex = '';
+      if (box.parentNode !== fabs) fabs.insertBefore(box, fabs.firstChild);
+      return;
     }
-    return box.parentNode;
+    box.style.position = 'fixed';
+    box.style.top = '10px';
+    box.style.insetInlineEnd = '10px';
+    box.style.zIndex = '9000';
+    if (!box.parentNode) document.body.appendChild(box);
   }
 
   function render() {
@@ -266,10 +264,8 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
 
     // the site re-renders its top bar on route changes: keep the button mounted
-    new MutationObserver(function () {
-      var fabs = document.querySelector('.pf-fabs');
-      if (fabs && box && box.parentNode !== fabs) { fabs.insertBefore(box, fabs.firstChild); }
-    }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { host(); }).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', function () { host(); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
