@@ -79,13 +79,19 @@
   }
 
   var fitEl = null;
+  function offsetIn(el, root) {
+    var y = 0;
+    while (el && el !== root) { y += el.offsetTop || 0; el = el.offsetParent; }
+    return y;
+  }
   function fitHost(host) {
     if (!host) return;
     fitEl = host;
     var vv = window.visualViewport;
     var vh = vv ? vv.height : window.innerHeight;
-    var top = host.getBoundingClientRect().top - (vv ? vv.offsetTop : 0);
-    var h = Math.round(vh - top - 12);
+    var root = host.closest ? host.closest('.pf-com') : null;
+    var top = root ? offsetIn(host, root) : host.getBoundingClientRect().top;
+    var h = Math.round(vh - top - 14);
     if (h < 320) h = 320;
     host.style.height = h + 'px';
   }
