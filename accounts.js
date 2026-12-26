@@ -1,13 +1,14 @@
-/* عالم صقر — حساب اختياري بجوجل (Sakr World optional Google account)
-   Self-contained: injects a small account chip + a privacy link, and syncs
-   points/streak with the worker. If anything fails, the site keeps working. */
+/* عالم صقر — حساب اختياري بجوجل (Sakr World optional Google account) v2
+   Sign-in button sits in the site's top bar (.pf-fabs) and pulses softly while
+   the visitor has no account; it settles once signed in. If anything fails the
+   site keeps working. */
 (function () {
   'use strict';
   var API = 'https://saqr-ahmed.ahmedsakr5326.workers.dev';
   var CLIENT_ID = '1067455892861-s763onpn6qms6tsdq39k7f3h6lqgfrg0.apps.googleusercontent.com';
   var TOKEN_KEY = 'pf-acct-token';
   var DAYS_KEY = 'pf-acad-att';
-  var state = { user: null, busy: false, open: false };
+  var state = { user: null, busy: false, open: false, msg: '' };
 
   function lang() { try { return localStorage.getItem('pf-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
   function T(ar, en) { return lang() === 'en' ? en : ar; }
@@ -26,91 +27,128 @@
       headers: h,
       body: opts.body ? JSON.stringify(opts.body) : undefined
     }).then(function (r) {
-      if (r.status === 401) { setToken(''); state.user = null; render(); }
+      if (r.status === 401) {
+        setToken(''); state.user = null; state.open = false;
+        state.msg = T('انتهت الجلسة، سجّل الدخول تاني.', 'Session ended, please sign in again.');
+        render();
+      }
       return r.json().catch(function () { return {}; });
     });
   }
 
-  /* ---------- styles ---------- */
   var css = ''
-    + '.pf-acct{position:fixed;inset-inline-start:14px;bottom:14px;z-index:9000;font-family:inherit;direction:inherit}'
-    + '.pf-acct-btn{display:flex;align-items:center;gap:8px;background:rgba(18,26,46,.92);color:#e8eefc;border:1px solid #22304d;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}'
+    + '.pf-acct{position:relative;display:inline-flex;align-items:center}'
+    + '.pf-acct-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(18,26,46,.94);color:#e8eefc;border:1px solid #2b3d61;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1}'
     + '.pf-acct-btn:hover{border-color:#3ea6ff}'
-    + '.pf-acct-av{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid #22304d;background:#22304d}'
-    + '.pf-acct-panel{position:absolute;inset-inline-start:0;bottom:56px;width:288px;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}'
+    + '.pf-acct-btn.pf-pulse{animation:pf-glow 2.8s ease-in-out infinite}'
+    + '@keyframes pf-glow{0%,100%{box-shadow:0 0 0 0 rgba(62,166,255,.55)}55%{box-shadow:0 0 0 9px rgba(62,166,255,0)}}'
+    + '@media (prefers-reduced-motion: reduce){.pf-acct-btn.pf-pulse{animation:none}}'
+    + '.pf-acct-av{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid #22304d;background:#22304d}'
+    + '.pf-acct-g{width:16px;height:16px;border-radius:50%;background:#fff;color:#4285f4;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px}'
+    + '.pf-acct-panel{position:absolute;top:44px;inset-inline-end:0;width:290px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9600}'
     + '.pf-acct-panel h4{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}'
     + '.pf-acct-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#a7b4d0;margin:6px 0}'
     + '.pf-acct-row b{color:#e8eefc;font-size:14px}'
-    + '.pf-acct input{width:100%;background:#0b1020;border:1px solid #22304d;border-radius:10px;color:#e8eefc;padding:8px 10px;font-size:13px;margin:4px 0 8px}'
-    + '.pf-acct-save,.pf-acct-out{width:100%;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #22304d;background:#1b2740;color:#e8eefc;margin-top:6px}'
+    + '.pf-acct input{width:100%;background:#0b1020;border:1px solid #22304d;border-radius:10px;color:#e8eefc;padding:10px;font-size:14px;margin:4px 0 8px;font-family:inherit}'
+    + '.pf-acct-save,.pf-acct-out{width:100%;border-radius:10px;padding:11px 10px;font-size:13.5px;font-weight:800;cursor:pointer;border:1px solid #22304d;background:#1b2740;color:#e8eefc;margin-top:6px;font-family:inherit}'
     + '.pf-acct-save{background:#3ea6ff;color:#04121f;border-color:#3ea6ff}'
+    + '.pf-acct-msg{font-size:12px;margin-top:8px;min-height:16px;font-weight:700}'
+    + '.pf-acct-msg.ok{color:#7ee787}.pf-acct-msg.err{color:#ff8b98}'
     + '.pf-acct-link{display:block;text-align:center;margin-top:10px;font-size:12px;color:#a7b4d0;text-decoration:none}'
     + '.pf-acct-link:hover{color:#3ea6ff}'
-    + '.pf-acct-g{width:16px;height:16px;border-radius:50%;background:#fff;color:#4285f4;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px}'
-    + '.pf-acct-note{font-size:11.5px;color:#a7b4d0;margin-top:8px;line-height:1.6}'
+    + '.pf-acct-note{font-size:11.5px;color:#a7b4d0;margin-top:8px;line-height:1.7}'
     + '.pf-acct-foot{display:block;text-align:center;padding:18px 10px 26px;font-size:12px;color:#a7b4d0}'
     + '.pf-acct-foot a{color:inherit;text-decoration:underline}';
 
   function style() {
     if (document.getElementById('pf-acct-css')) return;
-    var s = document.createElement('style');
-    s.id = 'pf-acct-css';
-    s.textContent = css;
-    document.head.appendChild(s);
+    var s = document.createElement('style'); s.id = 'pf-acct-css'; s.textContent = css; document.head.appendChild(s);
   }
 
-  /* ---------- render ---------- */
   var box;
+  function host() {
+    var fabs = document.querySelector('.pf-fabs');
+    if (fabs) {
+      if (box && box.parentNode === fabs) return fabs;
+      if (!box) { box = document.createElement('div'); box.className = 'pf-acct'; }
+      fabs.insertBefore(box, fabs.firstChild);
+      return fabs;
+    }
+    if (!box) { box = document.createElement('div'); box.className = 'pf-acct'; }
+    if (!box.parentNode) {
+      box.style.position = 'fixed';
+      box.style.top = '10px';
+      box.style.insetInlineEnd = '10px';
+      box.style.zIndex = '9000';
+      document.body.appendChild(box);
+    }
+    return box.parentNode;
+  }
+
   function render() {
     if (!box) return;
     var u = state.user;
     var inner;
     if (!u) {
-      inner = '<button class="pf-acct-btn" id="pf-acct-open"><span class="pf-acct-g">G</span>' + esc(T('تسجيل الدخول', 'Sign in')) + '</button>';
+      inner = '<button type="button" class="pf-acct-btn' + (state.busy ? '' : ' pf-pulse') + '" id="pf-acct-open">'
+        + '<span class="pf-acct-g">G</span>' + esc(T('تسجيل الدخول', 'Sign in')) + '</button>';
       box.innerHTML = inner;
       box.querySelector('#pf-acct-open').onclick = function () { toggle(true); };
+      if (state.open) box.insertAdjacentHTML('beforeend', signInPanel());
       return;
     }
     var av = u.picture ? '<img class="pf-acct-av" src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span class="pf-acct-av"></span>';
-    inner = '<button class="pf-acct-btn" id="pf-acct-open">' + av + '<span>' + esc(u.name || '') + '</span></button>';
-    if (state.open) {
-      inner += '<div class="pf-acct-panel">'
-        + '<h4>' + av + esc(u.name || '') + '</h4>'
-        + '<div class="pf-acct-row"><span>' + esc(T('النقط', 'Points')) + '</span><b>' + (u.points || 0) + '</b></div>'
-        + '<div class="pf-acct-row"><span>' + esc(T('سلسلة الأيام', 'Streak')) + '</span><b>' + (u.streak || 0) + '</b></div>'
-        + '<label class="pf-acct-row" style="display:block">' + esc(T('اسمك على الموقع', 'Your display name')) + '</label>'
-        + '<input id="pf-acct-name" maxlength="40" value="' + esc(u.name || '') + '">'
-        + '<button class="pf-acct-save" id="pf-acct-save">' + esc(T('حفظ الاسم', 'Save name')) + '</button>'
-        + '<button class="pf-acct-out" id="pf-acct-out">' + esc(T('تسجيل الخروج', 'Sign out')) + '</button>'
-        + '<div class="pf-acct-note">' + esc(T('النقط والسلسلة بيتزامنوا مع حسابك على كل أجهزتك.', 'Your points and streak sync with your account on every device.')) + '</div>'
-        + '<a class="pf-acct-link" href="privacy.html">' + esc(T('سياسة الخصوصية', 'Privacy policy')) + '</a>'
-        + '</div>';
-    }
+    inner = '<button type="button" class="pf-acct-btn" id="pf-acct-open">' + av + '<span>' + esc(u.name || '') + '</span></button>';
+    if (state.open) inner += panel(u, av);
     box.innerHTML = inner;
     box.querySelector('#pf-acct-open').onclick = function () { toggle(!state.open); };
     if (state.open) {
-      var sv = box.querySelector('#pf-acct-save');
-      if (sv) sv.onclick = saveName;
+      var f = box.querySelector('#pf-acct-form');
+      if (f) f.onsubmit = function (e) { e.preventDefault(); saveName(); };
       var ou = box.querySelector('#pf-acct-out');
       if (ou) ou.onclick = signOut;
     }
   }
 
+  function signInPanel() {
+    return '<div class="pf-acct-panel">'
+      + '<h4>' + esc(T('حسابك في عالم صقر', 'Your Sakr World account')) + '</h4>'
+      + '<div class="pf-acct-note">' + esc(T('سجّل بجوجل عشان النقط والسلسلة يفضلوا معاك على أي جهاز. الاسم وصورة البروفايل بس اللي بيوصلنا.', 'Sign in with Google so your points and streak follow you across devices. We only receive your name and profile photo.')) + '</div>'
+      + '<div id="pf-acct-gsi" style="margin-top:10px;display:flex;justify-content:center"></div>'
+      + '<div class="pf-acct-msg' + (state.msg ? ' err' : '') + '">' + esc(state.msg || '') + '</div>'
+      + '<a class="pf-acct-link" href="privacy.html">' + esc(T('سياسة الخصوصية', 'Privacy policy')) + '</a>'
+      + '</div>';
+  }
+
+  function panel(u, av) {
+    return '<div class="pf-acct-panel">'
+      + '<h4>' + av + esc(u.name || '') + '</h4>'
+      + '<div class="pf-acct-row"><span>' + esc(T('النقط', 'Points')) + '</span><b>' + (u.points || 0) + '</b></div>'
+      + '<div class="pf-acct-row"><span>' + esc(T('سلسلة الأيام', 'Streak')) + '</span><b>' + (u.streak || 0) + '</b></div>'
+      + '<form id="pf-acct-form" autocomplete="off">'
+      + '<label class="pf-acct-row" style="display:block">' + esc(T('اسمك على الموقع', 'Your display name')) + '</label>'
+      + '<input id="pf-acct-name" maxlength="40" value="' + esc(u.name || '') + '">'
+      + '<button type="submit" class="pf-acct-save" id="pf-acct-save">' + esc(T('حفظ الاسم', 'Save name')) + '</button>'
+      + '</form>'
+      + '<div class="pf-acct-msg' + (state.msg === T('اتحفظ ✓', 'Saved ✓') ? ' ok' : (state.msg ? ' err' : '')) + '" id="pf-acct-msg">' + esc(state.msg || '') + '</div>'
+      + '<button type="button" class="pf-acct-out" id="pf-acct-out">' + esc(T('تسجيل الخروج', 'Sign out')) + '</button>'
+      + '<div class="pf-acct-note">' + esc(T('النقط والسلسلة بيتزامنوا مع حسابك على كل أجهزتك.', 'Your points and streak sync with your account on every device.')) + '</div>'
+      + '<a class="pf-acct-link" href="privacy.html">' + esc(T('سياسة الخصوصية', 'Privacy policy')) + '</a>'
+      + '</div>';
+  }
+
   function toggle(v) {
     state.open = !!v;
+    state.msg = '';
     render();
     if (state.open && !state.user) mountGoogle();
   }
 
-  /* ---------- google ---------- */
   function loadGis(cb) {
     if (window.google && window.google.accounts && window.google.accounts.id) return cb();
     var s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true;
-    s.defer = true;
-    s.onload = cb;
-    s.onerror = function () {};
+    s.async = true; s.defer = true; s.onload = cb; s.onerror = function () {};
     document.head.appendChild(s);
   }
 
@@ -118,19 +156,9 @@
     loadGis(function () {
       try {
         google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, auto_select: false, ux_mode: 'popup' });
-        var holder = document.createElement('div');
-        holder.style.marginTop = '10px';
-        holder.style.display = 'flex';
-        holder.style.justifyContent = 'center';
-        var p = document.querySelector('.pf-acct-panel');
-        if (!p) {
-          p = document.createElement('div');
-          p.className = 'pf-acct-panel';
-          p.innerHTML = '<h4>' + esc(T('حسابك في عالم صقر', 'Your Sakr World account')) + '</h4>'
-            + '<div class="pf-acct-note">' + esc(T('سجّل بجوجل عشان النقط والسلسلة يفضلوا معاك على أي جهاز. الاسم وصورة البروفايل بس اللي بيوصلنا.', 'Sign in with Google so your points and streak follow you across devices. We only receive your name and profile photo.')) + '</div>';
-          box.appendChild(p);
-        }
-        p.appendChild(holder);
+        var holder = document.getElementById('pf-acct-gsi');
+        if (!holder) return;
+        holder.innerHTML = '';
         google.accounts.id.renderButton(holder, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', locale: lang() === 'en' ? 'en' : 'ar' });
       } catch (e) {}
     });
@@ -138,7 +166,7 @@
 
   function onCredential(resp) {
     if (!resp || !resp.credential) return;
-    state.busy = true;
+    state.busy = true; state.msg = '';
     api('/auth/google', { method: 'POST', body: { credential: resp.credential } })
       .then(function (r) {
         state.busy = false;
@@ -146,28 +174,54 @@
           setToken(r.token);
           state.user = r.user;
           state.open = true;
+          state.msg = '';
           render();
           sync();
+        } else {
+          state.msg = T('مش قادر أسجل دخول دلوقتي. جرّب تاني.', 'Could not sign in right now. Try again.');
+          render();
         }
       })
-      .catch(function () { state.busy = false; });
+      .catch(function () {
+        state.busy = false;
+        state.msg = T('النت قطع؟ جرّب تاني.', 'Network problem? Try again.');
+        render();
+      });
   }
 
-  /* ---------- profile + sync ---------- */
   function saveName() {
     var el = document.getElementById('pf-acct-name');
     if (!el) return;
-    var v = (el.value || '').trim();
-    if (v.length < 2) return;
+    var v = (el.value || '').replace(/\s+/g, ' ').trim();
+    if (v.length < 2) {
+      state.msg = T('اكتب اسم من حرفين على الأقل.', 'Use at least two letters.');
+      var m0 = document.getElementById('pf-acct-msg');
+      if (m0) { m0.textContent = state.msg; m0.className = 'pf-acct-msg err'; }
+      return;
+    }
+    var btn = document.getElementById('pf-acct-save');
+    if (btn) { btn.disabled = true; btn.textContent = T('بيتحفظ…', 'Saving…'); }
     api('/me/profile', { method: 'POST', body: { name: v } }).then(function (r) {
-      if (r && r.ok && r.user) { state.user.name = r.user.name; render(); }
-    }).catch(function () {});
+      if (btn) { btn.disabled = false; btn.textContent = T('حفظ الاسم', 'Save name'); }
+      if (r && r.ok && r.user) {
+        state.user.name = r.user.name;
+        state.msg = T('اتحفظ ✓', 'Saved ✓');
+        render();
+      } else {
+        state.msg = T('مش قادر أحفظ، جرّب تاني.', 'Could not save, try again.');
+        var m = document.getElementById('pf-acct-msg');
+        if (m) { m.textContent = state.msg; m.className = 'pf-acct-msg err'; }
+      }
+    }).catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = T('حفظ الاسم', 'Save name'); }
+      state.msg = T('النت قطع؟ جرّب تاني.', 'Network problem? Try again.');
+      var m2 = document.getElementById('pf-acct-msg');
+      if (m2) { m2.textContent = state.msg; m2.className = 'pf-acct-msg err'; }
+    });
   }
 
   function signOut() {
-    setToken('');
-    state.user = null;
-    state.open = false;
+    setToken(''); state.user = null; state.open = false; state.msg = '';
     render();
     try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
   }
@@ -189,16 +243,13 @@
 
   function boot() {
     style();
-    box = document.createElement('div');
-    box.className = 'pf-acct';
-    document.body.appendChild(box);
+    host();
+    render();
 
     var foot = document.createElement('div');
     foot.className = 'pf-acct-foot';
     foot.innerHTML = '<a href="privacy.html">' + esc(T('سياسة الخصوصية', 'Privacy policy')) + '</a>';
     document.body.appendChild(foot);
-
-    render();
 
     if (token()) {
       api('/me').then(function (r) {
@@ -206,13 +257,19 @@
       }).catch(function () {});
     }
 
-    // keep the account in step with check-ins and daily answers
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
       if (t.closest('#pf-att-btn') || t.closest('.pf-att-btn') || t.closest('.pf-daily-home')) setTimeout(sync, 1200);
+      if (!t.closest('.pf-acct') && state.open) { state.open = false; render(); }
     }, true);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(); });
+
+    // the site re-renders its top bar on route changes: keep the button mounted
+    new MutationObserver(function () {
+      var fabs = document.querySelector('.pf-fabs');
+      if (fabs && box && box.parentNode !== fabs) { fabs.insertBefore(box, fabs.firstChild); }
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
