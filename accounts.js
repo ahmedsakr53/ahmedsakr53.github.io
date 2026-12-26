@@ -38,6 +38,8 @@
 
   var css = ''
     + '.pf-acct{position:relative;display:inline-flex;align-items:center}'
+    + '.pf-acct-lbl{white-space:nowrap}'
+    + '@media (max-width:430px){.pf-acct-btn .pf-acct-nm{display:none}.pf-acct-btn{padding:6px 10px}}'
     + '.pf-acct-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(18,26,46,.94);color:#e8eefc;border:1px solid #2b3d61;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1}'
     + '.pf-acct-btn:hover{border-color:#3ea6ff}'
     + '.pf-acct-btn.pf-pulse{animation:pf-glow 2.8s ease-in-out infinite}'
@@ -45,7 +47,7 @@
     + '@media (prefers-reduced-motion: reduce){.pf-acct-btn.pf-pulse{animation:none}}'
     + '.pf-acct-av{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid #22304d;background:#22304d}'
     + '.pf-acct-g{width:16px;height:16px;border-radius:50%;background:#fff;color:#4285f4;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px}'
-    + '.pf-acct-panel{position:absolute;top:44px;right:0;left:auto;width:290px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9600}'
+    + '.pf-acct-panel{position:fixed;top:56px;left:10px;right:auto;width:290px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9600}'
     + '.pf-acct-panel h4{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}'
     + '.pf-acct-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#a7b4d0;margin:6px 0}'
     + '.pf-acct-row b{color:#e8eefc;font-size:14px}'
@@ -68,17 +70,22 @@
   var box;
   function host() {
     if (!box) { box = document.createElement('div'); box.className = 'pf-acct'; }
+    box.style.position = ''; box.style.top = ''; box.style.right = ''; box.style.left = ''; box.style.zIndex = '';
+    var row = document.querySelector('.pf-switch');
+    if (row) {
+      if (box.parentNode !== row) row.appendChild(box);
+      return;
+    }
     var fabs = document.querySelector('.pf-fabs');
     var fabsVisible = false;
     try { fabsVisible = !!(fabs && getComputedStyle(fabs).display !== 'none' && fabs.getBoundingClientRect().width > 0); } catch (e) {}
     if (fabsVisible) {
-      box.style.position = ''; box.style.top = ''; box.style.right = ''; box.style.left = ''; box.style.zIndex = '';
       if (box.parentNode !== fabs) fabs.insertBefore(box, fabs.firstChild);
       return;
     }
     box.style.position = 'fixed';
-    box.style.top = '10px';
-    box.style.right = '10px'; box.style.left = 'auto';
+    box.style.top = '56px';
+    box.style.right = '10px';
     box.style.zIndex = '9000';
     if (!box.parentNode) document.body.appendChild(box);
   }
@@ -89,14 +96,14 @@
     var inner;
     if (!u) {
       inner = '<button type="button" class="pf-acct-btn' + (state.busy ? '' : ' pf-pulse') + '" id="pf-acct-open">'
-        + '<span class="pf-acct-g">G</span>' + esc(T('تسجيل الدخول', 'Sign in')) + '</button>';
+        + '<span class="pf-acct-g">G</span><span class="pf-acct-lbl">' + esc(T('دخول', 'Sign in')) + '</span></button>';
       box.innerHTML = inner;
       box.querySelector('#pf-acct-open').onclick = function () { toggle(true); };
       if (state.open) box.insertAdjacentHTML('beforeend', signInPanel());
       return;
     }
     var av = u.picture ? '<img class="pf-acct-av" src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span class="pf-acct-av"></span>';
-    inner = '<button type="button" class="pf-acct-btn" id="pf-acct-open">' + av + '<span>' + esc(u.name || '') + '</span></button>';
+    inner = '<button type="button" class="pf-acct-btn" id="pf-acct-open">' + av + '<span class="pf-acct-nm">' + esc(String(u.name || '').slice(0, 14)) + '</span></button>';
     if (state.open) inner += panel(u, av);
     box.innerHTML = inner;
     box.querySelector('#pf-acct-open').onclick = function () { toggle(!state.open); };
