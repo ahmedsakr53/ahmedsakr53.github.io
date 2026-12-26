@@ -134,7 +134,7 @@
     }
     body(d.friends.map(function (f) {
       return '<div class="pf-fr-row" data-id="' + f.id + '">' + av(f.picture, f.name, 38)
-        + '<div class="pf-fr-nm"><b>' + esc(f.name) + '</b><span>' + esc(f.unread ? T('رسالة جديدة', 'New message') : T('افتح الشات', 'Open chat')) + '</span></div>'
+        + '<div class="pf-fr-nm"><b>' + esc(f.name) + (f.owner ? ' 👑' : '') + '</b><span>' + esc(f.unread ? T('رسالة جديدة', 'New message') : T('افتح الشات', 'Open chat')) + '</span></div>'
         + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '')
         + '<button class="pf-fr-mini" data-rm="' + f.id + '">' + esc(T('حذف', 'Remove')) + '</button></div>';
     }).join(''));
@@ -205,7 +205,7 @@
     function rowHtml(u) {
       var lb = label(u);
       return '<div class="pf-fr-row" data-pick="' + u.id + '" data-rel="' + (u.rel || '') + '">' + av(u.picture, u.name, 34)
-        + '<div class="pf-fr-nm"><b>' + esc(u.name) + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
+        + '<div class="pf-fr-nm"><b>' + esc(u.name) + (u.owner ? ' 👑' : '') + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
         + (u.rel ? '<span class="pf-fr-bdg" style="background:#1b2740;color:#a7b4d0">' + (u.rel === 'friend' ? '💬' : '…') + '</span>'
           : '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('أضِف', 'Add')) + '</button>') + '</div>';
     }

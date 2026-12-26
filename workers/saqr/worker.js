@@ -2721,7 +2721,7 @@ async function acctDays(env, uid) {
   return ((r && r.results) || []).map((x) => x.day);
 }
 async function acctUser(env, uid) {
-  const r = await env.DB.prepare('SELECT id, email, name, picture, points, streak, created_at FROM users WHERE id = ?1').bind(uid).first();
+  const r = await env.DB.prepare('SELECT id, email, name, picture, points, streak, created_at, owner FROM users WHERE id = ?1').bind(uid).first();
   return r || null;
 }
 function acctJson(obj, origin, status) {
@@ -2743,20 +2743,24 @@ async function handleGoogleAuth(request, env, origin) {
   const pic = acctSafePic(p.picture);
   const email = String(p.email || '').toLowerCase().slice(0, 160);
   let row = await env.DB.prepare('SELECT id FROM users WHERE sub = ?1').bind(p.sub).first();
+  const existed = !!row;
   if (!row) {
     await env.DB.prepare(
-      'INSERT INTO users (sub, email, name, picture, points, streak, created_at, updated_at, last_seen) VALUES (?1, ?2, ?3, ?4, 0, 0, ?5, ?5, ?5)'
-    ).bind(p.sub, email, name, pic, now).run();
+      'INSERT INTO users (sub, email, name, picture, points, streak, created_at, updated_at, last_seen) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6, ?6, ?6)'
+    ).bind(p.sub, email, name, pic, 25, now).run();
     row = await env.DB.prepare('SELECT id FROM users WHERE sub = ?1').bind(p.sub).first();
   } else {
     await env.DB.prepare('UPDATE users SET email = ?2, last_seen = ?3, picture = CASE WHEN ?4 = \'\' THEN picture ELSE ?4 END WHERE id = ?1')
       .bind(row.id, email, now, pic).run();
   }
   if (!row) return acctJson({ ok: false, err: 'db' }, origin, 503);
+  row.existed = existed;
   const user = await acctUser(env, row.id);
   const days = await acctDays(env, row.id);
   const token = await issueSession(env, row.id);
-  return acctJson({ ok: true, token, user: Object.assign({}, user, { days }) }, origin);
+  const out = { ok: true, token, user: Object.assign({}, user, { days }) };
+  if (!row.existed) out.gift = 25;
+  return acctJson(out, origin);
 }
 
 async function handleMe(request, env, origin, url) {
@@ -2795,11 +2799,12 @@ async function handleMe(request, env, origin, url) {
     );
     if (stmts.length) await env.DB.batch(stmts);
     const days = await acctDays(env, uid);
-    const points = acctPoints(days, 5);
+    const me = await acctUser(env, uid);
     const streak = acctStreak(days);
+    const points = (me && me.owner) ? me.points : acctPoints(days, 5);
     await env.DB.prepare('UPDATE users SET points = ?2, streak = ?3, updated_at = ?4, last_seen = ?4 WHERE id = ?1')
       .bind(uid, points, streak, now).run();
-    return acctJson({ ok: true, points, streak, days }, origin);
+    return acctJson({ ok: true, points, streak, days, owner: !!(me && me.owner) }, origin);
   }
 
   return acctJson({ ok: false, err: 'notfound' }, origin, 404);
@@ -2834,14 +2839,14 @@ function socBody(s) { return String(s || '').replace(/\u0000/g, '').trim().slice
 
 async function socFriendsList(env, uid) {
   const r = await env.DB.prepare(
-    'SELECT f.a, f.b, f.status, f.created_at, u.id AS oid, u.name AS oname, u.picture AS opic FROM friends f ' +
+    'SELECT f.a, f.b, f.status, f.created_at, u.id AS oid, u.name AS oname, u.picture AS opic, u.owner AS oowner FROM friends f ' +
     'JOIN users u ON u.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END ' +
     'WHERE f.a = ?1 OR f.b = ?1'
   ).bind(uid).all();
   const rows = (r && r.results) || [];
   const friends = [], incoming = [], outgoing = [];
   for (const x of rows) {
-    const item = { id: x.oid, name: x.oname, picture: x.opic || '' };
+    const item = { id: x.oid, name: x.oname, picture: x.opic || '', owner: !!x.oowner };
     if (x.status === 'accepted') friends.push(item);
     else if (x.b === uid) incoming.push(item);
     else outgoing.push(item);
@@ -2884,7 +2889,7 @@ async function handleFriends(request, env, origin, url) {
     if (q.length < 2) return socOut({ ok: true, items: [] }, origin);
     const like = '%' + q.toLowerCase() + '%';
     const r = await env.DB.prepare(
-      'SELECT id, name, picture FROM users WHERE id != ?1 AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY (lower(name) LIKE ?3) DESC, id DESC LIMIT 30'
+      'SELECT id, name, picture, owner FROM users WHERE id != ?1 AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY (lower(name) LIKE ?3) DESC, id DESC LIMIT 30'
     ).bind(uid, like, q.toLowerCase() + '%').all();
     const rel = await env.DB.prepare('SELECT a, b, status FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
     const state = {};
@@ -2893,7 +2898,7 @@ async function handleFriends(request, env, origin, url) {
       state[other] = x.status === 'accepted' ? 'friend' : (x.b === uid ? 'in' : 'out');
     }
     const items = ((r && r.results) || []).slice(0, 20).map((u) => ({
-      id: u.id, name: u.name, picture: u.picture || '', rel: state[u.id] || ''
+      id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rel: state[u.id] || ''
     }));
     return socOut({ ok: true, items }, origin);
   }
@@ -2903,9 +2908,9 @@ async function handleFriends(request, env, origin, url) {
     const rel = await env.DB.prepare('SELECT a, b FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
     const skip = new Set();
     for (const x of (rel && rel.results) || []) skip.add(x.a === uid ? x.b : x.a);
-    const r = await env.DB.prepare('SELECT id, name, picture FROM users WHERE id != ?1 ORDER BY id DESC LIMIT 40').bind(uid).all();
+    const r = await env.DB.prepare('SELECT id, name, picture, owner FROM users WHERE id != ?1 ORDER BY id DESC LIMIT 40').bind(uid).all();
     const items = ((r && r.results) || []).filter((u) => !skip.has(u.id)).slice(0, 10)
-      .map((u) => ({ id: u.id, name: u.name, picture: u.picture || '' }));
+      .map((u) => ({ id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner }));
     return socOut({ ok: true, items }, origin);
   }
 

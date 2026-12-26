@@ -46,6 +46,7 @@
     + '@keyframes pf-glow{0%,100%{box-shadow:0 0 0 0 rgba(62,166,255,.55)}55%{box-shadow:0 0 0 9px rgba(62,166,255,0)}}'
     + '@media (prefers-reduced-motion: reduce){.pf-acct-btn.pf-pulse{animation:none}}'
     + '.pf-acct-av{width:24px;height:24px;border-radius:50%;object-fit:cover;border:1px solid #22304d;background:#22304d}'
+    + '.pf-acct-own{font-size:12px;line-height:1}'
     + '.pf-acct-g{width:16px;height:16px;border-radius:50%;background:#fff;color:#4285f4;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px}'
     + '.pf-acct-panel{position:fixed;top:56px;left:10px;right:auto;width:290px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#121a2e;color:#e8eefc;border:1px solid #22304d;border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:9600}'
     + '.pf-acct-panel h4{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}'
@@ -103,7 +104,7 @@
       return;
     }
     var av = u.picture ? '<img class="pf-acct-av" src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span class="pf-acct-av"></span>';
-    inner = '<button type="button" class="pf-acct-btn" id="pf-acct-open">' + av + '<span class="pf-acct-nm">' + esc(String(u.name || '').slice(0, 14)) + '</span></button>';
+    inner = '<button type="button" class="pf-acct-btn" id="pf-acct-open">' + av + '<span class="pf-acct-nm">' + esc(String(u.name || '').slice(0, 14)) + '</span>' + (u.owner ? '<span class="pf-acct-own" title="owner">👑</span>' : '') + '</button>';
     if (state.open) inner += panel(u, av);
     box.innerHTML = inner;
     box.querySelector('#pf-acct-open').onclick = function () { toggle(!state.open); };
@@ -127,7 +128,7 @@
 
   function panel(u, av) {
     return '<div class="pf-acct-panel">'
-      + '<h4>' + av + esc(u.name || '') + '</h4>'
+      + '<h4>' + av + esc(u.name || '') + (u.owner ? ' <span style="font-size:11px;font-weight:800;background:#3ea6ff;color:#04121f;border-radius:999px;padding:2px 8px">' + esc(T('المالك', 'Owner')) + '</span>' : '') + '</h4>'
       + '<div class="pf-acct-row"><span>' + esc(T('النقط', 'Points')) + '</span><b>' + (u.points || 0) + '</b></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('سلسلة الأيام', 'Streak')) + '</span><b>' + (u.streak || 0) + '</b></div>'
       + '<form id="pf-acct-form" autocomplete="off">'
@@ -179,7 +180,7 @@
           setToken(r.token);
           state.user = r.user;
           state.open = true;
-          state.msg = '';
+          state.msg = r.gift ? T('🎁 ' + r.gift + ' نقطة هدية على أول تسجيل', '🎁 ' + r.gift + ' welcome points for your first sign-in') : '';
           render();
           sync();
         } else {
