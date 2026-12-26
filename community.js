@@ -26,6 +26,10 @@
     + '.pf-gate p{color:#a7b4d0;font-size:13px;line-height:1.9;margin:0 0 16px}'
     + '.pf-gate button{background:#3ea6ff;color:#04121f;border:0;border-radius:14px;padding:12px 20px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}'
     + '.pf-gate .pf-gate-note{font-size:11.5px;color:#7f8da8;margin-top:12px}'
+    + '#pf-hero3{display:flex;justify-content:center;align-items:stretch;gap:10px;width:100%;margin:16px 0 6px;flex-wrap:nowrap}'
+    + '.pf-sq{flex:1 1 0;max-width:118px;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:22px;color:#fff;text-decoration:none;font-weight:800;font-size:12.5px;line-height:1.25;text-align:center;padding:8px 6px;border:1px solid rgba(255,255,255,.18)}'
+    + '.pf-sq svg{width:26px;height:26px;fill:#fff;flex:0 0 26px}'
+    + '@media (max-width:380px){.pf-sq{border-radius:18px;font-size:11.5px;gap:5px}.pf-sq svg{width:22px;height:22px;flex:0 0 22px}}'
     + '.pf-hero-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:112px;height:112px;padding:12px;border-radius:24px;text-decoration:none;font-weight:800;font-size:14px;line-height:1.2;color:#fff;background:linear-gradient(150deg,#6c4cf1,#9b6bff);box-shadow:0 14px 34px rgba(108,76,241,.38),inset 0 1px 0 rgba(255,255,255,.25);flex:0 0 auto;border:1px solid rgba(255,255,255,.16)}'
     + '.pf-hero-btn svg{width:26px;height:26px}'
     + '@media (max-width:430px){.pf-hero-btn{min-width:96px;height:96px;font-size:13px;border-radius:22px}.pf-hero-btn svg{width:24px;height:24px}}'
@@ -105,27 +109,43 @@
   /* homepage entry point: a second button beside «ابدأ من الأكاديمية» */
   var CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.9 3 3 6.5 3 10.8c0 2.3 1.2 4.4 3.2 5.8L5.4 20l3.6-1.6c1 .2 2 .4 3 .4 5.1 0 9-3.5 9-7.9S17.1 3 12 3zm-3.2 9.1a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm3.2 0a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm3.2 0a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>';
 
-  function heroButton() {
-    var target = null;
-    var btns = document.querySelectorAll('a,button');
-    for (var i = 0; i < btns.length; i++) {
-      var t = (btns[i].innerText || '').trim();
-      if (t.indexOf('ابدأ من الأكاديمية') === 0) { target = btns[i]; break; }
+  var ICON_CAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 8l11 5 9-4.1V15h2V8L12 3zM5 12.6V17c0 1.9 3.1 3.5 7 3.5s7-1.6 7-3.5v-4.4l-7 3.2-7-3.2z"/></svg>';
+  var ICON_PAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 6h9A4.5 4.5 0 0 1 21 10.5v3A4.5 4.5 0 0 1 16.5 18c-1.3 0-2.4-.6-3.2-1.6l-.7-.9h-1.2l-.7.9A4 4 0 0 1 7.5 18 4.5 4.5 0 0 1 3 13.5v-3A4.5 4.5 0 0 1 7.5 6zM8 9v1.6H6.4v1.8H8V14h1.8v-1.6h1.6v-1.8H9.8V9H8zm7.6 1.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm2.2 2.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg>';
+
+  function findBtn(txt) {
+    var list = document.querySelectorAll('a,button');
+    for (var i = 0; i < list.length; i++) {
+      if ((list[i].innerText || '').trim().indexOf(txt) === 0) return list[i];
     }
-    if (!target || !target.parentNode) return;
-    if (document.getElementById('pf-com-btn')) return;
-    var row = target.parentNode;
-    var wrap = document.createElement('div');
-    wrap.id = 'pf-com-wrap';
-    wrap.style.cssText = 'display:flex;justify-content:center;width:100%;margin:14px 0 4px';
-    var b = document.createElement('a');
-    b.id = 'pf-com-btn';
-    b.href = '#/community';
-    b.className = 'pf-hero-btn';
-    b.innerHTML = CHAT + '<span>' + esc(T('المجتمع', 'Community')) + '</span>';
-    wrap.appendChild(b);
-    if (row.parentNode) row.parentNode.insertBefore(wrap, row.nextSibling);
-    else row.appendChild(wrap);
+    return null;
+  }
+
+  function square(href, label, icon, bg, shadow) {
+    var a = document.createElement('a');
+    a.className = 'pf-sq';
+    a.href = href;
+    a.style.background = bg;
+    a.style.boxShadow = shadow;
+    a.innerHTML = icon + '<span>' + esc(label) + '</span>';
+    return a;
+  }
+
+  function heroButton() {
+    var acad = findBtn('ابدأ من الأكاديمية') || findBtn('الأكاديمية');
+    var tools = findBtn('الأدوات والألعاب');
+    if (!acad || !tools) return;
+    if (document.getElementById('pf-hero3')) return;
+    var row = document.createElement('div');
+    row.id = 'pf-hero3';
+    var com = square('#/community', T('المجتمع', 'Community'), CHAT, 'linear-gradient(150deg,#6c4cf1,#9b6bff)', '0 14px 30px rgba(108,76,241,.32)');
+    var t2 = square(tools.getAttribute('href') || '#', T('الأدوات والألعاب', 'Tools & games'), ICON_PAD, 'linear-gradient(150deg,#0e8a9e,#16b9cf)', '0 14px 30px rgba(14,138,158,.3)');
+    var a2 = square(acad.getAttribute('href') || '#', T('الأكاديمية', 'Academy'), ICON_CAP, 'linear-gradient(150deg,#1f5fd0,#3f8bff)', '0 14px 30px rgba(31,95,208,.3)');
+    row.appendChild(com); row.appendChild(t2); row.appendChild(a2);
+    var host = acad.parentNode;
+    if (host && host.parentNode) host.parentNode.insertBefore(row, host.nextSibling);
+    else if (host) host.appendChild(row);
+    acad.style.display = 'none';
+    tools.style.display = 'none';
   }
 
   function route() {
