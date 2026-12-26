@@ -451,7 +451,15 @@
     // light background check for the badge
     setInterval(function () { if (token() && !S.open) load(true); }, 60000);
     if (token()) setTimeout(function () { load(true); }, 3000);
-    window.pfFriends = { open: open, close: close, refresh: function () { load(); }, zoom: zoom };
+    window.pfFriends = {
+    open: open, close: close, refresh: function () { load(); }, zoom: zoom,
+    attach: function (host) {
+      style(); S.el = host; S.open = true; S.chat = null; render(); load();
+      clearInterval(S.timer);
+      S.timer = setInterval(function () { S.chat ? pollChat() : load(true); }, 7000);
+    },
+    detach: function () { clearInterval(S.timer); S.timer = null; S.el = null; S.open = false; S.chat = null; }
+  };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
