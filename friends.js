@@ -290,7 +290,9 @@
     + '.pf-pg-rank{margin-top:6px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}'
     + '.pf-rank{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid transparent}'
     + '.pf-rank.r-vip{color:#1b1206;background:linear-gradient(180deg,#f7d774,#e0b32a);border-color:#c79a18}'
-    + '.pf-rank.r-vvip{color:#fff;background:linear-gradient(180deg,#8B5CF6,#5b2ec9);border-color:#7a45e0}'
+    + '.pf-rank.r-vvip{position:relative;overflow:hidden;color:#08243a;background:linear-gradient(180deg,#eaf6ff,#b9dcf7 45%,#8fc4ec);border-color:#9ccbea;box-shadow:0 0 10px rgba(186,224,255,.55),inset 0 0 0 1px rgba(255,255,255,.6)}'
+    + '.pf-rank.r-vvip::after{content:"";position:absolute;top:-60%;left:-130%;width:55%;height:220%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);transform:rotate(14deg);animation:pf-vip-shine 4s ease-in-out infinite}'
+    + '.pf-pg-rank{display:flex;flex-direction:column;align-items:center;gap:5px}'
     + '.pf-rank.r-owner{color:#2a1d00;background:linear-gradient(180deg,#ffe9a8,#f2c14e);border-color:#d9a72e}'
     + '.pf-rank .pf-crown{width:13px;height:13px}'
     + '.pf-rank.r-sub{color:#04222a;background:linear-gradient(180deg,#6ef0c8,#17b890);border-color:#12a07e}'
@@ -1799,12 +1801,16 @@
   }
 
   var CROWN = '<svg class="pf-crown" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 8.2l4 3.1 4.5-5.6 4.5 5.6 4-3.1-1.9 10.3H5.4L3.5 8.2z"/><path fill="currentColor" opacity=".65" d="M5.4 18.5h13.2l.5 2.5H4.9l.5-2.5z"/></svg>';
-  function rankBadge(rank, fresh) {
-    var out = '';
-    if (rank && rank !== 'normal') {
-      var t = T(RANK_TXT[rank] || rank, String(rank).toUpperCase());
-      out += '<span class="pf-rank r-' + esc(rank) + '">' + (rank === 'owner' ? CROWN : '') + esc(t) + '</span>';
-    }
+  function rankBadge(tier, fresh) {
+    // v360: البروفايل بيعرض الشارات مرتّبة فوق بعض: VVIP فوق، VIP وسط، مشترك تحت
+    var rows = [];
+    if (tier === 'owner') rows.push(['owner', T('المالك', 'Owner')]);
+    if (tier === 'vvip') { rows.push(['vvip', 'VVIP']); rows.push(['vip', 'VIP']); }
+    else if (tier === 'vip') rows.push(['vip', 'VIP']);
+    else if (tier === 'subscriber') rows.push(['subscriber', T('مشترك', 'Member')]);
+    var out = rows.map(function (r) {
+      return '<span class="pf-rank r-' + r[0] + '">' + (r[0] === 'owner' ? CROWN : '') + esc(r[1]) + '</span>';
+    }).join('');
     if (fresh) out += '<span class="pf-rank r-new">' + esc(T('جديد', 'New')) + '</span>';
     return out ? '<div class="pf-pg-rank">' + out + '</div>' : '';
   }
@@ -1812,13 +1818,11 @@
   function vcCls(c) { return c ? ' pf-vc-' + c : ''; }
   function vfCls(c) { return c && c !== 'none' ? ' pf-vf-' + c : ''; }
   function rkSm(rank, sub) {
-    var out = '';
-    if (rank && rank !== 'normal') {
-      var t = rank === 'owner' ? T('المالك', 'Owner') : String(rank).toUpperCase();
-      out += '<span class="pf-rank sm r-' + esc(rank) + '">' + (rank === 'owner' ? CROWN : '') + esc(t) + '</span>';
-    }
-    if (sub) out += '<span class="pf-rank sm r-sub">' + esc(T('مشترك', 'Member')) + '</span>';
-    return out;
+    // v360: شارة واحدة بس جنب الاسم — أعلى مستوى عند المستخدم
+    var t = rank === 'vvip' ? 'vvip' : (rank === 'vip' ? 'vip' : (rank === 'owner' ? 'owner' : (sub ? 'subscriber' : '')));
+    if (!t) return '';
+    var label = t === 'owner' ? T('المالك', 'Owner') : (t === 'subscriber' ? T('مشترك', 'Member') : t.toUpperCase());
+    return '<span class="pf-rank sm r-' + t + '">' + (t === 'owner' ? CROWN : '') + esc(label) + '</span>';
   }
   function genderOf(g) { return g === 'f' ? 'f' : (g === 'm' ? 'm' : ''); }
   function saidTo(g) { return genderOf(g) === 'f' ? T('بعتتلك طلب', 'sent you a request') : T('بعتلك طلب', 'sent you a request'); }
@@ -1914,7 +1918,7 @@
       q('#pf-pg-nm').className = 'pf-pg-nm' + vcCls(u.vcolor);
       q('#pf-pg-nm').innerHTML = esc(u.name) + (u.owner ? ' ' + ownerMark(false) : '');
       q('#pf-pg-sub').textContent = u.bio || '';
-      q('#pf-pg-rank').innerHTML = rankBadge(u.rank, u.fresh);
+      q('#pf-pg-rank').innerHTML = rankBadge(u.tier || u.rank, u.fresh);
       var avb = q('#pf-pg-av');
       avb.className = 'pf-pg-av' + vfCls(u.vframe);
       avb.innerHTML = u.picture ? '<img src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + esc(initial(u.name) || '?') + '</span>';

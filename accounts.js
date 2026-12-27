@@ -200,7 +200,7 @@
       + '<button type="button" class="pf-acct-x" id="pf-acct-close" aria-label="close">×</button></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('النقط', 'Points')) + '</span><b>' + (u.points || 0) + '</b></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('سلسلة الأيام', 'Streak')) + '</span><b>' + (u.streak || 0) + '</b></div>'
-      + (u.rank === 'vip' && u.vip_until ? '<div class="pf-acct-row"><span>VIP</span><b>' + esc(vipDay(u.vip_until)) + '</b></div>' : '')
+      + ((u.tier === 'vip' || u.tier === 'vvip') && (u.tierUntil || u.vip_until) ? '<div class="pf-acct-row"><span>' + (u.tier === 'vvip' ? 'VVIP' : 'VIP') + '</span><b>' + esc(vipDay(u.tierUntil || u.vip_until)) + '</b></div>' : '')
       + (u.bio ? '<div class="pf-acct-note" style="color:#cfd9ee">' + esc(u.bio) + '</div>' : '')
       + '<div class="pf-acct-msg' + (state.msg === T('اتحفظ ✓', 'Saved ✓') ? ' ok' : (state.msg ? ' err' : '')) + '" id="pf-acct-msg">' + esc(state.msg || '') + '</div>'
       + '<div class="pf-acct-acts">'
