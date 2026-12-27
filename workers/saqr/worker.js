@@ -1287,12 +1287,26 @@ async function demoRequests(env) {
   await demoEnsureColumn(env);
   const owner = await env.DB.prepare('SELECT id FROM users WHERE owner = 1 ORDER BY id LIMIT 1').first();
   if (!owner) return 0;
-  const demos = await env.DB.prepare('SELECT id FROM users WHERE demo = 1 ORDER BY id LIMIT 10').all();
-  const ids = ((demos && demos.results) || []).map((x) => x.id);
-  const picks = [ids[0], ids[3], ids[6], ids[8]].filter(Boolean);
+  const demos = await env.DB.prepare('SELECT id, email FROM users WHERE demo = 1 ORDER BY id LIMIT 30').all();
+  const rows = (demos && demos.results) || [];
+  const g = (u) => {
+    const m = /^demo(\d+)@sakr\.demo$/.exec(String(u.email || ''));
+    const p2 = m ? DEMO_PEOPLE[+m[1] - 1] : null;
+    return p2 ? p2.g : '';
+  };
+  // 9 طلبات: 60% بنات و40% شباب (5 بنات + 4 شباب)
+  const fq = rows.filter((u) => g(u) === 'f');
+  const mq = rows.filter((u) => g(u) === 'm');
+  const picks = [];
+  const pat = ['f', 'f', 'm', 'f', 'f', 'm', 'f', 'm', 'm'];
+  for (const w of pat) {
+    const src = w === 'f' ? fq : mq;
+    const next = src.shift();
+    if (next) picks.push(next.id);
+  }
   let made = 0;
   for (let i = 0; i < picks.length; i++) {
-    const when = new Date(Date.now() - (2 + i * 2) * 86400000).toISOString();
+    const when = new Date(Date.now() - (1 + i * 2 + (i % 3)) * 86400000).toISOString();
     const have = await env.DB.prepare('SELECT status FROM friends WHERE a = ?1 AND b = ?2').bind(picks[i], owner.id).first();
     if (have) continue;
     await env.DB.prepare('INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)')
