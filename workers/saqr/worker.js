@@ -3228,6 +3228,12 @@ async function socEnsureRank(env) {
       await env.DB.prepare("UPDATE users SET rank = 'owner' WHERE owner = 1").run();
       await env.SAQR_CHATS.put('rankseed:2', 'done');
     }
+    const seeded3 = await env.SAQR_CHATS.get('rankseed:3');
+    if (!seeded3) {
+      // v325: الرتبة بتتطبق بالاسم على أي حساب مش لازم يكون demo — حساب «Ahmed Mokhtar» ماكانش demo فمااخدش VIP
+      await env.DB.prepare("UPDATE users SET rank = 'vip' WHERE name = 'Ahmed Mokhtar' AND (owner IS NULL OR owner = 0)").run();
+      await env.SAQR_CHATS.put('rankseed:3', 'done');
+    }
     const seededSub = await env.SAQR_CHATS.get('subseed:1');
     if (!seededSub) {
       const until30 = new Date(Date.now() + 30 * 86400000).toISOString();
@@ -3773,6 +3779,11 @@ export default {
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+    if (url.pathname === '/diag/ranks' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      await socEnsureRank(env);
+      const q = await env.DB.prepare("SELECT id, name, rank, owner, demo FROM users WHERE name IN ('Ahmed Mokhtar','كريم عبد الله','يوسف الشريف','هبة سامي','مريم حسن') ORDER BY id").all();
+      return Response.json({ ok: true, rows: (q.results || []).map(function (x) { return { id: x.id, name: x.name, rank: x.rank, owner: !!x.owner, demo: !!x.demo }; }) }, { headers: corsHeaders(origin) });
     }
     if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
     if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);

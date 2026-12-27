@@ -303,6 +303,10 @@
     + '#pf-feed-list .pf-pg-post+.pf-pg-post{margin-top:6px}'
     + '.pf-pg-ph{display:flex;align-items:center;gap:8px;margin-bottom:6px}'
     + '.pf-pg-ph b{font-size:12.5px;flex:1;text-align:start}'
+    + '.pf-pg-who,.pf-pg-nm,.pf-cm-who,.pf-cm-nm{cursor:pointer}'
+    + '.pf-pg-who,.pf-cm-who{display:inline-flex;align-items:center}'
+    + '.pf-pg-nm:hover,.pf-cm-nm:hover{text-decoration:underline}'
+    + '.pf-pg-nm{display:inline-flex;align-items:center;gap:5px;max-width:100%}'
     + '.pf-pg-ph span{font-size:10.5px;color:#8fa0c0}'
     + '.pf-pg-pb{font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;text-align:start}'
     + '.pf-pg-del{border:1px solid #4a2436;background:#2a1522;color:#ff9db0;border-radius:9px;font-size:11px;padding:4px 8px;cursor:pointer;font-family:inherit}'
@@ -1188,8 +1192,9 @@
     var total = 0, my = '';
     for (var k in (c.rx || {})) total += c.rx[k];
     if (c.mine) my = ' on';
-    return '<div class="pf-cm" data-cid="' + c.id + '">' + av(c.picture, c.name, 28)
-      + '<div class="pf-cm-b"><div class="pf-cm-h"><b>' + esc(c.name) + rkSm(c.rank, c.sub) + '</b>'
+    return '<div class="pf-cm" data-cid="' + c.id + '">'
+      + '<span class="pf-cm-who" data-uid="' + (c.author || 0) + '">' + av(c.picture, c.name, 28) + '</span>'
+      + '<div class="pf-cm-b"><div class="pf-cm-h"><b><span class="pf-cm-nm" data-uid="' + (c.author || 0) + '">' + esc(c.name) + '</span>' + rkSm(c.rank, c.sub) + '</b>'
       + '<i><bdi dir="ltr">' + esc(ago(c.created_at)) + '</bdi></i>' + del + '</div>'
       + '<div class="pf-cm-t">' + esc(c.body) + '</div>'
       + '<button class="pf-cm-like' + my + '" data-creact="' + c.id + '">' + rxIcon('love') + '<span>' + esc(T('لايك', 'Like')) + '</span>' + (total ? '<b>' + total + '</b>' : '') + '</button>'
@@ -1216,7 +1221,19 @@
       bindComments(host);
     }).catch(function () { host.innerHTML = ''; });
   }
+  function bindWho(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('[data-uid]'), function (b) {
+      if (b.getAttribute('data-uidbound') === '1') return;
+      b.setAttribute('data-uidbound', '1');
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var id = Math.round(+b.getAttribute('data-uid'));
+        if (id) openProfile(id);
+      };
+    });
+  }
   function bindComments(host) {
+    bindWho(host);
     Array.prototype.forEach.call(host.querySelectorAll('[data-csend]'), function (b) {
       b.onclick = function () { sendComment(+b.getAttribute('data-csend'), host); };
     });
@@ -1287,8 +1304,8 @@
   function postCard(p, canDel) {
     var del = canDel ? '<button class="pf-pg-del" data-del="' + p.id + '">' + esc(T('حذف', 'Delete')) + '</button>' : '';
     return '<div class="pf-pg-post" data-post="' + p.id + '" data-rx="' + esc(JSON.stringify(p.rx || {})) + '" data-count="' + (p.likes || 0) + '"><div class="pf-pg-ph">'
-      + av(p.picture, p.name, 32)
-      + '<b>' + esc(p.name || '') + rkSm(p.rank, p.sub) + '</b>'
+      + '<span class="pf-pg-who" data-uid="' + (p.author || 0) + '">' + av(p.picture, p.name, 32) + '</span>'
+      + '<b><span class="pf-pg-nm" data-uid="' + (p.author || 0) + '">' + esc(p.name || '') + '</span>' + rkSm(p.rank, p.sub) + '</b>'
       + '<span><bdi dir="ltr">' + esc(postWhenAny(p.created_at)) + '</bdi></span>' + del + '</div>'
       + '<div class="pf-pg-pb">' + esc(p.body) + '</div>'
       + '<div class="pf-pg-sum" data-who="' + p.id + '">' + rxSummary(p.rx) + '</div>'
@@ -1299,6 +1316,7 @@
       + '<div class="pf-pg-cm" id="pf-cm-' + p.id + '"></div></div>';
   }
   function bindPosts(box, onDelete) {
+    bindWho(box);
     Array.prototype.forEach.call(box.querySelectorAll('[data-del]'), function (b) {
       b.onclick = function () {
         var pid = +b.getAttribute('data-del');
