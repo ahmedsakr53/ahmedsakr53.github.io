@@ -2879,3 +2879,7 @@ html[data-theme="light"] .pf-fr-empty{color:#3d6b72}
 .pf-com,.pf-fr{animation:pfCvIn .18s ease-out both}
 .pf-fr-m{animation:pfCvIn .16s ease-out both}
 @media (prefers-reduced-motion:reduce){.pf-com,.pf-fr,.pf-fr-m{animation:none}}
+
+/* كارت Cova Chat في الرئيسية: مساحة تحت عشان شريط التنقل السفلي ما يغطيهوش */
+#pf-hero3{margin-bottom:88px}
+@media (max-width:380px){#pf-hero3{margin-bottom:92px}}
