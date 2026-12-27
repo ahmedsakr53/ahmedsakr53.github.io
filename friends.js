@@ -248,7 +248,7 @@
       return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 48)
         + '<div class="pf-fr-nm"><b>' + esc(f.name) + (f.owner ? ownerMark(false) : '') + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
         + '<div class="pf-fr-meta">' + (t ? '<i>' + esc(t) + '</i>' : '') + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '') + '</div>'
-        + '<button class="pf-fr-mini pf-fr-del" data-rm="' + f.id + '">×</button></div>';
+        + '</div>';
     }).join(''));
     var b = S.el.querySelector('#pf-fr-body');
     Array.prototype.forEach.call(b.querySelectorAll('[data-rm]'), function (btn) {
