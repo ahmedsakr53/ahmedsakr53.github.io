@@ -241,7 +241,7 @@
     + '.pf-pg-sum{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}'
     + '.pf-rxs{display:inline-flex;align-items:center;gap:3px;background:#16203a;border:1px solid #24334f;border-radius:999px;padding:1px 7px 1px 3px;font-size:11px;font-weight:800;color:#c8d4ea}'
     + '.pf-rxi{width:16px;height:16px}'
-    + '.pf-rx-pick{position:fixed;display:flex;gap:6px;background:#101a2c;border:1px solid #2b3b5c;border-radius:999px;padding:7px 9px;box-shadow:0 14px 30px rgba(0,0,0,.5);z-index:9998}'
+    + '.pf-rx-pick{position:fixed;display:flex;gap:6px;background:#101a2c;border:1px solid #2b3b5c;border-radius:999px;padding:7px 9px;box-shadow:0 14px 30px rgba(0,0,0,.5);z-index:10050}'
     + '.pf-rx-pick button{background:none;border:0;padding:1px;cursor:pointer;line-height:0;transition:transform .12s}'
     + '.pf-rx-pick button:hover{transform:scale(1.18)}'
     + '.pf-rx-pick .pf-rxi{width:26px;height:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}'
