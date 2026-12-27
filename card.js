@@ -3,7 +3,7 @@
   'use strict';
   var W = 1080, H = 1350;
 
-  function arNum(x) { return String(x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function arNum(x) { return String(x).replace(/[0-9]/g, function (d) { return '0123456789'[+d]; }); }
   function px(n) { return n; }
 
   function roundRect(ctx, x, y, w, h, r) {

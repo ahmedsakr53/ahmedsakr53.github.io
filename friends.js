@@ -622,7 +622,7 @@
       FEED.after = r.next || 0;
       if (!r.next) FEED.done = true;
       var meId = (S.data && S.data.me) || 0;
-      box.innerHTML = FEED.items.map(function (p) { return postCard(p, String(p.author) === String(meId)); }).join('')
+      box.innerHTML = FEED.items.map(function (p) { return postCard(p, !!p.canDel || String(p.author) === String(meId)); }).join('')
         || '<div class="pf-fr-empty">' + esc(T('مفيش بوستات لسه.', 'No posts yet.')) + '</div>';
       if (!FEED.done && FEED.items.length) {
         var more = document.createElement('button');
@@ -1298,7 +1298,7 @@
     function drawWall(list, append) {
       var box = q('#pf-pg-wall');
       if (!box) return;
-      var html = list.map(function (p) { return postCard(p, !!(me && (me === p.author || me === cur.id))); }).join('');
+      var html = list.map(function (p) { return postCard(p, p.canDel || !!(me && (me === p.author || me === cur.id))); }).join('');
       if (!list.length && !append) html = '<div class="pf-pg-empty">' + esc(T('مفيش بوستات لسه.', 'No posts yet.')) + '</div>';
       if (append) box.insertAdjacentHTML('beforeend', html); else box.innerHTML = html;
       bindPosts(box, function () { loadWall(true); });

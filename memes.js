@@ -91,7 +91,7 @@
     function sched() { if (!raf) raf = requestAnimationFrame(redraw); }
     function select(t, btn) {
       cur = t; curImg = null; [].forEach.call(list.children, function (x) { x.classList.remove('on'); }); btn.classList.add('on');
-      fields.innerHTML = t.f.map(function (f, i) { return '<label class="pf-mm-lab" for="pf-mm-f' + i + '">' + s.field + (t.f.length > 1 ? ' ' + (ar ? '٠١٢٣٤٥٦٧٨٩'[i + 1] : (i + 1)) : '') + '</label><textarea id="pf-mm-f' + i + '" class="pf-mm-in" rows="2" maxlength="90"></textarea>'; }).join('');
+      fields.innerHTML = t.f.map(function (f, i) { return '<label class="pf-mm-lab" for="pf-mm-f' + i + '">' + s.field + (t.f.length > 1 ? ' ' + (ar ? (i + 1) : (i + 1)) : '') + '</label><textarea id="pf-mm-f' + i + '" class="pf-mm-in" rows="2" maxlength="90"></textarea>'; }).join('');
       [].forEach.call(fields.querySelectorAll('textarea'), function (x, i) { x.value = t.f[i][6]; x.addEventListener('input', sched); });
       var sz = size(t); cv.height = sz.H; paint(ctx, t, null, vals());
       loadImg(t).then(function (im) { if (cur === t) { curImg = im; sched(); } });

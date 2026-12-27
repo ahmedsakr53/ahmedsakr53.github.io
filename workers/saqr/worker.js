@@ -3324,8 +3324,10 @@ async function handleFriends(request, env, origin, url) {
     const items = rows.slice(0, 10).map((x) => ({
       id: x.id, body: x.body, created_at: x.created_at, author: x.author,
       name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner),
-      likes: 0, liked: false,
+      likes: 0, liked: false, canDel: x.author === uid || x.wall === uid,
     }));
+    const meOwn = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
+    if (meOwn && meOwn.owner) for (const it of items) it.canDel = true;
     const ids = items.map((x) => x.id);
     if (ids.length) {
       const rxMap = await wallRxMap(env, ids, uid);
@@ -3415,8 +3417,10 @@ async function handleFriends(request, env, origin, url) {
     const items = rows.slice(0, 10).map((x) => ({
       id: x.id, body: x.body, created_at: x.created_at, author: x.author, wall: x.wall,
       name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner),
-      rx: {}, likes: 0, liked: false, comments: 0,
+      rx: {}, likes: 0, liked: false, comments: 0, canDel: x.author === uid || x.wall === uid,
     }));
+    const meOwn = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
+    if (meOwn && meOwn.owner) for (const it of items) it.canDel = true;
     const ids = items.map((x) => x.id);
     if (ids.length) {
       const rxMap = await wallRxMap(env, ids, uid);
@@ -3556,7 +3560,8 @@ async function handleFriends(request, env, origin, url) {
     if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
     const row = await env.DB.prepare('SELECT wall, author FROM wall_posts WHERE id = ?1').bind(pid).first();
     if (!row) return socOut({ ok: false, err: 'none' }, origin, 404);
-    if (row.wall !== uid && row.author !== uid) return socOut({ ok: false, err: 'auth' }, origin, 403);
+    const meRow = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
+    if (!(meRow && meRow.owner) && row.wall !== uid && row.author !== uid) return socOut({ ok: false, err: 'auth' }, origin, 403);
     await env.DB.prepare('DELETE FROM wall_posts WHERE id = ?1').bind(pid).run();
     return socOut({ ok: true }, origin);
   }
