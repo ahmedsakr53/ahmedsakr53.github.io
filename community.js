@@ -163,7 +163,7 @@
     var box = S.page && S.page.querySelector('#pf-com-stats');
     if (!box) return;
     d = d || { friends: 0, unread: 0, incoming: 0 };
-    var nf = function (n) { try { return Number(n || 0).toLocaleString(lang() === 'en' ? 'en-GB' : 'ar-EG'); } catch (e) { return String(n || 0); } };
+    var nf = function (n) { n = Number(n || 0); if (!isFinite(n)) return '0'; if (Math.abs(n) < 1000) return String(Math.round(n)); if (Math.abs(n) < 1e6) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K'; return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M'; };
     var hot = (d.unread || 0) + (d.incoming || 0);
     box.innerHTML = '<span class="pf-com-st"><b>' + esc(nf(d.friends)) + '</b>' + esc(T('صديق', 'friends')) + '</span>'
       + (hot ? '<span class="pf-com-st hot"><b>' + esc(nf(hot)) + '</b>' + esc(T('جديد', 'new')) + '</span>' : '');

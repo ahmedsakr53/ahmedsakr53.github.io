@@ -17,6 +17,15 @@
     return fetch(API + path, { method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }); });
   }
+  function fmtN(n) {
+    n = Number(n || 0);
+    if (!isFinite(n)) return '0';
+    var a = Math.abs(n);
+    if (a < 1000) return String(Math.round(n));
+    if (a < 1e6) { var k = n / 1000; return (Math.abs(k) >= 100 ? String(Math.round(k)) : k.toFixed(1).replace(/\.0$/, '')) + 'K'; }
+    var m = n / 1e6;
+    return (Math.abs(m) >= 100 ? String(Math.round(m)) : m.toFixed(1).replace(/\.0$/, '')) + 'M';
+  }
   function initial(name) {
     var w = String(name || '').trim().split(/\s+/)[0] || '';
     return w.slice(0, 1);
@@ -29,7 +38,7 @@
   function timeOf(iso) {
     try {
       var d = new Date(iso.indexOf('Z') > -1 || iso.indexOf('+') > -1 ? iso : iso + 'Z');
-      return d.toLocaleTimeString(lang() === 'en' ? 'en-GB' : 'ar-EG', { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     } catch (e) { return ''; }
   }
 
@@ -1155,8 +1164,8 @@
   function postWhenAny(iso) {
     try {
       var d = new Date(iso.indexOf('Z') > -1 || iso.indexOf('+') > -1 ? iso : iso + 'Z');
-      return d.toLocaleDateString(lang() === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short' }) + ' · '
-        + d.toLocaleTimeString(lang() === 'en' ? 'en-GB' : 'ar-EG', { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · '
+        + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     } catch (e) { return ''; }
   }
 
@@ -1217,8 +1226,8 @@
     function postWhen(iso) {
       try {
         var d = new Date(iso.indexOf('Z') > -1 ? iso : iso + 'Z');
-        return d.toLocaleDateString(lang() === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short' }) + ' · '
-          + d.toLocaleTimeString(lang() === 'en' ? 'en-GB' : 'ar-EG', { hour: '2-digit', minute: '2-digit' });
+        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · '
+          + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
       } catch (e) { return ''; }
     }
     function loadWall(reset) {
@@ -1269,7 +1278,7 @@
       var avb = q('#pf-pg-av');
       avb.innerHTML = u.picture ? '<img src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + esc(initial(u.name) || '?') + '</span>';
       avb.onclick = function () { if (u.picture) zoom(u.picture); };
-      var nf = function (n) { try { return Number(n || 0).toLocaleString(lang() === 'en' ? 'en-GB' : 'ar-EG'); } catch (e) { return String(n || 0); } };
+      var nf = fmtN;
       q('#pf-pg-cnt').innerHTML = '<div><b>' + esc(nf(u.friends)) + '</b><span>' + esc(T('أصدقاء', 'Friends')) + '</span></div>'
         + '<div><b>' + esc(nf(u.followers)) + '</b><span>' + esc(T('متابعين', 'Followers')) + '</span></div>'
         + '<div><b>' + esc(nf(u.following)) + '</b><span>' + esc(T('يتابع', 'Following')) + '</span></div>'
@@ -1281,7 +1290,7 @@
       if (u.joined) {
         try {
           var jd = new Date(u.joined);
-          if (!isNaN(jd)) bits.push('<span class="pf-prof-i">' + esc(T('عضو من', 'Joined')) + ' ' + esc(jd.toLocaleDateString(lang() === 'en' ? 'en-GB' : 'ar-EG', { year: 'numeric', month: 'short' })) + '</span>');
+          if (!isNaN(jd)) bits.push('<span class="pf-prof-i">' + esc(T('عضو من', 'Joined')) + ' ' + esc(jd.toLocaleDateString('en-GB', { year: 'numeric', month: 'short' })) + '</span>');
         } catch (e) {}
       }
       q('#pf-pg-info').innerHTML = bits.join('');
