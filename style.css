@@ -2591,7 +2591,7 @@ html[data-theme="dark"] body.pf-acad-world .pf-resume { background: #28173f; bor
   /* first screen stays clean: floating pills and the update banner only appear after a ~200px scroll */
   .pf-install-btn, .pf-saqr-fab { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px); transition: opacity .18s ease, transform .18s ease; }
   body.pf-scrolled .pf-install-btn, body.pf-scrolled .pf-saqr-fab { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
-  body:not(.pf-scrolled) .pf-update-toast { display: none; }
+  body:not(.pf-scrolled) .pf-update-toast { display: flex; }   /* v274: بيظهر فورًا من غير scroll */
 }
 
 /* v191: زرار البحث + نافذة البحث */
@@ -2834,3 +2834,16 @@ html[data-theme="dark"] .pf-tg-ico { color: #22d3ee; }
 
 /* "بتشوف 10 من الكل" — سطر صغير تحت اللستة */
 .pf-fr-more{text-align:center;font-size:11.5px;color:#8fa0c0;padding:12px 8px 4px}
+/* v274: زرار التحديث ثابت فوق الشريط السفلي على كل المقاسات */
+.pf-update-toast {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  inset-inline: auto !important;
+  transform: translateX(-50%) !important;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 95 !important;
+  width: auto;
+  max-width: calc(100vw - 24px);
+  justify-content: center;
+}
