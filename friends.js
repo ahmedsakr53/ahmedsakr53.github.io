@@ -11,6 +11,14 @@
   function covaCfgLocal() {
     try { return JSON.parse(localStorage.getItem('pf-cova-cfg') || '{}') || {}; } catch (e) { return {}; }
   }
+  // ألوان فقاعات الشات بتيجي من البانل (الوارد رمادي، الصادر أزرق افتراضيًا)
+  function applyCovaColors() {
+    var c = covaCfgLocal();
+    var root = document.querySelector('.pf-fr');
+    if (!root) return;
+    if (/^#[0-9a-fA-F]{6}$/.test(c.inColor || '')) root.style.setProperty('--cova-in', c.inColor);
+    if (/^#[0-9a-fA-F]{6}$/.test(c.outColor || '')) root.style.setProperty('--cova-out', c.outColor);
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function api(path, opts) {
     opts = opts || {};
@@ -374,7 +382,33 @@
     + 'html[data-theme="light"] .pf-pg-acts button.pri{color:#fff}'
     + 'html[data-theme="light"] .pf-pg-new textarea{background:#F7F5FF;border-color:#D9D2FB;color:#1B1440}'
     + 'html[data-theme="light"] .pf-prof-i{background:#F7F5FF;border-color:#E4E0FB;color:#5a4f86}'
-    + 'html[data-theme="light"] .pf-prof-i svg{fill:#8a7fc0}';
+    + 'html[data-theme="light"] .pf-prof-i svg{fill:#8a7fc0}'
+    /* v338: ألوان الشات — الوارد رمادي والصادر أزرق، والهيدر والخلفية رمادي/أزرق هادي */
+    + '.pf-fr{--cova-in:#2A3444;--cova-out:#2C6BED}'
+    + '.pf-fr-msgs{background:linear-gradient(180deg,#101722,#131b27 60%,#151d2a)}'
+    + '.pf-chat-h{background:linear-gradient(135deg,#1C2637,#243349);border-bottom:1px solid rgba(140,165,205,.18)}'
+    + '.pf-chat-h b{color:#fff}'
+    + '.pf-chat-who span{color:#9fb3cf}'
+    + '.pf-chat-back{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#e6eefb}'
+    + '.pf-fr-m.me{background:var(--cova-out);color:#fff;border-bottom-left-radius:6px}'
+    + '.pf-fr-m.them{background:var(--cova-in);color:#eaf0f9;border-bottom-right-radius:6px}'
+    + '.pf-fr-m .pf-fr-t{color:rgba(233,240,250,.62)}'
+    + '.pf-fr-m.them .pf-fr-t{color:rgba(214,225,240,.6)}'
+    + '.pf-chat-comp{background:#0f1622;border-top:1px solid rgba(140,165,205,.16)}'
+    + '.pf-chat-bar{background:#1a2333;border:1px solid rgba(140,165,205,.2)}'
+    + '.pf-chat-send{background:var(--cova-out);color:#fff;box-shadow:0 4px 12px rgba(44,107,237,.35)}'
+    + '.pf-fr-mn{color:#9fb3cf}'
+    + 'html[data-theme="light"] .pf-fr{--cova-in:#E9EDF3;--cova-out:#2C6BED}'
+    + 'html[data-theme="light"] .pf-fr-msgs{background:#F4F6FA}'
+    + 'html[data-theme="light"] .pf-chat-h{background:linear-gradient(135deg,#33425C,#3E5170)}'
+    + 'html[data-theme="light"] .pf-chat-who b{color:#fff}'
+    + 'html[data-theme="light"] .pf-fr-m.me{color:#fff}'
+    + 'html[data-theme="light"] .pf-fr-m.them{color:#1B2434}'
+    + 'html[data-theme="light"] .pf-fr-m.them .pf-fr-t{color:rgba(30,42,60,.55)}'
+    + 'html[data-theme="light"] .pf-chat-comp{background:#fff;border-top:1px solid #E2E8F1}'
+    + 'html[data-theme="light"] .pf-chat-bar{background:#F3F5F9;border:1px solid #DEE4EE}'
+    + 'html[data-theme="light"] .pf-chat-bar input{color:#16202E}'
+    + 'html[data-theme="light"] .pf-fr-mn{color:#5B6B84}';
 
 
   function style() {
@@ -547,6 +581,7 @@
       S.data = r;
       if (r.cfg && typeof r.cfg === 'object') {
         try { localStorage.setItem('pf-cova-cfg', JSON.stringify(r.cfg)); } catch (e) {}
+        applyCovaColors();
         if (r.cfg.openWall === false && S.tab === 'feed' && !S.chat) { S.tab = 'friends'; render(); }
       }
       if (!S.chat && (r.unread || 0) > prevUnread) play('in');
@@ -597,6 +632,7 @@
 
   function render() {
     if (!S.el) return;
+    applyCovaColors();
     paintTabs();
     if (S.qmode) return;
     // a background refresh must never rebuild the search panel under the user's fingers

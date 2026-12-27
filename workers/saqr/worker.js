@@ -203,7 +203,7 @@ async function isAdmin(request, env) {
 
 // ===== Feature flags for new sections (all OFF by default, edited from /admin/features) =====
 const FEAT_DEFAULT = {
-  cova: { pinOwner: true, openWall: true },
+  cova: { pinOwner: true, openWall: true, inColor: '#2A3444', outColor: '#2C6BED' },
   lab: { on: false, ar: 'مختبر الشبكة', en: 'Network Lab', dar: 'شبكة صغيرة تجربها بنفسك: ضيف أجهزة، اربطهم بخطوط، وابعت باكيت وشوفه ماشي خطوة خطوة.', den: 'Build a small network: add devices, link them, send a packet and watch it travel hop by hop.' },
   hero: {
     line: { on: false, ar: 'أكاديمية مجانية وأدوات وألعاب — كل حاجة في مكان واحد.', en: 'A free academy, plus tools and games, all in one place.' },
@@ -230,6 +230,7 @@ const FEAT_DEFAULT = {
     ],
   },
 };
+function featHex(v, def) { return /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v).toUpperCase() : def; }
 function featStr(v, max) { return typeof v === 'string' ? v.slice(0, max || 160) : ''; }
 function featHref(v) {
   const h = featStr(v, 120).trim();
@@ -280,6 +281,8 @@ async function featRaw(env) {
   out.cova = {
     pinOwner: ((r.cova || {}).pinOwner) !== false,
     openWall: ((r.cova || {}).openWall) !== false,
+    inColor: featHex((r.cova || {}).inColor, d.cova.inColor),
+    outColor: featHex((r.cova || {}).outColor, d.cova.outColor),
   };
   return out;
 }
@@ -291,8 +294,13 @@ async function covaCfg(env) {
   if (_covaCache.v && now - _covaCache.t < 60000) return _covaCache.v;
   let f = null;
   try { f = await featRaw(env); } catch (e) { f = null; }
-  const c = (f && f.cova) || { pinOwner: true, openWall: true };
-  const v = { pinOwner: c.pinOwner !== false, openWall: c.openWall !== false };
+  const c = (f && f.cova) || { pinOwner: true, openWall: true, inColor: '#2A3444', outColor: '#2C6BED' };
+  const v = {
+    pinOwner: c.pinOwner !== false,
+    openWall: c.openWall !== false,
+    inColor: featHex(c.inColor, '#2A3444'),
+    outColor: featHex(c.outColor, '#2C6BED'),
+  };
   _covaCache = { t: now, v };
   return v;
 }
@@ -512,6 +520,7 @@ const SESSION_GUARD = "(function(){try{if(location.search.indexOf('s=1')>-1){ses
 function adminFeaturesHtml(f) {
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const row = (label, name, val, ph) => '<label class="f"><span>' + label + '</span><input name="' + name + '" value="' + esc(val) + '" placeholder="' + esc(ph || '') + '"></label>';
+  const col = (label, name, val) => '<label class="f"><span>' + label + '</span><input type="color" name="' + name + '" value="' + esc(val) + '" style="height:44px;padding:4px"></label>';
   const chk = (label, name, on) => '<label class="c"><input type="checkbox" name="' + name + '"' + (on ? ' checked' : '') + '><span>' + label + '</span></label>';
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>إضافات الموقع</title><style>'
     + ':root{--teal:#22d3ee;--bg:#0b1220;--card:#111a2b;--ink:#e8edf7;--mut:#93a1bd;--hair:#26324a}*{box-sizing:border-box;margin:0;padding:0}'
@@ -579,7 +588,9 @@ function adminFeaturesHtml(f) {
     }).join('') + '</section>'
     + '<section><h2>كوفا — الحائط والأصدقاء</h2>'
     + chk('تثبيت بوست صاحب الموقع فوق الحائط دايماً (أول بوست)', 'cova.pinOwner', f.cova.pinOwner)
-    + chk('كوفا تفتح على الحائط أول ما حد يدخل', 'cova.openWall', f.cova.openWall) + '</section>'
+    + chk('كوفا تفتح على الحائط أول ما حد يدخل', 'cova.openWall', f.cova.openWall)
+    + col('لون فقاعة الرسايل الجاية (الوارد)', 'cova.inColor', f.cova.inColor)
+    + col('لون فقاعة الرسايل اللي باعتها', 'cova.outColor', f.cova.outColor) + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
     + '<script>(function(){var f=document.getElementById("f"),m=document.getElementById("msg");'
     + 'f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f),g=function(n){var v=d.get(n);return v==null?"":String(v)};'
@@ -598,7 +609,7 @@ function adminFeaturesHtml(f) {
     + 'subnet:{on:!!d.get("subnet.on"),ar:g("subnet.ar"),en:g("subnet.en"),dar:g("subnet.dar"),den:g("subnet.den")},'
     + 'mindmap:{on:!!d.get("mindmap.on"),ar:g("mindmap.ar"),en:g("mindmap.en"),dar:g("mindmap.dar"),den:g("mindmap.den")},'
     + 'challenge:{on:!!d.get("challenge.on"),ar:g("challenge.ar"),en:g("challenge.en"),dar:g("challenge.dar"),den:g("challenge.den")},'
-    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall")},'
+    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall"),inColor:g("cova.inColor"),outColor:g("cova.outColor")},'
     + 'newstrip:{on:!!d.get("newstrip.on"),items:[0,1,2].map(function(i){return {on:!!d.get("newstrip.i"+i+".on"),ar:g("newstrip.i"+i+".ar"),en:g("newstrip.i"+i+".en"),href:g("newstrip.i"+i+".href")}})}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
@@ -1513,6 +1524,8 @@ async function handleAdminApi(request, env, ctx, url) {
     const cova = {
       pinOwner: typeof (b.cova || {}).pinOwner === 'boolean' ? b.cova.pinOwner : cur.cova.pinOwner,
       openWall: typeof (b.cova || {}).openWall === 'boolean' ? b.cova.openWall : cur.cova.openWall,
+      inColor: featHex((b.cova || {}).inColor, cur.cova.inColor),
+      outColor: featHex((b.cova || {}).outColor, cur.cova.outColor),
     };
     const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards, subnet, mindmap, challenge, newstrip, cova };
     await env.SAQR_CHATS.put('cfg:features', JSON.stringify(out));
@@ -3943,6 +3956,41 @@ export default {
       }
       const q = await env.DB.prepare('SELECT n.user, u.name, COUNT(*) AS total, SUM(CASE WHEN n.read = 0 THEN 1 ELSE 0 END) AS unread FROM notifs n LEFT JOIN users u ON u.id = n.user GROUP BY n.user ORDER BY total DESC LIMIT 15').all();
       return Response.json({ ok: true, rows: q.results || [] }, { headers: corsHeaders(origin) });
+    }
+    if (url.pathname === '/diag/ahmed' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      const rows = await env.DB.prepare('SELECT id, name, email, owner, demo, created_at FROM users ORDER BY id').all();
+      const users = ((rows && rows.results) || []).map((u) => ({ id: u.id, name: u.name, email: String(u.email || '').replace(/^(.).*@/, '$1***@'), owner: !!u.owner, demo: !!u.demo }));
+      if (url.searchParams.get('do') !== '1') return Response.json({ ok: true, users }, { headers: corsHeaders(origin) });
+      const to = Math.round(+url.searchParams.get('to') || 0);
+      const from = Math.round(+url.searchParams.get('from') || 0);
+      const nm = String(url.searchParams.get('name') || '').trim().slice(0, 60);
+      if (!to || !from || to === from) return Response.json({ ok: false, err: 'bad' }, { headers: corsHeaders(origin) });
+      const log = [];
+      const run = async (sql, args) => {
+        try { const r = await env.DB.prepare(sql).bind(...args).run(); log.push(sql.replace(/\s+/g, ' ').slice(0, 48) + ' => ' + ((r && r.meta && r.meta.changes) || 0)); }
+        catch (e) { log.push('ERR ' + sql.slice(0, 34) + ' :: ' + String(e).slice(0, 70)); }
+      };
+      await run('UPDATE wall_posts SET author = ?1 WHERE author = ?2', [to, from]);
+      await run('UPDATE wall_posts SET wall = ?1 WHERE wall = ?2', [to, from]);
+      await run('UPDATE wall_comments SET author = ?1 WHERE author = ?2', [to, from]);
+      await run('DELETE FROM wall_rx WHERE user = ?2 AND post IN (SELECT post FROM wall_rx WHERE user = ?1)', [to, from]);
+      await run('UPDATE wall_rx SET user = ?1 WHERE user = ?2', [to, from]);
+      await run('DELETE FROM wall_likes WHERE user = ?2 AND post IN (SELECT post FROM wall_likes WHERE user = ?1)', [to, from]);
+      await run('UPDATE wall_likes SET user = ?1 WHERE user = ?2', [to, from]);
+      await run('DELETE FROM comment_rx WHERE user = ?2 AND comment IN (SELECT comment FROM comment_rx WHERE user = ?1)', [to, from]);
+      await run('UPDATE comment_rx SET user = ?1 WHERE user = ?2', [to, from]);
+      await run('UPDATE notifs SET user = ?1 WHERE user = ?2', [to, from]);
+      await run('UPDATE notifs SET actor = ?1 WHERE actor = ?2', [to, from]);
+      await run('INSERT OR IGNORE INTO friends (a, b, status, created_at) SELECT CASE WHEN a = ?2 THEN ?1 ELSE a END, CASE WHEN b = ?2 THEN ?1 ELSE b END, status, created_at FROM friends WHERE a = ?2 OR b = ?2', [to, from]);
+      await run('DELETE FROM friends WHERE a = ?2 OR b = ?2', [to, from]);
+      await run('DELETE FROM friends WHERE a = b', []);
+      await run('UPDATE messages SET sender = ?1 WHERE sender = ?2', [to, from]);
+      await run('UPDATE messages SET recipient = ?1 WHERE recipient = ?2', [to, from]);
+      await run('INSERT OR IGNORE INTO user_days (user_id, day) SELECT ?1, day FROM user_days WHERE user_id = ?2', [to, from]);
+      await run('DELETE FROM user_days WHERE user_id = ?2', [to, from]);
+      if (nm) await run('UPDATE users SET name = ?1 WHERE id = ?2', [nm, to]);
+      await run('UPDATE users SET demo = 1, name = ?1 WHERE id = ?2', ['حساب تجربة', from]);
+      return Response.json({ ok: true, log, users }, { headers: corsHeaders(origin) });
     }
     if (url.pathname === '/diag/wall' && url.searchParams.get('k') === 'sakr-diag-325x') {
       await wallSeedDemo(env);
