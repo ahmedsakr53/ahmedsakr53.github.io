@@ -363,7 +363,7 @@
     if (EN_LOADING) return;
     EN_LOADING = 1;
     var sc = document.createElement('script');
-    sc.src = 'text-en.js?v=2026-12-27-361';
+    sc.src = 'text-en.js?v=2026-12-27-362';
     sc.onload = sc.onerror = function () {
       if (!T.en) T.en = window.PF_TEXT_EN || {};
       if (cfgNameEn) T.en.nameAr = cfgNameEn;
@@ -549,7 +549,19 @@
           if (!b || !b.on) return;
           btns += '<a class="pf-btn pf-btn-xl ' + (i === 0 ? 'pf-btn-primary' : 'pf-btn-ghost') + '" href="' + esc(b.href) + '">' + icon(i === 0 ? 'navCap' : 'navPad') + esc(lang === 'ar' ? b.ar : b.en) + '</a>';
         });
-        return line + (btns ? '<div class="pf-cta-main">' + btns + '</div>' : '');
+        // v362: مربعات الهيرو (Cova Chat + الأدوات + الأكاديمية) بقت من HTML مباشر
+        // عشان تبان من أول لحظة من غير ما نحمّل community.js
+        var SQ_PAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 6h9A4.5 4.5 0 0 1 21 10.5v3A4.5 4.5 0 0 1 16.5 18c-1.3 0-2.4-.6-3.2-1.6l-.7-.9h-1.2l-.7.9A4 4 0 0 1 7.5 18 4.5 4.5 0 0 1 3 13.5v-3A4.5 4.5 0 0 1 7.5 6zM8 9v1.6H6.4v1.8H8V14h1.8v-1.6h1.6v-1.8H9.8V9H8zm7.6 1.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm2.2 2.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg>';
+        var SQ_CAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 8l11 5 9-4.1V15h2V8L12 3zM5 12.6V17c0 1.9 3.1 3.5 7 3.5s7-1.6 7-3.5v-4.4l-7 3.2-7-3.2z"/></svg>';
+        var h3 = '';
+        if (h.b1 && h.b1.on && h.b2 && h.b2.on) {
+          h3 = '<div id="pf-hero3">' +
+            '<a class="pf-sq" href="#/community" style="background:linear-gradient(150deg,#4B2DE0,#8B5CF6);box-shadow:0 14px 30px rgba(75,45,224,.34)"><img class="pf-com-logo" src="photos/cova-logo.svg?v=288" alt="" width="22" height="22"><span>Cova Chat</span></a>' +
+            '<a class="pf-sq" href="' + esc(h.b2.href || '#/fun') + '" style="background:linear-gradient(150deg,#0e8a9e,#16b9cf);box-shadow:0 14px 30px rgba(14,138,158,.3)">' + SQ_PAD + '<span>' + esc(lang === 'ar' ? 'الأدوات والألعاب' : 'Tools & games') + '</span></a>' +
+            '<a class="pf-sq" href="' + esc(h.b1.href || '#/academy') + '" style="background:linear-gradient(150deg,#1f5fd0,#3f8bff);box-shadow:0 14px 30px rgba(31,95,208,.3)">' + SQ_CAP + '<span>' + esc(lang === 'ar' ? 'الأكاديمية' : 'Academy') + '</span></a>' +
+            '</div>';
+        }
+        return line + (btns ? '<div class="pf-cta-main"' + (h3 ? ' style="display:none"' : '') + '>' + btns + '</div>' : '') + h3;
       })() +
       '<div class="pf-purpose-label">' + esc(t.purposeTitle) + '</div><p class="pf-tagline">' + esc(t.tagline) + '</p>' +
       '<div class="pf-chips">' + t.chips.map(function (c) { return '<span class="pf-chip">' + esc(c) + '</span>'; }).join('') + '</div>' +
@@ -948,7 +960,7 @@
       chk.hidden = tools; pane.hidden = !tools;
       if (tools && !pane.getAttribute('data-ready')) {
         var go = function () { window.pfOps.mount(pane, lang === 'ar'); pane.setAttribute('data-ready', '1'); };
-        if (window.pfOps) go(); else { var sc = document.createElement('script'); sc.src = 'ops.js?v=2026-12-27-361'; sc.onload = go; sc.onerror = function () { pane.textContent = lang === 'ar' ? 'مش قادرين نحمّل الأدوات. جرّب تاني.' : 'Could not load the tools. Try again.'; }; document.head.appendChild(sc); }
+        if (window.pfOps) go(); else { var sc = document.createElement('script'); sc.src = 'ops.js?v=2026-12-27-362'; sc.onload = go; sc.onerror = function () { pane.textContent = lang === 'ar' ? 'مش قادرين نحمّل الأدوات. جرّب تاني.' : 'Could not load the tools. Try again.'; }; document.head.appendChild(sc); }
       }
     });
     var pass = document.getElementById('pf-pass');
@@ -1098,14 +1110,14 @@
       loadGamesCfg(done);
     };
     if (window.pfSearch) return go();
-    var sc = document.createElement('script'); sc.src = 'search.js?v=2026-12-27-361'; sc.onload = go; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'search.js?v=2026-12-27-362'; sc.onload = go; document.head.appendChild(sc);
   }
   function wireSearch() {
     var b = document.getElementById('pf-search-btn'); if (!b) return;
     b.addEventListener('click', function () {
       var go = function () { try { window.pfSearch.open(lang === 'ar'); } catch (e) { } };
       if (window.pfSearch) return go();
-      var sc = document.createElement('script'); sc.src = 'search.js?v=2026-12-27-361'; sc.onload = go; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'search.js?v=2026-12-27-362'; sc.onload = go; document.head.appendChild(sc);
     });
   }
   function wireNavSheet() {
@@ -1177,7 +1189,7 @@
     };
     if (window.pfAcademy && window.pfAcademy.latest) go();
     else {
-      var sc = document.createElement('script'); sc.src = 'academy.js?v=2026-12-27-361';
+      var sc = document.createElement('script'); sc.src = 'academy.js?v=2026-12-27-362';
       sc.onload = go;
       sc.onerror = function () { var h = document.getElementById('pf-new-acad'); if (h) h.textContent = ar ? 'مش قادرين نحمّل الجديد. جرّب تاني.' : 'Could not load what is new. Try again.'; };
       document.head.appendChild(sc);
@@ -1190,13 +1202,13 @@
     try { el.insertAdjacentHTML('beforebegin', pageHead('LAB', (ar ? f.ar : f.en) || (ar ? 'مختبر الشبكة' : 'Network Lab')) + '<p class="pf-para">' + esc((ar ? f.dar : f.den) || '') + '</p>'); } catch (e) {}
     var go = function () { if (window.pfLab) window.pfLab.mount(el, ar); };
     if (window.pfLab) return go();
-    var sc = document.createElement('script'); sc.src = 'lab.js?v=2026-12-27-361';
+    var sc = document.createElement('script'); sc.src = 'lab.js?v=2026-12-27-362';
     sc.onload = go;
     sc.onerror = function () { el.textContent = ar ? 'مش قادرين نحمّل المختبر. جرّب تاني.' : 'Could not load the lab. Try again.'; };
     document.head.appendChild(sc);
   }
 
-  function acadPrefetch() { var u = 'academy.js?v=2026-12-27-361'; if (window.pfAcademy || document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.appendChild(l); }
+  function acadPrefetch() { var u = 'academy.js?v=2026-12-27-362'; if (window.pfAcademy || document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.appendChild(l); }
   document.addEventListener('pointerdown', function (e) { var a = e.target.closest && e.target.closest('a[href="#/academy"]'); if (a) acadPrefetch(); }, { passive: true });
   window.addEventListener('load', function () { setTimeout(acadPrefetch, 5000); });
   function loadAcademy(route) {
@@ -1217,7 +1229,7 @@
     if (host0 && !window.pfAcademy) host0.innerHTML = '<div class="pf-g-skel"><i></i><span>' + (lang === 'ar' ? 'جارٍ التحميل…' : 'Loading…') + '</span></div>';
     var jsP = window.pfAcademy ? Promise.resolve() : new Promise(function (res) {
       var sc = document.createElement('script');
-      sc.src = 'academy.js?v=2026-12-27-361';
+      sc.src = 'academy.js?v=2026-12-27-362';
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
     });
@@ -1252,7 +1264,7 @@
   function withGlobe(cb) {
     if (window.pfGlobe) return cb();
     if (globeLoading) return;
-    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=2026-12-27-361'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
+    globeLoading = 1; var gs = document.createElement('script'); gs.src = 'globe.js?v=2026-12-27-362'; gs.onload = function () { cb(); }; gs.onerror = function () { globeLoading = 0; }; document.head.appendChild(gs);
   }
   function globeCfg() { return (gamesCfg && gamesCfg.memes && gamesCfg.memes.bg) || {}; }
   function startGlobeBg() {
@@ -1347,7 +1359,7 @@
       funCss(function () {});
       var go = function () { window.pfLB.all(box, GAMES.filter(function (x) { return x.id !== 'xo' && x.id !== 'ludo' && x.id !== 'domino' && x.id !== 'story' && gameState(x.id) !== 'hidden'; }).map(function (x) { return x.id; })); };
       if (window.pfLB) return go();
-      var sc = document.createElement('script'); sc.src = 'lb.js?v=2026-12-27-361'; sc.onload = go; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'lb.js?v=2026-12-27-362'; sc.onload = go; document.head.appendChild(sc);
     });
   }
   function wireGamesPage() {
@@ -1364,7 +1376,7 @@
     funCss(function () { cssDone = true; go(); });
     if (window.pfAvatar) return go();
     var sc = document.createElement('script');
-    sc.src = 'avatar.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+    sc.src = 'avatar.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
   }
   function loadStudio() {
     var host = document.getElementById('pf-studio'); if (!host) return;
@@ -1376,7 +1388,7 @@
     funCss(function () { cssDone = true; go(); });
     if (window.pfStudio) return go();
     var sc = document.createElement('script');
-    sc.src = 'studio.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+    sc.src = 'studio.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
   }
   function loadQR() {
     var host = document.getElementById('pf-qr'); if (!host) return;
@@ -1387,7 +1399,7 @@
     funCss(function () { cssDone = true; go(); });
     if (window.pfQR) return go();
     var sc = document.createElement('script');
-    sc.src = 'qr.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+    sc.src = 'qr.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
   }
   function wireFun() {
     setTimeout(function () { funCss(function () {}); }, 300);
@@ -1400,12 +1412,12 @@
   document.addEventListener('pointerdown', function (e) {
     var a = e.target.closest && e.target.closest('a.pf-gc'); if (!a) return;
     var m = /#\/g\/(\w+)/.exec(a.getAttribute('href') || ''); if (!m) return;
-    ['lb.js?v=2026-12-27-361', 'g-' + m[1] + '.js?v=2026-12-27-361'].forEach(function (u) { if (document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; l.as = 'script'; document.head.appendChild(l); });
+    ['lb.js?v=2026-12-27-362', 'g-' + m[1] + '.js?v=2026-12-27-362'].forEach(function (u) { if (document.querySelector('link[href="' + u + '"]')) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; l.as = 'script'; document.head.appendChild(l); });
   }, { passive: true });
   var funCssP = null;
   function funCss(cb) {
     if (!funCssP) funCssP = new Promise(function (res) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=2026-12-27-361';
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fun.css?v=2026-12-27-362';
       var t = setTimeout(res, 2500); l.onload = function () { clearTimeout(t); res(); }; l.onerror = function () { clearTimeout(t); res(); };
       document.head.appendChild(l);
     });
@@ -1432,7 +1444,7 @@
       var sc = document.createElement('script'); sc.src = src; sc.async = true; sc.setAttribute('data-pf', key); sc.onload = run; sc.onerror = function () { sc.remove(); fail(); }; document.head.appendChild(sc);
     };
     funCss(function () { cssOk = true; run(); });
-    ld('lb.js?v=2026-12-27-361', 'lb'); ld('g-' + id + '.js?v=2026-12-27-361', 'g-' + id);
+    ld('lb.js?v=2026-12-27-362', 'lb'); ld('g-' + id + '.js?v=2026-12-27-362', 'g-' + id);
     run();
     loadGamesCfg(function () { if (currentRoute() === '#/g/' + id && gameState(id)) location.hash = '#/fun'; });
   }
@@ -1444,7 +1456,7 @@
       var go = function () { var h = document.getElementById('pf-xo'); if (cssDone && jsDone && window.pfXO && h && currentRoute() === '#/xo') window.pfXO.render(h); };
       funCss(function () { cssDone = true; go(); });
       if (window.pfXO) return go();
-      var sc = document.createElement('script'); sc.src = 'xo.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'xo.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
     });
   }
   function loadMemes() {
@@ -1458,7 +1470,7 @@
     funCss(function () { cssDone = true; go(); });
     if (window.pfMemes) return go();
     var sc = document.createElement('script');
-    sc.src = 'memes.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+    sc.src = 'memes.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
   }
 
   function loadStickers() {
@@ -1470,7 +1482,7 @@
     funCss(function () { cssDone = true; go(); });
     if (window.pfStickers) return go();
     var sc = document.createElement('script');
-    sc.src = 'stickers.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
+    sc.src = 'stickers.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; document.head.appendChild(sc);
   }
 
   function loadTrend() {
@@ -1480,7 +1492,7 @@
     var go = function () { var h = document.getElementById('pf-trend'); if (cssDone && jsDone && window.pfTrend && currentRoute() === '#/trend' && h) window.pfTrend.mount(h, lang === 'ar'); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfTrend) return go();
-    var sc = document.createElement('script'); sc.src = 'trend.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الصفحة. جرّب تاني.' : 'Could not load. Try again.'; }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'trend.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الصفحة. جرّب تاني.' : 'Could not load. Try again.'; }; document.head.appendChild(sc);
   }
   function gpaOn() { var f = feat('gpa'); return !!(f && f.on); }
   function loadToday() {
@@ -1490,7 +1502,7 @@
     var go = function () { var h = document.getElementById('pf-today'); if (cssDone && jsDone && window.pfToday && currentRoute() === '#/today' && h) window.pfToday.mount(h, lang === 'ar'); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfToday) return go();
-    var sc = document.createElement('script'); sc.src = 'today.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الشاشة. جرّب تاني.' : 'Could not load this screen. Try again.'; }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'today.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الشاشة. جرّب تاني.' : 'Could not load this screen. Try again.'; }; document.head.appendChild(sc);
   }
   function loadTimer() {
     var host = document.getElementById('pf-timer'); if (!host) return;
@@ -1499,7 +1511,7 @@
     var go = function () { var h = document.getElementById('pf-timer'); if (cssDone && jsDone && window.pfTimer && currentRoute() === '#/timer' && h) window.pfTimer.mount(h, lang === 'ar'); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfTimer) return go();
-    var sc = document.createElement('script'); sc.src = 'timer.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل المؤقت. جرّب تاني.' : 'Could not load the timer. Try again.'; }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'timer.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل المؤقت. جرّب تاني.' : 'Could not load the timer. Try again.'; }; document.head.appendChild(sc);
   }
   function loadTarget() {
     var host = document.getElementById('pf-target'); if (!host) return;
@@ -1508,7 +1520,7 @@
     var go = function () { var h = document.getElementById('pf-target'); if (cssDone && jsDone && window.pfTarget && currentRoute() === '#/target' && h) window.pfTarget.mount(h, lang === 'ar'); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfTarget) return go();
-    var sc = document.createElement('script'); sc.src = 'target.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الحاسبة. جرّب تاني.' : 'Could not load the calculator. Try again.'; }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'target.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الحاسبة. جرّب تاني.' : 'Could not load the calculator. Try again.'; }; document.head.appendChild(sc);
   }
   function loadPlan() {
     var host = document.getElementById('pf-plan'); if (!host) return;
@@ -1517,7 +1529,7 @@
     var go = function () { var h = document.getElementById('pf-plan'); if (cssDone && jsDone && window.pfPlan && currentRoute() === '#/plan' && h) window.pfPlan.mount(h, lang === 'ar'); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfPlan) return go();
-    var sc = document.createElement('script'); sc.src = 'plan.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الخطة. جرّب تاني.' : 'Could not load the planner. Try again.'; }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'plan.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الخطة. جرّب تاني.' : 'Could not load the planner. Try again.'; }; document.head.appendChild(sc);
   }
   function loadCards() {
     var host = document.getElementById('pf-cards'); if (!host) return;
@@ -1526,7 +1538,7 @@
     var go = function () { var h = document.getElementById('pf-cards'); if (cssDone && jsDone && window.pfCards && currentRoute() === '#/cards' && h) window.pfCards.mount(h, lang === 'ar'); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfCards) return go();
-    var sc = document.createElement('script'); sc.src = 'cards.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الكروت. جرّب تاني.' : 'Could not load the cards. Try again.'; }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'cards.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الكروت. جرّب تاني.' : 'Could not load the cards. Try again.'; }; document.head.appendChild(sc);
   }
   function loadSubnet() {
     var host = document.getElementById('pf-subnet'); if (!host) return;
@@ -1535,7 +1547,7 @@
     var go = function () { var h = document.getElementById('pf-subnet'); if (cssDone && jsDone && window.pfSubnet && currentRoute() === '#/subnet' && h) window.pfSubnet.mount(h, lang === 'ar'); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfSubnet) return go();
-    var sc = document.createElement('script'); sc.src = 'subnet.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الحاسبة. جرّب تاني.' : 'Could not load the calculator. Try again.'; }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'subnet.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الحاسبة. جرّب تاني.' : 'Could not load the calculator. Try again.'; }; document.head.appendChild(sc);
   }
   function loadMindmap() {
     var host = document.getElementById('pf-mindmap'); if (!host) return;
@@ -1544,7 +1556,7 @@
     var go = function () { var h = document.getElementById('pf-mindmap'); if (cssDone && jsDone && window.pfMindmap && currentRoute() === '#/mindmap' && h) window.pfMindmap.mount(h, lang === 'ar'); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfMindmap) return go();
-    var sc = document.createElement('script'); sc.src = 'mindmap.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الخريطة. جرّب تاني.' : 'Could not load the map. Try again.'; }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'mindmap.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الخريطة. جرّب تاني.' : 'Could not load the map. Try again.'; }; document.head.appendChild(sc);
   }
   /* v239: لو الكاش القديم خلّى الصفحة عالقة على «جارٍ التحميل…» — زرار تحديث بدري + reload تلقائي مرة واحدة بكسر كاش */
   function stuckWatch(hostId, readyFn) {
@@ -1576,7 +1588,7 @@
     if (window.pfTgGuard) { go(); return; }
     stuckWatch('pf-tguard', function () { return !!document.querySelector('#pf-tguard .tg-wrap'); });
     var sc = document.createElement('script');
-    sc.src = 'telegram.js?v=2026-12-27-361';
+    sc.src = 'telegram.js?v=2026-12-27-362';
     sc.onload = go;
     sc.onerror = function () { if (host) host.innerHTML = '<div class="pf-g-skel">' + (lang === 'ar' ? 'مش قادر أحمّل الصفحة.' : 'Could not load.') + '</div>'; };
     document.head.appendChild(sc);
@@ -1588,7 +1600,7 @@
     var go = function () { var h = document.getElementById('pf-stats'); if (h && window.pfAcademy && window.pfAcademy.stats) window.pfAcademy.stats(h, lang === 'ar'); };
     if (window.pfAcademy) { go(); return; }
     var sc = document.createElement('script');
-    sc.src = 'academy.js?v=2026-12-27-361';
+    sc.src = 'academy.js?v=2026-12-27-362';
     sc.onload = go;
     sc.onerror = function () { var h = document.getElementById('pf-stats'); if (h) h.innerHTML = '<div class="pf-g-skel">' + (lang === 'ar' ? 'مش قادر أحمّل الإحصائيات.' : 'Could not load stats.') + '</div>'; };
     document.head.appendChild(sc);
@@ -1601,7 +1613,7 @@
     var go = function () { var h = document.getElementById('pf-challenge'); if (cssDone && jsDone && window.pfChallenge && currentRoute() === '#/challenge' && h) window.pfChallenge(h); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfChallenge) return go();
-    var sc = document.createElement('script'); sc.src = 'challenge.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.innerHTML = '<div class="pf-g-skel">' + (lang === 'ar' ? 'مش قادر أحمّل التحدي.' : 'Could not load.') + '</div>'; };
+    var sc = document.createElement('script'); sc.src = 'challenge.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.innerHTML = '<div class="pf-g-skel">' + (lang === 'ar' ? 'مش قادر أحمّل التحدي.' : 'Could not load.') + '</div>'; };
     document.head.appendChild(sc);
   }
   function loadGpa() {
@@ -1611,7 +1623,7 @@
     var go = function () { var h = document.getElementById('pf-gpa'); if (cssDone && jsDone && window.pfGpa && currentRoute() === '#/gpa' && h) window.pfGpa.mount(h, lang === 'ar'); };
     funCss(function () { cssDone = true; go(); });
     if (window.pfGpa) return go();
-    var sc = document.createElement('script'); sc.src = 'gpa.js?v=2026-12-27-361'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الحاسبة. جرّب تاني.' : 'Could not load the calculator. Try again.'; }; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'gpa.js?v=2026-12-27-362'; sc.onload = function () { jsDone = true; go(); }; sc.onerror = function () { host.textContent = lang === 'ar' ? 'مش قادرين نحمّل الحاسبة. جرّب تاني.' : 'Could not load the calculator. Try again.'; }; document.head.appendChild(sc);
   }
   setTimeout(function () {
     fetch(SAQR_WORKER_URL.replace(/\/chat$/, '/trend/config')).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) { if (c && c.state === 'hidden' && !window.pfTrendHidden) { window.pfTrendHidden = true; render(); } }).catch(function () { });
@@ -1746,7 +1758,7 @@
     setupTilt();
     wireNavSheet();
     wireSearch();
-    if (route === '#/services') { var stEl = document.getElementById('pf-store'); if (stEl) { var goS = function () { window.pfStore.mount(stEl, lang === 'ar'); }; if (window.pfStore) goS(); else { var ss = document.createElement('script'); ss.src = 'store.js?v=2026-12-27-361'; ss.onload = goS; ss.onerror = function () { stEl.textContent = ''; }; document.head.appendChild(ss); } } }
+    if (route === '#/services') { var stEl = document.getElementById('pf-store'); if (stEl) { var goS = function () { window.pfStore.mount(stEl, lang === 'ar'); }; if (window.pfStore) goS(); else { var ss = document.createElement('script'); ss.src = 'store.js?v=2026-12-27-362'; ss.onload = goS; ss.onerror = function () { stEl.textContent = ''; }; document.head.appendChild(ss); } } }
     if (route === '#/checkup') wireCheckup(t);
     if (route === '#/memes') loadMemes();
     if (route === '#/stickers') loadStickers();
@@ -1769,7 +1781,7 @@
     if (route === '#/xo') loadXO();
     document.documentElement.classList.toggle('pf-ingame', route.indexOf('#/g/') === 0 || route === '#/xo');
     if (route.indexOf('#/g/') === 0) loadGame(route.slice(4));
-    if (route === '#/podcast' || route.indexOf('#/pod-') === 0) { funCss(function () {}); var podOnly = route === '#/podcast' ? '' : route.slice(6); var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar', podOnly); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=2026-12-27-361'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
+    if (route === '#/podcast' || route.indexOf('#/pod-') === 0) { funCss(function () {}); var podOnly = route === '#/podcast' ? '' : route.slice(6); var pdEl = document.getElementById('pf-pod'); if (pdEl) { var goP = function () { window.pfPodcast.mount(pdEl, lang === 'ar', podOnly); }; if (window.pfPodcast) goP(); else { var ps = document.createElement('script'); ps.src = 'podcast.js?v=2026-12-27-362'; ps.onload = goP; ps.onerror = function () { pdEl.textContent = lang === 'ar' ? 'مش قادرين نحمّل البودكاست. جرّب تاني.' : 'Could not load the podcast. Try again.'; }; document.head.appendChild(ps); } } }
     if (route === '#/fun') wireFun();
     if (route === '#/new') loadNew();
     if (route === '#/') wireStartbar();
@@ -1799,7 +1811,7 @@
       } catch (e) { saqrLoading = 0; }
     };
     if (window.pfSaqrInit) return go();
-    var sc = document.createElement('script'); sc.src = 'saqr.js?v=2026-12-27-361'; sc.onload = go;
+    var sc = document.createElement('script'); sc.src = 'saqr.js?v=2026-12-27-362'; sc.onload = go;
     sc.onerror = function () { saqrLoading = 0; sc.remove(); };
     document.head.appendChild(sc);
   }

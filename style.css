@@ -2933,3 +2933,10 @@ html[data-theme="light"] .pf-tk.seen{color:#4B2DE0}
   .pf-sheet-grid a .pf-icon, .pf-sheet-grid .pf-sheet-sr .pf-icon, .pf-sheet-grid .pf-sheet-opt .pf-icon { width: 17px; height: 17px; }
   .pf-sheet-toggle { margin-top: 8px; padding: 8px 10px; font-size: 11.5px; }
 }
+
+/* ==== v362: مربعات الهيرو الثلاثة (Cova Chat / الأدوات / الأكاديمية) من غير community.js ==== */
+#pf-hero3{display:flex;justify-content:center;align-items:stretch;gap:10px;width:100%;margin:16px 0 6px;flex-wrap:nowrap}
+.pf-sq{flex:1 1 0;max-width:118px;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:22px;color:#fff;text-decoration:none;font-weight:800;font-size:12.5px;line-height:1.25;text-align:center;padding:8px 6px;border:1px solid rgba(255,255,255,.18)}
+.pf-sq svg{width:26px;height:26px;fill:#fff;flex:0 0 26px}
+.pf-sq img{width:30px;height:30px;display:block;flex:0 0 30px}
+@media (max-width:380px){#pf-hero3{gap:8px}.pf-sq{border-radius:18px;font-size:11.5px;gap:5px}.pf-sq svg{width:22px;height:22px;flex:0 0 22px}.pf-sq img{width:26px;height:26px;flex:0 0 26px}}
