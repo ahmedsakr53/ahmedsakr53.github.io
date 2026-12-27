@@ -1,4 +1,4 @@
-/* عالم صقر — صفحة «كوفا شات» (Cova Chat page: friends + chat as a real tab)
+/* عالم صقر — صفحة Cova Chat (page: friends + chat as a real tab)
    Route: #/community. Guests get a sign-in gate; signed-in visitors get the
    friends and chat UI mounted inline (friends.js renders into this page). */
 (function () {
@@ -64,11 +64,11 @@
     el.innerHTML = '<div class="pf-com-h">'
       + '<button class="pf-com-back" id="pf-com-back" aria-label="back">‹</button>'
       + '<div class="pf-com-ico">' + ICON + '</div>'
-      + '<div class="pf-com-t"><b>' + esc(T('كوفا شات', 'Cova Chat')) + '</b><span>' + esc(T('أصدقاؤك وشاتك في مكان واحد', 'Your friends and chats in one place')) + '</span></div>'
+      + '<div class="pf-com-t"><b>' + 'Cova Chat' + '</b><span>' + esc(T('أصدقاؤك وشاتك في مكان واحد', 'Your friends and chats in one place')) + '</span></div>'
       + '<div class="pf-com-stats" id="pf-com-stats"></div>'
       + '</div><div class="pf-com-b" id="pf-com-body"></div>';
     document.body.appendChild(el);
-    try { S.prevTitle = document.title; document.title = T('كوفا شات | أحمد صقر', 'Cova Chat | Ahmed Sakr'); } catch (e) {}
+    try { S.prevTitle = document.title; document.title = 'Cova Chat | ' + (lang() === 'en' ? 'Ahmed Sakr' : 'أحمد صقر'); } catch (e) {}
     el.querySelector('#pf-com-back').onclick = function () { leave(); };
     S.page = el;
     return el;
@@ -86,7 +86,7 @@
 
   function gate(body) {
     body.innerHTML = '<div class="pf-gate">'
-      + '<h3>' + esc(T('كوفا شات محتاج حساب', 'Cova Chat needs an account')) + '</h3>'
+      + '<h3>' + esc(T('Cova Chat محتاج حساب', 'Cova Chat needs an account')) + '</h3>'
       + '<p>' + esc(T('سجّل بجوجل الأول عشان تلاقي أصحابك، تبعتلهم طلبات صداقة، وتتكلم معاهم. النقط والسلسلة بتاعتك هتفضل معاك على كل أجهزتك.', 'Sign in with Google first to find your friends, send requests and chat. Your points and streak follow you on every device.')) + '</p>'
       + '<button id="pf-gate-in">' + esc(T('سجّل الدخول بجوجل', 'Sign in with Google')) + '</button>'
       + '<div class="pf-gate-note">' + esc(T('بعد ما تسجّل هتدخل هنا على طول.', 'Once you sign in you land right here.')) + '</div>'
@@ -209,7 +209,7 @@
     if (document.getElementById('pf-hero3')) return;
     var row = document.createElement('div');
     row.id = 'pf-hero3';
-    var com = square('#/community', T('كوفا شات', 'Cova Chat'), CHAT, 'linear-gradient(150deg,#6c4cf1,#9b6bff)', '0 14px 30px rgba(108,76,241,.32)');
+    var com = square('#/community', 'Cova Chat', CHAT, 'linear-gradient(150deg,#6c4cf1,#9b6bff)', '0 14px 30px rgba(108,76,241,.32)');
     var t2 = square(tools.getAttribute('href') || '#', T('الأدوات والألعاب', 'Tools & games'), ICON_PAD, 'linear-gradient(150deg,#0e8a9e,#16b9cf)', '0 14px 30px rgba(14,138,158,.3)');
     var a2 = square(acad.getAttribute('href') || '#', T('الأكاديمية', 'Academy'), ICON_CAP, 'linear-gradient(150deg,#1f5fd0,#3f8bff)', '0 14px 30px rgba(31,95,208,.3)');
     row.appendChild(com); row.appendChild(t2); row.appendChild(a2);
