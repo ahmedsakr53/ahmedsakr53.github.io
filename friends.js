@@ -127,6 +127,16 @@
     + '.pf-prof-st{background:linear-gradient(180deg,rgba(27,39,64,.95),rgba(19,29,51,.95));border:1px solid rgba(96,126,186,.18)}'
     + '.pf-prof-nm{font-size:17px}'
     + '.pf-own-mark{filter:drop-shadow(0 2px 6px rgba(247,201,72,.35))}'
+    + '.pf-sug-h{font-size:12px;font-weight:800;color:#8fa0c0;padding:14px 4px 8px;letter-spacing:.2px}'
+    + '.pf-sug-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}'
+    + '.pf-sug-row::-webkit-scrollbar{display:none}'
+    + '.pf-sug{min-width:138px;max-width:138px;background:linear-gradient(180deg,rgba(27,39,64,.92),rgba(19,29,51,.92));border:1px solid rgba(96,126,186,.18);border-radius:18px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;text-align:center}'
+    + '.pf-sug .pf-sug-av img,.pf-sug .pf-sug-av > span{box-shadow:0 0 0 2px rgba(62,166,255,.22),0 8px 18px rgba(0,0,0,.28)}'
+    + '.pf-sug b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px;display:flex;align-items:center;gap:3px}'
+    + '.pf-sug > span{font-size:10.5px;color:#8fa0c0}'
+    + '.pf-sug .pf-fr-mini{padding:6px 12px;font-size:11.5px}'
+    + '.pf-sug-x{position:absolute;top:6px;inset-inline-end:6px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(96,126,186,.22);background:rgba(12,20,36,.85);color:#93a3c0;font-size:13px;line-height:1;cursor:pointer}'
+    + '.pf-sug-x:active{background:rgba(62,166,255,.18)}'
 
 
   function style() {
@@ -220,13 +230,14 @@
       + (d.incoming.length ? '<span class="pf-fr-dot">' + d.incoming.length + '</span>' : '') + '</button>'
       + '<button class="pf-fr-tab' + (S.tab === 'search' ? ' on' : '') + '" data-t="search">' + esc(T('بحث', 'Search')) + '</button>';
     Array.prototype.forEach.call(tabs.querySelectorAll('.pf-fr-tab'), function (b) {
-      b.onclick = function () { S.tab = b.getAttribute('data-t'); render(); };
+      b.onclick = function () { S.qmode = false; S.tab = b.getAttribute('data-t'); render(); };
     });
   }
 
   function render() {
     if (!S.el) return;
     paintTabs();
+    if (S.qmode) return;
     // a background refresh must never rebuild the search panel under the user's fingers
     if (S.tab === 'search' && S.el.querySelector('#pf-fr-q')) return;
     if (S.tab === 'friends') renderFriends();
@@ -236,10 +247,95 @@
 
   function body(html) { var b = S.el && S.el.querySelector('#pf-fr-body'); if (b) b.innerHTML = html; }
 
+
+  /* ---------- people list (community search) ---------- */
+  function personRowHtml(u) {
+    S.people[u.id] = u;
+    return '<div class="pf-fr-row" data-pick="' + u.id + '" data-rel="' + (u.rel || '') + '">' + av(u.picture, u.name, 46)
+      + '<div class="pf-fr-nm"><b>' + esc(u.name) + (u.owner ? ownerMark(false) : '') + '</b>'
+      + (u.rel ? '<span>' + esc(u.rel === 'friend' ? T('صديق بالفعل', 'Already friends') : T('طلب مرسل', 'Request sent')) + '</span>' : '') + '</div>'
+      + (u.rel ? '' : '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('طلب صداقة', 'Add friend')) + '</button>') + '</div>';
+  }
+  function bindPersonRows(scope) {
+    if (!scope) return;
+    Array.prototype.forEach.call(scope.querySelectorAll('[data-pick]'), function (r) {
+      r.onclick = function () { var id = +r.getAttribute('data-pick'); openProfile(id, S.people[id] || null); };
+    });
+    Array.prototype.forEach.call(scope.querySelectorAll('[data-add]'), function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var id = +b.getAttribute('data-add');
+        b.disabled = true;
+        api('/friends/request', { method: 'POST', body: { id: id } }).then(function (x) {
+          b.textContent = (x && x.accepted) ? T('تم القبول ✓', 'Accepted ✓') : T('تم الإرسال ✓', 'Sent ✓');
+          if (S.people[id]) S.people[id].rel = 'out';
+          clearSearchCache();
+        }).catch(function () { b.disabled = false; });
+      };
+    });
+  }
+  function searchPeople(q) {
+    if (!S.el) return;
+    q = String(q || '').trim();
+    if (q.length < 1) { S.qmode = false; render(); return; }
+    S.qmode = true;
+    var my = (S.qseq = (S.qseq || 0) + 1);
+    api('/friends/search?q=' + encodeURIComponent(q)).then(function (r) {
+      if (my !== S.qseq) return;
+      var items = (r && r.items) || [];
+      body(items.length ? items.map(personRowHtml).join('')
+        : '<div class="pf-fr-empty">' + esc(T('مفيش حد بالاسم ده. جرّب تكتب الإيميل كامل.', 'Nobody matches that. Try the full email.')) + '</div>');
+      bindPersonRows(S.el.querySelector('#pf-fr-body'));
+    }).catch(function () {});
+  }
+
+  /* ---------- people you may know (horizontal cards) ---------- */
+  function dismissed() {
+    try { return JSON.parse(localStorage.getItem('pf-sug-x') || '[]') || []; } catch (e) { return []; }
+  }
+  function dismiss(id) {
+    try { var d = dismissed(); if (d.indexOf(id) < 0) d.push(id); localStorage.setItem('pf-sug-x', JSON.stringify(d.slice(-200))); } catch (e) {}
+  }
+  function paintSuggestions() {
+    var box = S.el && S.el.querySelector('#pf-fr-body');
+    if (!box || S.chat) return;
+    var wrap = box.querySelector('#pf-sug-wrap');
+    if (wrap) wrap.remove();
+    api('/friends/suggest').then(function (r) {
+      var skip = dismissed();
+      var items = ((r && r.items) || []).filter(function (u) { return skip.indexOf(u.id) < 0 && !u.rel; }).slice(0, 10);
+      if (!items.length) return;
+      var sec = document.createElement('div');
+      sec.id = 'pf-sug-wrap';
+      sec.innerHTML = '<div class="pf-sug-h">' + esc(T('ناس تعرفهم', 'People you may know')) + '</div>'
+        + '<div class="pf-sug-row">' + items.map(function (u) {
+          S.people[u.id] = u;
+          return '<div class="pf-sug"><button class="pf-sug-x" data-x="' + u.id + '" aria-label="dismiss">×</button>'
+            + '<div class="pf-sug-av" data-pick="' + u.id + '">' + av(u.picture, u.name, 56) + '</div>'
+            + '<b data-pick="' + u.id + '">' + esc(u.name) + (u.owner ? ownerMark(false) : '') + '</b>'
+            + '<span>' + esc(T('في عالم صقر', 'On Sakr World')) + '</span>'
+            + '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('طلب صداقة', 'Add friend')) + '</button></div>';
+        }).join('') + '</div>';
+      box.appendChild(sec);
+      bindPersonRows(sec);
+      Array.prototype.forEach.call(sec.querySelectorAll('[data-x]'), function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          var id = +b.getAttribute('data-x');
+          dismiss(id);
+          var card = b.closest('.pf-sug');
+          if (card) card.remove();
+          if (!sec.querySelectorAll('.pf-sug').length) sec.remove();
+        };
+      });
+    }).catch(function () {});
+  }
+
   function renderFriends() {
     var d = S.data || { friends: [] };
     if (!d.friends.length) {
-      body('<div class="pf-fr-empty">' + esc(T('لسه مفيش أصدقاء. روح تبويب «بحث» ودوّر على حد بالاسم أو الإيميل وابعتله طلب.', 'No friends yet. Open the Search tab, find someone by name or email and send a request.')) + '</div>');
+      body('<div class="pf-fr-empty">' + esc(T('لسه مفيش أصدقاء. ابحث فوق بالاسم أو الإيميل وابعت طلب.', 'No friends yet. Search above by name or email and send a request.')) + '</div>');
+      paintSuggestions();
       return;
     }
     body(d.friends.map(function (f) {
@@ -267,6 +363,7 @@
         openChat(id);
       };
     });
+    paintSuggestions();
   }
 
   function renderReqs() {
@@ -638,7 +735,7 @@
     setInterval(function () { if (token() && !S.open) load(true); }, 60000);
     if (token()) setTimeout(function () { load(true); }, 3000);
     window.pfFriends = {
-    open: open, close: close, refresh: function () { load(); }, zoom: zoom,
+    open: open, close: close, refresh: function () { load(); }, zoom: zoom, search: searchPeople,
     attach: function (host) {
       style(); S.el = host; S.open = true; S.chat = null; render(); load();
       clearInterval(S.timer);

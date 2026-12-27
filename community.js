@@ -15,6 +15,12 @@
     + '.pf-com{position:fixed;inset:0;z-index:9400;background:linear-gradient(180deg,#0b1220 0%,#0e1729 40%,#0b1220 100%);color:#e8eefc;display:flex;flex-direction:column;font-family:inherit}'
     + '.pf-com-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(96,126,186,.18);background:linear-gradient(180deg,rgba(14,23,41,.96),rgba(12,20,36,.82));backdrop-filter:blur(14px);position:relative;z-index:2}'
     + '.pf-com-stats{display:flex;gap:6px;align-items:center}'
+    + '.pf-com-search{display:flex;align-items:center;gap:8px;margin:10px 12px 2px;padding:0 14px;background:rgba(10,18,32,.92);border:1px solid rgba(96,126,186,.22);border-radius:999px;height:44px;flex:0 0 auto}'
+    + '.pf-com-mag{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}'
+    + '.pf-com-mag svg{width:18px;height:18px;fill:#7f8da8}'
+    + '.pf-com-search input{flex:1;background:transparent;border:0;outline:0;color:#e8eefc;font-size:16px;font-family:inherit;padding:0;min-width:0}'
+    + '.pf-com-search input::placeholder{color:#7f8da8}'
+    + '.pf-com-search input::-webkit-search-cancel-button{display:none}'
     + '.pf-com-t{min-width:0}'
     + '.pf-com-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '@media (max-width:380px){.pf-com-t span{display:none}.pf-com-h{padding:10px 12px}}'
@@ -48,6 +54,7 @@
     var s = document.createElement('style'); s.id = 'pf-com-css'; s.textContent = css; document.head.appendChild(s);
   }
 
+  var MAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.2 4.2 1.4-1.4-4.2-4.2A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/></svg>';
   var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>';
 
   function page() {
@@ -116,11 +123,25 @@
     if (!window.pfFriends || !window.pfFriends.attach) return false;
     var host = document.createElement('div');
     host.style.cssText = 'display:flex;flex-direction:column;height:calc(100dvh - 160px);min-height:340px;background:#0f1728;border:1px solid #22304d;border-radius:18px;overflow:hidden';
-    host.innerHTML = '<div class="pf-fr-tabs" id="pf-fr-tabs" style="display:flex"></div><div class="pf-fr-body" id="pf-fr-body" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 12px 14px"></div>';
+    host.innerHTML = '<div class="pf-com-search"><span class="pf-com-mag">' + MAG + '</span>'
+      + '<input id="pf-com-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="' + esc(T('ابحث عن شخص أو إيميل', 'Search a person or email')) + '"></div>'
+      + '<div class="pf-fr-tabs" id="pf-fr-tabs" style="display:flex"></div><div class="pf-fr-body" id="pf-fr-body" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 12px 14px"></div>';
     body.innerHTML = '';
     body.appendChild(host);
     fitHost(host);
     try { window.pfFriends.attach(host); } catch (e) { return false; }
+    var q = host.querySelector('#pf-com-q');
+    if (q) {
+      var tmr = null;
+      q.addEventListener('input', function () {
+        var v = q.value;
+        clearTimeout(tmr);
+        tmr = setTimeout(function () { if (window.pfFriends && window.pfFriends.search) window.pfFriends.search(v); }, 280);
+      });
+      q.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { clearTimeout(tmr); e.preventDefault(); if (window.pfFriends && window.pfFriends.search) window.pfFriends.search(q.value); }
+      });
+    }
     watchFit();
     return true;
   }
