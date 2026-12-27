@@ -3215,11 +3215,24 @@ async function socEnsureRank(env) {
   try { await env.DB.prepare("UPDATE users SET rank = 'owner' WHERE owner = 1 AND (rank IS NULL OR rank = '' OR rank = 'normal')").run(); } catch (e) {}
   // هدية ترتيب لمرة واحدة: حساب ظاهر VIP وحساب تاني VVIP عشان التنوع يبان (ما بتتكررش لو الرتبة اتغيرت بعدها)
   try {
-    const seeded = await env.SAQR_CHATS.get('rankseed:1');
+    const seeded = await env.SAQR_CHATS.get('rankseed:2');
     if (!seeded) {
-      await env.DB.prepare("UPDATE users SET rank = 'vip' WHERE demo = 1 AND name = 'Ahmed Mokhtar' AND (rank IS NULL OR rank = '' OR rank = 'normal')").run();
-      await env.DB.prepare("UPDATE users SET rank = 'vvip' WHERE demo = 1 AND id = (SELECT MIN(id) FROM users WHERE demo = 1 AND (rank IS NULL OR rank = '' OR rank = 'normal') AND name != 'Ahmed Mokhtar')").run();
-      await env.SAQR_CHATS.put('rankseed:1', 'done');
+      // توزيع الرتب على حسابات الديمو: ٣ VIP و٢ VVIP، والباقي عادي (المالك بتاجه دايمًا)
+      const vips = ['Ahmed Mokhtar', 'كريم عبد الله', 'يوسف الشريف'];
+      const vvips = ['هبة سامي', 'مريم حسن'];
+      for (const n of vips) await env.DB.prepare("UPDATE users SET rank = 'vip' WHERE demo = 1 AND name = ?1").bind(n).run();
+      for (const n of vvips) await env.DB.prepare("UPDATE users SET rank = 'vvip' WHERE demo = 1 AND name = ?1").bind(n).run();
+      await env.DB.prepare("UPDATE users SET rank = 'normal' WHERE demo = 1 AND name NOT IN ('Ahmed Mokhtar','كريم عبد الله','يوسف الشريف','هبة سامي','مريم حسن')").run();
+      await env.DB.prepare("UPDATE users SET rank = 'owner' WHERE owner = 1").run();
+      await env.SAQR_CHATS.put('rankseed:2', 'done');
+    }
+    const seededSub = await env.SAQR_CHATS.get('subseed:1');
+    if (!seededSub) {
+      const until30 = new Date(Date.now() + 30 * 86400000).toISOString();
+      const until90 = new Date(Date.now() + 90 * 86400000).toISOString();
+      await env.DB.prepare("UPDATE users SET sub_until = ?1 WHERE demo = 1 AND name = 'نور محمود' AND (sub_until IS NULL OR sub_until = '')").bind(until30).run();
+      await env.DB.prepare("UPDATE users SET sub_until = ?1 WHERE demo = 1 AND name = 'سلمى فتحي' AND (sub_until IS NULL OR sub_until = '')").bind(until90).run();
+      await env.SAQR_CHATS.put('subseed:1', 'done');
     }
   } catch (e) {}
 }
@@ -3393,6 +3406,29 @@ async function handleFriends(request, env, origin, url) {
     const r = await env.DB.prepare('SELECT u.id, u.name, u.picture, u.owner, u.rank FROM wall_likes l JOIN users u ON u.id = l.user WHERE l.post = ?1 ORDER BY l.created_at DESC LIMIT 60').bind(pid).all();
     const items = ((r && r.results) || []).map((u) => ({ id: u.id, name: u.name || '', picture: u.picture || '', owner: !!u.owner, rank: socRankOf(u.rank, u.owner) }));
     return socOut({ ok: true, items }, origin);
+  }
+
+  // ---- owner-only: set rank / subscription for an account
+  if (url.pathname === '/wall/owner/grant' && request.method === 'POST') {
+    const me = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
+    if (!me || !me.owner) return socOut({ ok: false, err: 'denied' }, origin, 403);
+    await socEnsureRank(env);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const target = b.id ? await env.DB.prepare('SELECT id FROM users WHERE id = ?1').bind(Math.round(+b.id)).first()
+      : await env.DB.prepare('SELECT id FROM users WHERE name = ?1 ORDER BY id LIMIT 1').bind(String(b.name || '')).first();
+    if (!target) return socOut({ ok: false, err: 'nouser' }, origin, 404);
+    if (b.rank !== undefined) {
+      const rk = String(b.rank || '').toLowerCase();
+      if (['normal', 'vip', 'vvip'].indexOf(rk) < 0) return socOut({ ok: false, err: 'badrank' }, origin, 400);
+      await env.DB.prepare('UPDATE users SET rank = ?1 WHERE id = ?2').bind(rk, target.id).run();
+    }
+    if (b.subDays !== undefined) {
+      const d = Math.round(+b.subDays || 0);
+      const until = d > 0 ? new Date(Date.now() + d * 86400000).toISOString() : '';
+      await env.DB.prepare('UPDATE users SET sub_until = ?1 WHERE id = ?2').bind(until, target.id).run();
+    }
+    const u = await env.DB.prepare('SELECT id, name, rank, owner, sub_until FROM users WHERE id = ?1').bind(target.id).first();
+    return socOut({ ok: true, user: { id: u.id, name: u.name, rank: socRankOf(u.rank, u.owner), sub: socSub(u), sub_until: u.sub_until || '' } }, origin);
   }
 
   // ---- owner-only wall tools (seed demo engagement / audit / move to own wall)
