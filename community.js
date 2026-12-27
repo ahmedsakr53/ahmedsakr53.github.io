@@ -219,7 +219,7 @@
     if (document.getElementById('pf-hero3')) return;
     var row = document.createElement('div');
     row.id = 'pf-hero3';
-    var com = square('#/community', 'Cova Chat', CHAT, 'linear-gradient(150deg,#0E7C86,#12A0A8)', '0 14px 30px rgba(14,124,134,.34)');
+    var com = square('#/community', 'Cova Chat', ICON, 'linear-gradient(150deg,#0E7C86,#12A0A8)', '0 14px 30px rgba(14,124,134,.34)');
     var t2 = square(tools.getAttribute('href') || '#', T('الأدوات والألعاب', 'Tools & games'), ICON_PAD, 'linear-gradient(150deg,#0e8a9e,#16b9cf)', '0 14px 30px rgba(14,138,158,.3)');
     var a2 = square(acad.getAttribute('href') || '#', T('الأكاديمية', 'Academy'), ICON_CAP, 'linear-gradient(150deg,#1f5fd0,#3f8bff)', '0 14px 30px rgba(31,95,208,.3)');
     row.appendChild(com); row.appendChild(t2); row.appendChild(a2);
