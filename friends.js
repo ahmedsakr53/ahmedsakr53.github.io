@@ -392,10 +392,12 @@
   };
   var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a6.4 6.4 0 0 0-6.4 6.4v3.1L4 14.7a1.1 1.1 0 0 0 1 1.6h14a1.1 1.1 0 0 0 1-1.6l-1.6-2.6V9A6.4 6.4 0 0 0 12 2.6zm0 18.8a2.7 2.7 0 0 0 2.6-2.1H9.4A2.7 2.7 0 0 0 12 21.4z"/></svg>';
   function notifBadge(n) {
-    var b = document.getElementById('pf-fr-belln');
-    if (!b) return;
-    if (n > 0) { b.textContent = n > 99 ? '99+' : String(n); b.style.display = 'inline-flex'; }
-    else b.style.display = 'none';
+    ['pf-fr-belln', 'pf-com-belln'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      if (n > 0) { b.textContent = n > 99 ? '99+' : String(n); b.style.display = 'inline-flex'; }
+      else b.style.display = 'none';
+    });
   }
   function notifLoad() {
     if (!token()) return;
@@ -1754,6 +1756,7 @@
     if (token()) setTimeout(function () { load(true); }, 3000);
     window.pfFriends = {
     open: open, close: close, refresh: function () { load(); }, zoom: zoom, search: searchPeople, profile: openProfile, preview: play, mute: mutePeer,
+    notifs: function () { openNotifs(); }, notifRefresh: function () { notifLoad(); },
     attach: function (host) {
       style(); S.el = host; S.open = true; S.chat = null; render(); load();
       clearInterval(S.timer);

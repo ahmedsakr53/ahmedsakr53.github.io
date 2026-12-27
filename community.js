@@ -15,6 +15,9 @@
     + '.pf-com{position:fixed;inset:0;z-index:9400;background:linear-gradient(180deg,#0b1220 0%,#0e1729 40%,#0b1220 100%);color:#e8eefc;display:flex;flex-direction:column;font-family:inherit}'
     + '.pf-com-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.16);background:linear-gradient(135deg,#4B2DE0,#8B5CF6);position:relative;z-index:2}'
     + '.pf-com-stats{display:flex;gap:6px;align-items:center}'
+    + '.pf-com-bell{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.16);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 36px;padding:0}'
+    + '.pf-com-bell svg{width:19px;height:19px;fill:#fff}'
+    + '.pf-com-belln{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;border-radius:999px;background:#e11d48;color:#fff;font-size:10.5px;font-weight:800;font-style:normal;display:none;align-items:center;justify-content:center;padding:0 4px;border:1.5px solid #6d3ce0;line-height:1}'
     + '.pf-com-search{display:flex;align-items:center;gap:8px;margin:10px 12px 2px;padding:0 14px;background:rgba(10,18,32,.92);border:1px solid rgba(96,126,186,.22);border-radius:999px;height:44px;flex:0 0 auto}'
     + '.pf-com-mag{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}'
     + '.pf-com-mag svg{width:18px;height:18px;fill:#7f8da8}'
@@ -76,11 +79,20 @@
       + '<button class="pf-com-back" id="pf-com-back" aria-label="back">‹</button>'
       + '<div class="pf-com-ico">' + ICON + '</div>'
       + '<div class="pf-com-t"><b>' + 'Cova Chat' + '</b><span>' + esc(T('أصدقاؤك وشاتك في مكان واحد', 'Your friends and chats in one place')) + '</span></div>'
+      + '<button class="pf-com-bell" id="pf-com-bell" aria-label="' + esc(T('الإشعارات', 'Notifications')) + '" title="' + esc(T('الإشعارات', 'Notifications')) + '">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a6.4 6.4 0 0 0-6.4 6.4v3.1L4 14.7a1.1 1.1 0 0 0 1 1.6h14a1.1 1.1 0 0 0 1-1.6l-1.6-2.6V9A6.4 6.4 0 0 0 12 2.6zm0 18.8a2.7 2.7 0 0 0 2.6-2.1H9.4A2.7 2.7 0 0 0 12 21.4z"/></svg>'
+      + '<i class="pf-com-belln" id="pf-com-belln"></i></button>'
       + '<div class="pf-com-stats" id="pf-com-stats"></div>'
       + '</div><div class="pf-com-b" id="pf-com-body"></div>';
     document.body.appendChild(el);
     try { S.prevTitle = document.title; document.title = 'Cova Chat | ' + (lang() === 'en' ? 'Ahmed Sakr' : 'أحمد صقر'); } catch (e) {}
     el.querySelector('#pf-com-back').onclick = function () { leave(); };
+    var bell = el.querySelector('#pf-com-bell');
+    if (bell) bell.onclick = function () {
+      if (window.pfFriends && window.pfFriends.notifs) window.pfFriends.notifs();
+      else if (window.pfAccount && window.pfAccount.open) window.pfAccount.open();
+    };
+    if (window.pfFriends && window.pfFriends.notifRefresh) setTimeout(function () { window.pfFriends.notifRefresh(); }, 800);
     S.page = el;
     return el;
   }
