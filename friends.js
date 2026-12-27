@@ -135,7 +135,9 @@
     + '.pf-chat-who span{font-size:11px;color:#7fd0a0}'
     + '.pf-chat-comp{background:linear-gradient(180deg,rgba(13,21,36,.65),rgba(13,21,36,.97));border-top:1px solid rgba(96,126,186,.16);padding:8px 10px}'
     + '.pf-chat-bar{background:rgba(10,18,32,.95);border:1px solid rgba(96,126,186,.22);border-radius:999px;padding:2px 4px 2px 12px;display:flex;align-items:center;gap:6px}'
-    + '.pf-chat-send{width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(180deg,#8B5CF6,#4B2DE0);color:#04191c;font-size:15px;box-shadow:0 6px 14px rgba(139,92,246,.28)}'
+    + '.pf-chat-send{width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(180deg,#8B5CF6,#4B2DE0);color:#fff;font-size:15px;box-shadow:0 6px 14px rgba(139,92,246,.28);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}'
+    + '.pf-chat-send:disabled{opacity:.55;cursor:default}'
+    + '.pf-chat-err{font-size:11px;color:#ff9aa6;padding:4px 6px 0;min-height:0}'
     + 'html[data-theme="light"] .pf-chat-comp{background:#fff;border-top:1px solid #E4E0FB}'
     + 'html[data-theme="light"] .pf-chat-bar{background:#F7F5FF;border:1px solid #D9D2FB}'
     + 'html[data-theme="light"] .pf-chat-bar input{color:#1B1440}'
@@ -679,28 +681,53 @@
       + '<span>' + esc(T('متصل غالبًا', 'usually replies')) + '</span></div></div>'
       + '<div class="pf-fr-msgs" id="pf-fr-msgs"></div>'
       + '<div class="pf-chat-comp"><div class="pf-chat-bar"><input id="pf-fr-txt" maxlength="500" placeholder="' + esc(T('اكتب رسالة…', 'Aa')) + '">'
-      + '<button class="pf-chat-send" id="pf-fr-do" aria-label="send">➤</button></div></div>';
+      + '<button class="pf-chat-send" id="pf-fr-do" type="button" aria-label="' + esc(T('إرسال', 'Send')) + '">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17" style="transform:scaleX(' + (lang() === 'ar' ? -1 : 1) + ')">'
+      + '<path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6v6.6l12 1.8-12 1.8z"/></svg></button></div>'
+      + '<div class="pf-chat-err" id="pf-fr-err"></div></div>';
     b.style.padding = '0';
     b.style.display = 'flex';
     b.style.flexDirection = 'column';
+    var comSearch = S.el.querySelector('.pf-com-search');
+    if (comSearch) comSearch.style.display = 'none';
     var who = b.querySelector('.pf-chat-who');
     if (who) who.onclick = function () { openProfile(f.id); };
     b.querySelector('#pf-fr-back').onclick = function () {
       S.chat = null; clearInterval(S.timer);
       S.timer = setInterval(function () { S.chat ? pollChat() : load(true); }, 7000);
       if (S.el) S.el.querySelector('.pf-fr-tabs').style.display = '';
+      if (comSearch) comSearch.style.display = '';
       b.style.padding = '';
       b.style.display = '';
       b.style.flexDirection = '';
       render(); load();
     };
+    var sending = false;
+    var errBox = b.querySelector('#pf-fr-err');
+    function chatErr(code) {
+      if (!errBox) return;
+      errBox.textContent = code ? (code === 'rate' ? T('استنى شوية قبل ما تبعت تاني.', 'Slow down a little.')
+        : code === 'notfriends' ? T('مش قادر يبعت: الصداقة مش مكتملة.', 'Cannot send: not friends yet.')
+        : T('مش قادر يبعت الرسالة. جرّب تاني.', 'Message did not send. Try again.')) : '';
+    }
     var send = function () {
       var inp = b.querySelector('#pf-fr-txt');
+      if (!inp || sending) return;
       var v = (inp.value || '').trim();
       if (!v) return;
+      sending = true;
+      var btn = b.querySelector('#pf-fr-do');
+      if (btn) btn.disabled = true;
       inp.value = '';
+      chatErr('');
       api('/chat', { method: 'POST', body: { to: S.chat.id, body: v } }).then(function (r) {
-        if (r && r.ok && r.item) { S.msgs.push(r.item); S.lastId = Math.max(S.lastId, r.item.id); paintMsgs(); play('send', S.chat.id); }
+        sending = false; if (btn) btn.disabled = false;
+        if (r && r.ok && r.item) {
+          S.msgs.push(r.item); S.lastId = Math.max(S.lastId, r.item.id); paintMsgs(); play('send', S.chat.id);
+          try { inp.focus(); } catch (e) {}
+        } else { inp.value = v; chatErr((r && r.err) || 'x'); }
+      }).catch(function () {
+        sending = false; if (btn) btn.disabled = false; inp.value = v; chatErr('net');
       });
     };
     b.querySelector('#pf-fr-do').onclick = send;
@@ -711,13 +738,20 @@
 
   function fetchMsgs() {
     if (!S.chat) return;
-    api('/chat?with=' + S.chat.id + '&after=' + S.lastId).then(function (r) {
+    // بنرجع شوية لورا كل مرة عشان علامة ✓ تتحوّل ✓✓ لما الطرف التاني يقرا
+    var since = S.lastId > 80 ? S.lastId - 80 : 0;
+    api('/chat?with=' + S.chat.id + '&after=' + since).then(function (r) {
       if (!r || !r.ok) return;
-      var incoming = 0;
-      (r.items || []).forEach(function (m) { S.msgs.push(m); S.lastId = Math.max(S.lastId, m.id); if (m.sender !== S.chat.id) incoming++; });
+      var incoming = 0, got = r.items || [], byId = {};
+      for (var i = 0; i < S.msgs.length; i++) byId[S.msgs[i].id] = i;
+      got.forEach(function (m) {
+        if (byId[m.id] !== undefined) { S.msgs[byId[m.id]] = m; }
+        else { byId[m.id] = S.msgs.length; S.msgs.push(m); if (m.sender !== S.chat.id) incoming++; }
+        S.lastId = Math.max(S.lastId, m.id);
+      });
       if (incoming) play('recv', S.chat.id);
       paintMsgs();
-      if (r.items && r.items.length) load(true);
+      if (got.length) load(true);
     }).catch(function () {});
   }
   function pollChat() { fetchMsgs(); }
