@@ -1736,7 +1736,7 @@
 
   function postCard(p, canDel) {
     var del = canDel ? '<button class="pf-pg-del" data-del="' + p.id + '">' + esc(T('حذف', 'Delete')) + '</button>' : '';
-    var pinBtn = (p.mine && S.vip) ? '<button class="pf-pin-btn" data-pin="' + p.id + '" data-pinon="' + (p.pinned ? 1 : 0) + '">' + esc(p.pinned ? T('إلغاء التثبيت', 'Unpin') : T('تثبيت', 'Pin')) + '</button>' : '';
+    var pinBtn = (p.own && S.vip) ? '<button class="pf-pin-btn" data-pin="' + p.id + '" data-pinon="' + (p.pinned ? 1 : 0) + '">' + esc(p.pinned ? T('إلغاء التثبيت', 'Unpin') : T('تثبيت', 'Pin')) + '</button>' : '';
     var pinTag = p.pinned ? '<span class="pf-pg-pin">' + PIN_ICON + esc(T('مثبّت', 'Pinned')) + '</span>' : '';
     return '<div class="pf-pg-post" data-post="' + p.id + '" data-rx="' + esc(JSON.stringify(p.rx || {})) + '" data-count="' + (p.likes || 0) + '"><div class="pf-pg-ph">'
       + '<span class="pf-pg-who' + vfCls(p.vframe) + '" data-uid="' + (p.author || 0) + '">' + av(p.picture, p.name, 32) + '</span>'

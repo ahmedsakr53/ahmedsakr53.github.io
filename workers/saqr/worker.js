@@ -3603,7 +3603,7 @@ async function handleFriends(request, env, origin, url) {
       const rk = socRankOf(x.rank, x.owner);
       return Object.assign({
         id: x.id, body: x.body, created_at: x.created_at, author: x.author,
-        name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: rk, sub: socSub(x),
+        name: x.name || '', picture: x.picture || '', owner: !!x.owner, own: x.author === uid, mine: x.author === uid, rank: rk, sub: socSub(x),
         pinned: !!(x.pinned_until && x.pinned_until > nowIso), pinUntil: x.pinned_until || '',
         likes: 0, liked: false, canDel: x.author === uid || x.wall === uid,
       }, vipStyleOf(rk, x.vip_color, x.vip_frame));
@@ -3612,7 +3612,7 @@ async function handleFriends(request, env, origin, url) {
     if (!before) {
       // v356: البوست المثبّت (VIP) يطلع فوق بوستات الحائط
       const pr = await env.DB.prepare(cols + ' AND p.pinned_until > ?2 ORDER BY p.pinned_until DESC LIMIT 1').bind(id, nowIso).first();
-      if (pr) { const pin = mk(pr); if (!items.some((x) => x.id === pin.id)) items = [pin].concat(items).slice(0, 10); }
+      if (pr) { const pin = mk(pr); items = [pin].concat(items.filter((x) => x.id !== pin.id)).slice(0, 10); }
     }
     const meOwn = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
     if (meOwn && meOwn.owner) for (const it of items) it.canDel = true;
