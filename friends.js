@@ -241,12 +241,6 @@
     + '.pf-pg-sum{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}'
     + '.pf-rxs{display:inline-flex;align-items:center;gap:3px;background:#16203a;border:1px solid #24334f;border-radius:999px;padding:1px 7px 1px 3px;font-size:11px;font-weight:800;color:#c8d4ea}'
     + '.pf-rxi{width:16px;height:16px}'
-    + '.pf-rxi .eye,.pf-rxi .brow,.pf-rxi .mouth{fill:none;stroke:#0b1220;stroke-width:1.7;stroke-linecap:round}'
-    + '.pf-rxi circle,.pf-rxi ellipse{fill:#0b1220}'
-    + '.pf-rxi .eye-d{fill:#0b1220}'
-    + '.rx-like{fill:#3b82f6}.rx-love{fill:#ff4d6d}.rx-haha{fill:#f7c948}.rx-wow{fill:#f7c948}.rx-sad{fill:#7fb3ff}.rx-angry{fill:#ef4444}'
-    + '.rx-haha circle,.rx-wow circle,.rx-sad circle,.rx-angry circle{fill:#f7c948}'
-    + '.rx-wow circle,.rx-sad circle,.rx-angry circle{fill:#f7c948}'
     + '.pf-rx-pick{position:fixed;display:flex;gap:6px;background:#101a2c;border:1px solid #2b3b5c;border-radius:999px;padding:7px 9px;box-shadow:0 14px 30px rgba(0,0,0,.5);z-index:9998}'
     + '.pf-rx-pick button{background:none;border:0;padding:1px;cursor:pointer;line-height:0;transition:transform .12s}'
     + '.pf-rx-pick button:hover{transform:scale(1.18)}'
@@ -646,7 +640,7 @@
     if (d.incoming.length) {
       html += '<div class="pf-fr-nm" style="padding:8px 4px"><b style="font-size:12.5px;color:#a7b4d0">' + esc(T('طلبات جاتلك', 'Requests to you')) + '</b></div>';
       html += d.incoming.map(function (u) {
-        return '<div class="pf-fr-row" data-rel="in">' + av(u.picture, u.name, 38)
+        return '<div class="pf-fr-row" data-rel="in" data-id="' + u.id + '">' + av(u.picture, u.name, 38)
           + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank) + '</b><span>' + esc(T('بعتهالك طلب', 'Sent you a request')) + '</span></div>'
           + actPair(u.id) + '</div>';
       }).join('');
@@ -654,7 +648,7 @@
     if (d.outgoing.length) {
       html += '<div class="pf-fr-nm" style="padding:14px 4px 8px"><b style="font-size:12.5px;color:#a7b4d0">' + esc(T('طلبات بعتها ولسه مستنية', 'Requests you sent')) + '</b></div>';
       html += d.outgoing.map(function (u) {
-        return '<div class="pf-fr-row">' + av(u.picture, u.name, 38)
+        return '<div class="pf-fr-row" data-id="' + u.id + '">' + av(u.picture, u.name, 38)
           + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank) + '</b><span>' + esc(T('مستنية القبول', 'Waiting')) + '</span></div>'
           + '<button class="pf-fr-mini" data-cn="' + u.id + '">' + esc(T('إلغاء', 'Cancel')) + '</button></div>';
       }).join('');
@@ -668,6 +662,13 @@
     }
     bindActs(b);
     bind('data-cn', function (id) { api('/friends/remove', { method: 'POST', body: { id: id } }).then(function () { load(); }); });
+    Array.prototype.forEach.call(b.querySelectorAll('.pf-fr-row[data-id]'), function (row) {
+      row.style.cursor = 'pointer';
+      row.onclick = function (e) {
+        if (e.target && e.target.closest && e.target.closest('button')) return;
+        openProfile(+row.getAttribute('data-id'));
+      };
+    });
   }
 
   function renderSearch() {
