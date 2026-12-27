@@ -1331,6 +1331,23 @@ async function handleAdminApi(request, env, ctx, url) {
     try { b = (await request.json()) || {}; } catch (e) {}
     if (b.action === 'clear') return Response.json({ ok: true, removed: await demoClear(env) });
     if (b.action === 'requests') return Response.json({ ok: true, made: await demoRequests(env) });
+    if (b.action === 'users') {
+      const r = await env.DB.prepare('SELECT id, email, name, demo, owner, created_at FROM users ORDER BY id').all();
+      return Response.json({ ok: true, users: (r && r.results) || [] });
+    }
+    if (b.action === 'deluser') {
+      const id = Math.round(+b.id);
+      if (!id) return Response.json({ ok: false, err: 'bad' }, { status: 400 });
+      const u = await env.DB.prepare('SELECT id, email, name, demo, owner FROM users WHERE id = ?1').bind(id).first();
+      if (!u) return Response.json({ ok: false, err: 'none' }, { status: 404 });
+      if (u.owner) return Response.json({ ok: false, err: 'owner' }, { status: 403 });
+      if (u.demo) return Response.json({ ok: false, err: 'demo' }, { status: 403 });
+      try { await env.DB.prepare('DELETE FROM friends WHERE a = ?1 OR b = ?1').bind(id).run(); } catch (e) {}
+      try { await env.DB.prepare('DELETE FROM messages WHERE sender = ?1 OR recipient = ?1').bind(id).run(); } catch (e) {}
+      try { await env.DB.prepare('DELETE FROM wall_posts WHERE wall = ?1 OR author = ?1').bind(id).run(); } catch (e) {}
+      await env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(id).run();
+      return Response.json({ ok: true, removed: u });
+    }
     return Response.json({ ok: true, items: await demoSeed(env) });
   }
   if (url.pathname === '/admin/api/social') return handleAdminSocial(request, env);
