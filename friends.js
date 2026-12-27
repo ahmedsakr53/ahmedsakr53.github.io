@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var API = 'https://saqr-ahmed.ahmedsakr5326.workers.dev';
-  var S = { data: null, tab: 'friends', chat: null, msgs: [], lastId: 0, timer: null, unread: 0, open: false, el: null };
+  var S = { data: null, tab: 'friends', chat: null, msgs: [], lastId: 0, timer: null, unread: 0, open: false, el: null, people: {}, search: null };
 
   function lang() { try { return localStorage.getItem('pf-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
   function T(ar, en) { return lang() === 'en' ? en : ar; }
@@ -279,6 +279,7 @@
       return '';
     }
     function rowHtml(u) {
+      S.people[u.id] = u;
       var lb = label(u);
       return '<div class="pf-fr-row" data-pick="' + u.id + '" data-rel="' + (u.rel || '') + '">' + av(u.picture, u.name, 34)
         + '<div class="pf-fr-nm"><b>' + esc(u.name) + (u.owner ? ownerMark(false) : '') + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
@@ -303,18 +304,7 @@
       });
     }
     function pick(id, rel) {
-      if (rel === 'friend') return openChat(id);
-      if (rel === 'in') {
-        api('/friends/respond', { method: 'POST', body: { id: id, accept: true } }).then(function () { st.live = ''; st.res = ''; load(); openChat(id); });
-        return;
-      }
-      if (rel === 'out') return;
-      api('/friends/request', { method: 'POST', body: { id: id } }).then(function (x) {
-        st.sugHtml = ''; st.live = ''; st.res = '';
-        load();
-        if (x && x.accepted) openChat(id);
-        else { res.innerHTML = '<div class="pf-fr-empty">' + esc(T('اتبعتله طلب صداقة ✓', 'Friend request sent ✓')) + '</div>'; st.res = res.innerHTML; }
-      });
+      openProfile(id, S.people[id] || null);
     }
     function run(v, target) {
       v = (v || '').trim();
@@ -473,21 +463,35 @@
     var o = overlay('<div class="pf-zoom"><img src="' + esc(pic) + '" alt="" referrerpolicy="no-referrer"></div>');
     o.querySelector('.pf-zoom').onclick = function () { o.remove(); };
   }
-  function openProfile(id) {
-    var f = ((S.data && S.data.friends) || []).filter(function (x) { return x.id === id; })[0] || null;
+  function clearSearchCache() {
+    if (S.search) { S.search.live = ''; S.search.res = ''; S.search.sugHtml = ''; }
+  }
+  function isFriend(id) {
+    return ((S.data && S.data.friends) || []).some(function (x) { return x.id === id; });
+  }
+  function openProfile(id, given) {
+    var f = given || ((S.data && S.data.friends) || []).filter(function (x) { return x.id === id; })[0]
+      || (S.people && S.people[id]) || { id: id, name: '', picture: '' };
+    var rel = isFriend(id) ? 'friend' : (f.rel || '');
+    var acts;
+    if (rel === 'friend') acts = '<button class="pf-fr-mini pri" id="pf-prof-msg">' + esc(T('رسالة', 'Message')) + '</button>'
+      + '<button class="pf-fr-mini" id="pf-prof-rm">' + esc(T('حذف صديق', 'Remove friend')) + '</button>';
+    else if (rel === 'out') acts = '<button class="pf-fr-mini" id="pf-prof-add" disabled>' + esc(T('تم الإرسال ✓', 'Request sent ✓')) + '</button>';
+    else if (rel === 'in') acts = '<button class="pf-fr-mini pri" id="pf-prof-accept">' + esc(T('قبول الطلب', 'Accept request')) + '</button>';
+    else acts = '<button class="pf-fr-mini pri" id="pf-prof-add">' + esc(T('طلب صداقة', 'Add friend')) + '</button>';
     var html = '<div class="pf-prof"><button class="pf-acct-x" id="pf-prof-x" style="position:absolute;top:10px;inset-inline-end:10px">×</button>'
-      + '<div class="pf-prof-pic" id="pf-prof-pic">' + av(f ? f.picture : '', f ? f.name : '…', 120) + '</div>'
-      + '<div class="pf-prof-nm">' + esc(f ? f.name : '') + (f && f.owner ? ' ' + ownerMark(true) : '') + '</div>'
-      + '<div class="pf-prof-acts">'
-      + (f ? '<button class="pf-fr-mini pri" id="pf-prof-msg">' + esc(T('رسالة', 'Message')) + '</button>'
-           + '<button class="pf-fr-mini" id="pf-prof-rm">' + esc(T('حذف صديق', 'Remove friend')) + '</button>'
-           : '<button class="pf-fr-mini pri" id="pf-prof-add">' + esc(T('أضِف صديق', 'Add friend')) + '</button>')
-      + '</div></div>';
+      + '<div class="pf-prof-pic" id="pf-prof-pic">' + av(f.picture, f.name || '…', 120) + '</div>'
+      + '<div class="pf-prof-nm">' + esc(f.name || '') + (f.owner ? ' ' + ownerMark(true) : '') + '</div>'
+      + '<div class="pf-prof-acts">' + acts + '</div></div>';
     var o = overlay(html);
     o.querySelector('#pf-prof-x').onclick = function () { o.remove(); };
-    o.querySelector('#pf-prof-pic').onclick = function () { if (f && f.picture) zoom(f.picture); };
+    o.querySelector('#pf-prof-pic').onclick = function () { if (f.picture) zoom(f.picture); };
     var m = o.querySelector('#pf-prof-msg');
-    if (m) m.onclick = function () { o.remove(); close(); open(); setTimeout(function () { openChat(id); }, 250); };
+    if (m) m.onclick = function () {
+      o.remove();
+      if (S.el && S.el.classList && S.el.classList.contains('pf-fr-ov')) { close(); open(); setTimeout(function () { openChat(id); }, 250); }
+      else openChat(id);
+    };
     var rm = o.querySelector('#pf-prof-rm');
     if (rm) rm.onclick = function () {
       ask(T('تحذف صديق؟', 'Remove this friend?'), T('احذف', 'Remove'), function () {
@@ -495,8 +499,32 @@
       });
     };
     var ad = o.querySelector('#pf-prof-add');
-    if (ad) ad.onclick = function () {
-      api('/friends/request', { method: 'POST', body: { id: id } }).then(function () { ad.textContent = T('اتبعت ✓', 'Sent ✓'); load(); });
+    if (ad && rel !== 'out') ad.onclick = function () {
+      ad.disabled = true;
+      ad.textContent = '…';
+      api('/friends/request', { method: 'POST', body: { id: id } }).then(function (x) {
+        if (x && x.ok) {
+          ad.textContent = x.accepted ? T('تم القبول ✓', 'Accepted ✓') : T('تم الإرسال ✓', 'Request sent ✓');
+          if (S.people[id]) S.people[id].rel = x.accepted ? 'friend' : 'out';
+          clearSearchCache();
+          load();
+          if (x.accepted) setTimeout(function () { o.remove(); openChat(id); }, 600);
+        } else {
+          ad.disabled = false;
+          ad.textContent = T('طلب صداقة', 'Add friend');
+        }
+      }).catch(function () { ad.disabled = false; ad.textContent = T('طلب صداقة', 'Add friend'); });
+    };
+    var ac = o.querySelector('#pf-prof-accept');
+    if (ac) ac.onclick = function () {
+      ac.disabled = true;
+      api('/friends/respond', { method: 'POST', body: { id: id, accept: true } }).then(function () {
+        if (S.people[id]) S.people[id].rel = 'friend';
+        clearSearchCache();
+        load();
+        o.remove();
+        openChat(id);
+      });
     };
   }
 
