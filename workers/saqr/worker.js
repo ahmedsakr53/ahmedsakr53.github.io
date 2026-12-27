@@ -3572,10 +3572,24 @@ async function handleFriends(request, env, origin, url) {
     const skip = new Set();
     for (const x of (rel && rel.results) || []) skip.add(x.a === uid ? x.b : x.a);
     const demoOn2 = await demoVisible(env);
-    const r = await env.DB.prepare('SELECT id, name, picture, owner, email FROM users WHERE id != ?1' + (demoOn2 ? '' : ' AND (demo IS NULL OR demo = 0)') + ' ORDER BY id DESC LIMIT 60').bind(uid).all();
+    const r = await env.DB.prepare('SELECT id, name, picture, owner FROM users WHERE id != ?1' + (demoOn2 ? '' : ' AND (demo IS NULL OR demo = 0)') + ' ORDER BY id DESC LIMIT 60').bind(uid).all();
     const pool = ((r && r.results) || []).filter((u) => !skip.has(u.id));
-    const items = demoBalance(pool, 10)
-      .map((u) => ({ id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner }));
+    // أصدقاء مشتركين: نحسبها من شبكة الصداقات مرة واحدة
+    const allF = await env.DB.prepare("SELECT a, b FROM friends WHERE status = 'accepted'").all();
+    const adj = {};
+    for (const x of (allF && allF.results) || []) {
+      (adj[x.a] = adj[x.a] || []).push(x.b);
+      (adj[x.b] = adj[x.b] || []).push(x.a);
+    }
+    const mineSet = new Set(adj[uid] || []);
+    const pics = {};
+    for (const u of ((r && r.results) || [])) pics[u.id] = u.picture || '';
+    const items = demoBalance(pool, 10).map((u) => {
+      const theirs = adj[u.id] || [];
+      const mutual = theirs.filter((id) => mineSet.has(id));
+      return { id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner,
+        mutual: mutual.length, mutualPics: mutual.slice(0, 2).map((id) => pics[id] || '') };
+    });
     return socOut({ ok: true, items }, origin);
   }
 
