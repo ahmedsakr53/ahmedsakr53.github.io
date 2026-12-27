@@ -3145,6 +3145,32 @@ async function socAreFriends(env, uid, other) {
 
 
 // ===== البروفايل: أصدقاء + متابعين + بوستات على الحائط =====
+async function wallSeed(env, postId) {
+  await wallEnsure(env);
+  const pid = Math.round(+postId || 0);
+  const post = pid
+    ? await env.DB.prepare('SELECT id, wall, author FROM wall_posts WHERE id = ?1').bind(pid).first()
+    : await env.DB.prepare('SELECT p.id, p.wall, p.author FROM wall_posts p JOIN users u ON u.id = p.wall WHERE u.owner = 1 ORDER BY p.id DESC LIMIT 1').first();
+  if (!post) return { ok: false, err: 'nopost' };
+  const demos = await env.DB.prepare('SELECT id FROM users WHERE demo = 1 AND id != ?1 ORDER BY id LIMIT 30').bind(post.author).all();
+  const rows = (demos && demos.results) || [];
+  if (!rows.length) return { ok: false, err: 'nodemo' };
+  const lines = ['أهلاً بيك يا هندسة، منور المكان', 'تسلم إيدك على الشغل ده', 'فكرة جامدة بجد، كمّل', 'شكل الموقع بقى حكاية',
+    'مبروك يا صقر، بداية قوية', 'حبيت الفكرة جدًا والله', 'منور يا معلم، مستنيين الجديد', 'بالتوفيق يا هندسة، شغل نظيف',
+    'أحسن حاجة شوفتها الفترة دي', 'الموقع سريع وشكله تحفة', 'ربنا يوفقك، كمّل كده', 'تم الكومنت واللايك يا نجم'];
+  const kinds = ['love', 'like', 'haha', 'wow', 'love', 'like', 'love', 'haha', 'wow', 'like', 'love', 'sad'];
+  const now = Date.now();
+  let made = 0, rx = 0;
+  for (let i = 0; i < rows.length && i < lines.length; i++) {
+    const when = new Date(now - (i + 1) * (7 + (i % 5) * 6) * 60000 - (i * 37 % 60) * 1000).toISOString();
+    const had = await env.DB.prepare('SELECT id FROM wall_comments WHERE post = ?1 AND author = ?2').bind(post.id, rows[i].id).first();
+    if (!had) { await env.DB.prepare('INSERT INTO wall_comments (post, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(post.id, rows[i].id, lines[i], when).run(); made++; }
+    await env.DB.prepare('INSERT OR REPLACE INTO wall_rx (post, user, kind, created_at) VALUES (?1, ?2, ?3, ?4)').bind(post.id, rows[i].id, kinds[i % kinds.length], when).run();
+    rx++;
+  }
+  return { ok: true, post: post.id, comments: made, reactions: rx };
+}
+
 async function wallEnsure(env) {
   try {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS wall_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, wall INTEGER NOT NULL, author INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL)").run();
@@ -3352,6 +3378,29 @@ async function handleFriends(request, env, origin, url) {
     const r = await env.DB.prepare('SELECT u.id, u.name, u.picture, u.owner, u.rank FROM wall_likes l JOIN users u ON u.id = l.user WHERE l.post = ?1 ORDER BY l.created_at DESC LIMIT 60').bind(pid).all();
     const items = ((r && r.results) || []).map((u) => ({ id: u.id, name: u.name || '', picture: u.picture || '', owner: !!u.owner, rank: socRankOf(u.rank, u.owner) }));
     return socOut({ ok: true, items }, origin);
+  }
+
+  // ---- owner-only wall tools (seed demo engagement / audit / move to own wall)
+  if (url.pathname === '/wall/owner/seed' && request.method === 'POST') {
+    const me = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
+    if (!me || !me.owner) return socOut({ ok: false, err: 'denied' }, origin, 403);
+    let b = {}; try { b = await request.json(); } catch (e) {}
+    const r = await wallSeed(env, b.post || 0);
+    return socOut(r, origin, r.ok ? 200 : 400);
+  }
+  if (url.pathname === '/wall/owner/audit' && request.method === 'GET') {
+    const me = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
+    if (!me || !me.owner) return socOut({ ok: false, err: 'denied' }, origin, 403);
+    await wallEnsure(env);
+    const r = await env.DB.prepare('SELECT p.id, p.wall, p.author, substr(p.body,1,60) AS body, p.created_at, w.name AS wallname, a.name AS authorname FROM wall_posts p LEFT JOIN users w ON w.id = p.wall LEFT JOIN users a ON a.id = p.author WHERE p.wall != p.author ORDER BY p.id DESC LIMIT 200').all();
+    return socOut({ ok: true, items: (r && r.results) || [] }, origin);
+  }
+  if (url.pathname === '/wall/owner/move' && request.method === 'POST') {
+    const me = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
+    if (!me || !me.owner) return socOut({ ok: false, err: 'denied' }, origin, 403);
+    await wallEnsure(env);
+    const n = await env.DB.prepare('UPDATE wall_posts SET wall = author WHERE wall != author').run();
+    return socOut({ ok: true, moved: (n && n.meta && n.meta.changes) || 0 }, origin);
   }
 
   // ---- global wall feed: every post, newest first
