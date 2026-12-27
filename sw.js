@@ -2,7 +2,7 @@
    - HTML و التنقل: من الشبكة الأول، ولو مفيش نت من الكاش.
    - الملفات (js/css/صور/خطوط): من الكاش على طول، وبيتحدث في الخلفية.
    - اسم الكاش بيتغيّر مع كل نشر (من version.json) فالكاش القديم بيتمسح. */
-var CACHE = 'pf-v10';
+var CACHE = 'pf-v12';
 var WAIT_MS = 4000;
 
 self.addEventListener('install', function (e) {
@@ -51,6 +51,7 @@ function precache() {
   });
 }
 
+function isCode(url) { return /\.(js|css|json|webmanifest)$/i.test(url.pathname); }
 function isAsset(url) {
   return /\.(js|css|json|webmanifest|webp|jpg|jpeg|png|svg|gif|ico|woff2?|ttf)$/i.test(url.pathname);
 }
@@ -70,7 +71,27 @@ self.addEventListener('fetch', function (e) {
   if (isVersion(url)) return;                 /* version.json دايمًا من الشبكة */
   if (req.headers.has('range')) return;
 
-  /* الملفات: من الكاش فورًا وبيتحدث في الخلفية */
+  /* v325: الكود (js/css/json) من الشبكة الأول بمهلة قصيرة — أي تحديث بيوصل فورًا من غير ما المستخدم يمسح حاجة */
+  if (isCode(url) && req.mode !== 'navigate') {
+    e.respondWith(caches.open(CACHE).then(function (cache) {
+      return new Promise(function (resolve) {
+        var done = false;
+        var timer = setTimeout(function () {
+          cache.match(req).then(function (hit) { if (!done && hit) { done = true; resolve(hit); } });
+        }, 2500);
+        fetch(req, { cache: 'no-store' }).then(function (res) {
+          if (done) return;
+          done = true; clearTimeout(timer); save(cache, req, res); resolve(res);
+        }).catch(function () {
+          clearTimeout(timer);
+          cache.match(req).then(function (hit) { if (done) return; done = true; if (hit) resolve(hit); });
+        });
+      });
+    }));
+    return;
+  }
+
+  /* الصور والأصوات والخطوط: من الكاش فورًا وبيتحدث في الخلفية */
   if (isAsset(url) && req.mode !== 'navigate') {
     e.respondWith(caches.open(CACHE).then(function (cache) {
       return cache.match(req).then(function (hit) {

@@ -312,12 +312,32 @@
       + '<span>' + esc(T('أصوات الشات (رسالة جاية، إرسال، استلام)', 'Chat sounds (incoming, sent, received)')) + '</span></label>'
       + '<button type="button" class="pf-acct-save" id="pf-set-save">' + esc(T('حفظ', 'Save')) + '</button>'
       + '<button type="button" class="pf-acct-out" id="pf-set-reset">' + esc(T('رجّع صورة جوجل', 'Use my Google photo')) + '</button>'
+      + '<button type="button" class="pf-acct-out" id="pf-set-hard">' + esc(T('تحديث قوي — امسح الكاش وأعد التحميل', 'Hard refresh — clear cache and reload')) + '</button>'
       + '<div class="pf-acct-msg" id="pf-set-msg"></div>'
       + '</div>';
     document.body.appendChild(wrap); settingsEl = wrap;
     function close() { wrap.remove(); settingsEl = null; }
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
     wrap.querySelector('#pf-set-x').onclick = close;
+    /* v325: تحديث قوي — يلغي الـservice worker ويمسح كل الكاشات ويعيد التحميل بنسخة جديدة */
+    wrap.querySelector('#pf-set-hard').onclick = function () {
+      var m = wrap.querySelector('#pf-set-msg');
+      m.className = 'pf-acct-msg'; m.textContent = T('بيمسح الكاش…', 'Clearing cache…');
+      var delCaches = function () {
+        if (!window.caches || !caches.keys) return Promise.resolve();
+        return caches.keys().then(function (ks) {
+          return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+        });
+      };
+      var go = function () { location.replace(location.pathname + '?fresh=' + Date.now() + (location.hash || '')); };
+      var unreg = function () {
+        if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistrations) return Promise.resolve();
+        return navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister(); }));
+        });
+      };
+      unreg().catch(function () { }).then(delCaches).catch(function () { }).then(go);
+    };
     function send(body) {
       var m = wrap.querySelector('#pf-set-msg');
       m.className = 'pf-acct-msg'; m.textContent = T('بيتحفظ…', 'Saving…');
