@@ -214,6 +214,19 @@
     + '.pf-pg-new{display:flex;gap:8px;margin-bottom:10px}'
     + '.pf-pg-new textarea{flex:1;min-height:44px;max-height:120px;resize:none;background:#131d33;border:1px solid #22304d;color:#e8eefc;border-radius:12px;padding:10px;font-family:inherit;font-size:13px}'
     + '.pf-pg-new button{background:linear-gradient(180deg,#8B5CF6,#6d3ce0);border:0;color:#fff;border-radius:12px;padding:0 16px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}'
+    + '.pf-pg-pf{display:flex;align-items:center;gap:8px;margin-top:8px}'
+    + '.pf-likers{width:min(360px,92vw);max-height:70vh;overflow-y:auto;background:#111a2c;border:1px solid #24334f;border-radius:16px;padding:14px}'
+    + '.pf-likers>b{display:block;font-size:13px;margin-bottom:10px;color:#dbe6f7}'
+    + '.pf-likers .pf-pg-frrow{padding:6px 4px;border-radius:10px;cursor:pointer}'
+    + 'html[data-theme="light"] .pf-likers{background:#fff;border-color:#E4E0FB}'
+    + 'html[data-theme="light"] .pf-likers>b{color:#1B1440}'
+    + '.pf-like{display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3a5c;background:#16203a;color:#a9b8d4;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}'
+    + '.pf-like svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}'
+    + '.pf-like.on{color:#ff4d6d;border-color:#5d2740;background:#2a1220}'
+    + '.pf-like.on svg{fill:#ff4d6d;stroke:#ff4d6d}'
+    + '.pf-like-n{font-size:12px;font-weight:800;color:#a9b8d4;cursor:pointer;padding:4px 6px;border-radius:8px}'
+    + 'html[data-theme="light"] .pf-like{background:#F7F5FF;border-color:#D9D2FB;color:#4a3d78}'
+    + 'html[data-theme="light"] .pf-like.on{background:#FFE9EF;border-color:#F3BFCE;color:#D02A50}'
     + '.pf-pg-post{background:#131d33;border:1px solid #1e2b45;border-radius:14px;padding:10px 12px;margin-bottom:8px}'
     + '.pf-pg-ph{display:flex;align-items:center;gap:8px;margin-bottom:6px}'
     + '.pf-pg-ph b{font-size:12.5px;flex:1;text-align:start}'
@@ -860,6 +873,7 @@
   }
   /* ---------- صفحة الملف الشخصي (بروفايل كامل) ---------- */
   var RANK_TXT = { normal: 'عادي', vip: 'VIP', vvip: 'VVIP', owner: 'المالك' };
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.6 4.6 0 0 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 0 1 19.4 13L12 20.3z"/></svg>';
   var CROWN = '<svg class="pf-crown" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 8.2l4 3.1 4.5-5.6 4.5 5.6 4-3.1-1.9 10.3H5.4L3.5 8.2z"/><path fill="currentColor" opacity=".65" d="M5.4 18.5h13.2l.5 2.5H4.9l.5-2.5z"/></svg>';
   function rankBadge(rank, fresh) {
     var out = '';
@@ -909,10 +923,42 @@
           + av(p.picture, p.name, 32)
           + '<b>' + esc(p.name || '') + (p.rank && p.rank !== 'normal' ? ' <span class="pf-rank r-' + esc(p.rank) + '">' + (p.rank === 'owner' ? CROWN : '') + esc(T(RANK_TXT[p.rank] || p.rank, String(p.rank).toUpperCase())) + '</span>' : '') + '</b>'
           + '<span>' + esc(postWhen(p.created_at)) + '</span>' + del + '</div>'
-          + '<div class="pf-pg-pb">' + esc(p.body) + '</div></div>';
+          + '<div class="pf-pg-pb">' + esc(p.body) + '</div>'
+          + '<div class="pf-pg-pf"><button class="pf-like' + (p.liked ? ' on' : '') + '" data-like="' + p.id + '">' + HEART
+          + '<span>' + esc(T('لايك', 'Like')) + '</span></button>'
+          + '<span class="pf-like-n" data-who="' + p.id + '">' + ((p.likes || 0) ? String(p.likes) : esc(T('أول واحد', 'Be the first'))) + '</span></div></div>';
       }).join('');
       if (!list.length && !append) html = '<div class="pf-pg-empty">' + esc(T('مفيش بوستات لسه.', 'No posts yet.')) + '</div>';
       if (append) box.insertAdjacentHTML('beforeend', html); else box.innerHTML = html;
+      Array.prototype.forEach.call(box.querySelectorAll('[data-like]'), function (b) {
+        b.onclick = function () {
+          var pid = +b.getAttribute('data-like');
+          if (b.disabled) return;
+          b.disabled = true;
+          api('/wall/like', { method: 'POST', body: { id: pid } }).then(function (r) {
+            b.disabled = false;
+            if (!r || !r.ok) return;
+            b.classList.toggle('on', !!r.liked);
+            var c = box.querySelector('[data-who="' + pid + '"]');
+            if (c) c.textContent = r.likes ? String(r.likes) : T('أول واحد', 'Be the first');
+          }).catch(function () { b.disabled = false; });
+        };
+      });
+      Array.prototype.forEach.call(box.querySelectorAll('[data-who]'), function (c) {
+        c.onclick = function () {
+          var pid = +c.getAttribute('data-who');
+          api('/wall/likes?id=' + pid).then(function (r) {
+            var items = (r && r.items) || [];
+            var o2 = overlay('<div class="pf-likers"><b>' + esc(T('اللي عملوا لايك', 'Liked by')) + '</b>'
+              + (items.length ? items.map(function (u) {
+                return '<div class="pf-pg-frrow" data-pick="' + u.id + '">' + av(u.picture, u.name, 32) + '<b>' + esc(u.name) + rkSm(u.rank) + '</b></div>';
+              }).join('') : '<div class="pf-pg-empty">' + esc(T('مفيش لايكات لسه.', 'No likes yet.')) + '</div>') + '</div>');
+            Array.prototype.forEach.call(o2.querySelectorAll('[data-pick]'), function (row) {
+              row.onclick = function () { o2.remove(); openProfile(+row.getAttribute('data-pick')); };
+            });
+          }).catch(function () {});
+        };
+      });
       Array.prototype.forEach.call(box.querySelectorAll('[data-del]'), function (b) {
         b.onclick = function () {
           var pid = +b.getAttribute('data-del');

@@ -3102,6 +3102,8 @@ async function wallEnsure(env) {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS wall_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, wall INTEGER NOT NULL, author INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL)").run();
   } catch (e) {}
   try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS wall_idx ON wall_posts (wall, id)').run(); } catch (e) {}
+  try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_likes (post INTEGER NOT NULL, user INTEGER NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (post, user))').run(); } catch (e) {}
+  try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS wlike_idx ON wall_likes (post)').run(); } catch (e) {}
 }
 async function socEnsureRank(env) {
   for (const q of ["ALTER TABLE users ADD COLUMN rank TEXT DEFAULT 'normal'", "ALTER TABLE users ADD COLUMN gender TEXT DEFAULT ''"]) {
@@ -3219,7 +3221,20 @@ async function handleFriends(request, env, origin, url) {
     const items = rows.slice(0, 10).map((x) => ({
       id: x.id, body: x.body, created_at: x.created_at, author: x.author,
       name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner),
+      likes: 0, liked: false,
     }));
+    const ids = items.map((x) => x.id);
+    if (ids.length) {
+      const ph = ids.map((_, i) => '?' + (i + 1)).join(',');
+      try {
+        const lc = await env.DB.prepare('SELECT post, COUNT(*) AS n FROM wall_likes WHERE post IN (' + ph + ') GROUP BY post').bind(...ids).all();
+        const byId = {};
+        for (const it of items) byId[it.id] = it;
+        for (const row of (lc && lc.results) || []) { if (byId[row.post]) byId[row.post].likes = row.n; }
+        const my = await env.DB.prepare('SELECT post FROM wall_likes WHERE user = ?1 AND post IN (' + ids.map((_, i) => '?' + (i + 2)).join(',') + ')').bind(uid, ...ids).all();
+        for (const row of (my && my.results) || []) { if (byId[row.post]) byId[row.post].liked = true; }
+      } catch (e) {}
+    }
     return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0, me: uid }, origin);
   }
 
@@ -3237,6 +3252,31 @@ async function handleFriends(request, env, origin, url) {
     const when = new Date().toISOString();
     await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(to, uid, body, when).run();
     return socOut({ ok: true }, origin);
+  }
+
+  // ---- like / unlike a wall post (one like per user per post)
+  if (url.pathname === '/wall/like' && request.method === 'POST') {
+    await wallEnsure(env);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const pid = Math.round(+b.id);
+    if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const post = await env.DB.prepare('SELECT id FROM wall_posts WHERE id = ?1').bind(pid).first();
+    if (!post) return socOut({ ok: false, err: 'nopost' }, origin, 404);
+    const had = await env.DB.prepare('SELECT 1 AS ok FROM wall_likes WHERE post = ?1 AND user = ?2').bind(pid, uid).first();
+    if (had) await env.DB.prepare('DELETE FROM wall_likes WHERE post = ?1 AND user = ?2').bind(pid, uid).run();
+    else await env.DB.prepare('INSERT OR IGNORE INTO wall_likes (post, user, created_at) VALUES (?1, ?2, ?3)').bind(pid, uid, new Date().toISOString()).run();
+    const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM wall_likes WHERE post = ?1').bind(pid).first();
+    return socOut({ ok: true, liked: !had, likes: (c && c.n) || 0 }, origin);
+  }
+
+  // ---- who liked a wall post
+  if (url.pathname === '/wall/likes' && request.method === 'GET') {
+    await wallEnsure(env);
+    const pid = Math.round(+url.searchParams.get('id'));
+    if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const r = await env.DB.prepare('SELECT u.id, u.name, u.picture, u.owner, u.rank FROM wall_likes l JOIN users u ON u.id = l.user WHERE l.post = ?1 ORDER BY l.created_at DESC LIMIT 60').bind(pid).all();
+    const items = ((r && r.results) || []).map((u) => ({ id: u.id, name: u.name || '', picture: u.picture || '', owner: !!u.owner, rank: socRankOf(u.rank, u.owner) }));
+    return socOut({ ok: true, items }, origin);
   }
 
   // ---- the page owner deletes a post from their own wall
