@@ -3519,8 +3519,14 @@ async function handleFriends(request, env, origin, url) {
     if (!to || !body) return socOut({ ok: false, err: 'bad' }, origin, 400);
     if (to !== uid) return socOut({ ok: false, err: 'ownwall' }, origin, 403);
     const when = new Date().toISOString();
-    await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(to, uid, body, when).run();
-    return socOut({ ok: true }, origin);
+    const ins = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(to, uid, body, when).run();
+    const npid = (ins && ins.meta && ins.meta.last_row_id) || 0;
+    // v343: البوست الجديد يوصل إشعار لأصحابك
+    try {
+      const fr = await env.DB.prepare("SELECT CASE WHEN a = ?1 THEN b ELSE a END AS f FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1) LIMIT 400").bind(uid).all();
+      for (const x of ((fr && fr.results) || [])) { await notify(env, x.f, uid, 'post', npid, 0); }
+    } catch (e) { }
+    return socOut({ ok: true, id: npid }, origin);
   }
 
   // ---- like / unlike a wall post (one like per user per post)
@@ -3534,6 +3540,7 @@ async function handleFriends(request, env, origin, url) {
     const had = await env.DB.prepare('SELECT 1 AS ok FROM wall_likes WHERE post = ?1 AND user = ?2').bind(pid, uid).first();
     if (had) await env.DB.prepare('DELETE FROM wall_likes WHERE post = ?1 AND user = ?2').bind(pid, uid).run();
     else await env.DB.prepare('INSERT OR IGNORE INTO wall_likes (post, user, created_at) VALUES (?1, ?2, ?3)').bind(pid, uid, new Date().toISOString()).run();
+    if (!had) { try { const pa = await env.DB.prepare('SELECT author FROM wall_posts WHERE id = ?1').bind(pid).first(); if (pa) await notify(env, pa.author, uid, 'react', pid, 0); } catch (e) {} }
     const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM wall_likes WHERE post = ?1').bind(pid).first();
     return socOut({ ok: true, liked: !had, likes: (c && c.n) || 0 }, origin);
   }

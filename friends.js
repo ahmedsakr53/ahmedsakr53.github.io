@@ -62,6 +62,19 @@
     } catch (e) { return ''; }
   }
 
+  /* v343: ستايل الإشعارات (صف + توست) */
+  var NOTIF_CSS = ''
+    + '.pf-fr-nrow{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:16px;border:1px solid rgba(139,92,246,.42);background:rgba(139,92,246,.16);color:#EDE9FE;cursor:pointer;font:inherit;text-align:start}'
+    + '.pf-fr-nrow svg{width:20px;height:20px;fill:#C4B5FD;flex:0 0 20px}'
+    + '.pf-fr-nrow-t{flex:1;font-weight:700;font-size:14px}'
+    + '.pf-fr-nrow-n{min-width:22px;height:22px;border-radius:999px;background:#e11d48;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}'
+    + '.pf-fr-nrow-g{color:#A78BFA;font-size:18px;line-height:1}'
+    + '.pf-notif-toast{position:fixed;inset-inline:12px;bottom:78px;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#141a2b;color:#E9EDF7;border:1px solid rgba(139,92,246,.5);box-shadow:0 18px 44px rgba(0,0,0,.45);font:600 13.5px/1.45 Tajawal,system-ui,sans-serif;cursor:pointer;transform:translateY(16px);opacity:0;transition:transform .28s,opacity .28s;max-width:520px;margin-inline:auto}'
+    + '.pf-notif-toast.on{transform:none;opacity:1}'
+    + '.pf-notif-toast .pf-nt-t{flex:1;min-width:0}'
+    + '.pf-notif-toast .pf-nt-n{min-width:22px;height:22px;border-radius:999px;background:#e11d48;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}'
+    + '.pf-nt-dot{width:12px;height:12px;border-radius:50%;background:#8B5CF6;flex:0 0 12px;margin:11px}'
+    + '';
   var css = ''
     + '.pf-fr-ov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(4,8,18,.62);z-index:9500;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px);overscroll-behavior:contain;touch-action:pan-y}'
     + '.pf-fr{width:100%;max-width:520px;height:100%;background:#0f1728;color:#e8eefc;border:1px solid #22304d;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;font-family:inherit}'
@@ -446,7 +459,7 @@
   function style() {
     try { rxDefs(); } catch (e) {}
     if (document.getElementById('pf-fr-css')) return;
-    var s = document.createElement('style'); s.id = 'pf-fr-css'; s.textContent = css; document.head.appendChild(s);
+    var s = document.createElement('style'); s.id = 'pf-fr-css'; s.textContent = css + NOTIF_CSS; document.head.appendChild(s);
   }
 
 
@@ -487,11 +500,49 @@
     if (!token()) return;
     api('/notifs').then(function (r) {
       if (!r || !r.ok) return;
+      var prev = S.unread;
       S.notifs = r.items || [];
-      notifBadge(r.unread || 0);
+      S.unread = r.unread || 0;
+      notifBadge(S.unread);
       var open = document.getElementById('pf-notif');
       if (open) paintNotifs(S.notifs);
+      else if (prev !== undefined && S.unread > prev) notifToast();
+      var nr = document.getElementById('pf-fr-nrow-n');
+      if (nr) nr.textContent = S.unread > 99 ? '99+' : String(S.unread);
+      if (!S.unread) { var row = document.getElementById('pf-fr-nrow'); if (row) row.remove(); }
     }).catch(function () {});
+  }
+  /* v343: توست إشعار لايف — أول ما يوصل إشعار جديد يبان في الآخر */
+  function notifToast() {
+    var items = S.notifs || [];
+    if (!items.length) return;
+    var old = document.getElementById('pf-notif-toast');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var it = items.filter(function (x) { return !x.read; })[0] || items[0];
+    var w = document.createElement('div');
+    w.id = 'pf-notif-toast';
+    w.className = 'pf-notif-toast';
+    w.innerHTML = (it.kind === 'sys' ? '<span class="pf-nt-dot"></span>' : av(it.picture, it.name, 34))
+      + '<div class="pf-nt-t"><b>' + esc(it.kind === 'sys' ? T('عالم صقر', 'Sakr World') : (it.name || '')) + '</b> '
+      + esc(notifText(it)) + '</div>'
+      + (S.unread > 1 ? '<span class="pf-nt-n">' + (S.unread > 99 ? '99+' : S.unread) + '</span>' : '');
+    document.body.appendChild(w);
+    setTimeout(function () { w.classList.add('on'); }, 30);
+    w.onclick = function () { if (w.parentNode) w.parentNode.removeChild(w); openNotifs(); };
+    setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 7000);
+  }
+  /* v343: صف الإشعارات في أول تاب الأصدقاء */
+  function notifRow() {
+    var n = S.unread || 0;
+    if (!n) return '';
+    return '<button class="pf-fr-nrow" id="pf-fr-nrow">' + BELL
+      + '<span class="pf-fr-nrow-t">' + esc(T('الإشعارات', 'Notifications')) + '</span>'
+      + '<span class="pf-fr-nrow-n" id="pf-fr-nrow-n">' + (n > 99 ? '99+' : n) + '</span>'
+      + '<span class="pf-fr-nrow-g">‹</span></button>';
+  }
+  function bindNotifRow(scope) {
+    var r = scope && scope.querySelector('#pf-fr-nrow');
+    if (r) r.onclick = function () { openNotifs(); };
   }
   function notifText(it) {
     var k = it.kind;
@@ -501,6 +552,7 @@
     if (k === 'friend_req') return T('بعتلك طلب صداقة', 'sent you a friend request');
     if (k === 'friend_acc') return T('قبل طلب الصداقة', 'accepted your friend request');
     if (k === 'follow') return T('بدأ يتابعك', 'started following you');
+    if (k === 'post') return T('نشر بوست جديد على الحائط', 'posted on the wall');
     return T('أهلاً بيك في عالم صقر — دي أول إشعاراتك.', 'Welcome to Sakr World — these are your first notifications.');
   }
   function notifGo(it) {
@@ -927,13 +979,14 @@
   function renderFriends() {
     var d = S.data || { friends: [] };
     if (!d.friends.length) {
-      body(invBar() + instBar() + '<div class="pf-fr-empty">' + esc(T('لسه مفيش أصدقاء. ابحث فوق بالاسم أو الإيميل وابعت طلب.', 'No friends yet. Search above by name or email and send a request.')) + '</div>');
+      body(notifRow() + invBar() + instBar() + '<div class="pf-fr-empty">' + esc(T('لسه مفيش أصدقاء. ابحث فوق بالاسم أو الإيميل وابعت طلب.', 'No friends yet. Search above by name or email and send a request.')) + '</div>');
       bindInvite(S.el && S.el.querySelector('#pf-fr-body'));
       bindInstall(S.el && S.el.querySelector('#pf-fr-body'));
+      bindNotifRow(S.el && S.el.querySelector('#pf-fr-body'));
       paintSuggestions();
       return;
     }
-    body(invBar() + instBar() + d.friends.map(function (f) {
+    body(notifRow() + invBar() + instBar() + d.friends.map(function (f) {
       var last = f.last ? ((f.last.mine ? T('إنت: ', 'You: ') : '') + f.last.body) : T('ابدأ الكلام', 'Say hello');
       var t = f.last ? timeOf(f.last.created_at) : '';
       return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 56)
@@ -944,6 +997,7 @@
     var b = S.el.querySelector('#pf-fr-body');
     bindInvite(b);
     bindInstall(b);
+    bindNotifRow(b);
     if (b && !b.querySelector('#pf-sug-slot')) {
       var slot = document.createElement('div');
       slot.id = 'pf-sug-slot';
@@ -1959,6 +2013,7 @@
     setInterval(function () { if (token() && !S.open) load(true); }, 60000);
     // v329: عدّاد الإشعارات لايف (كل ٢٠ ثانية) من غير ريفريش
     setInterval(function () { if (token() && !document.hidden) notifLoad(); }, 20000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && token()) notifLoad(); });
     if (token()) setTimeout(notifLoad, 2500);
     if (token()) setTimeout(function () { load(true); }, 3000);
     window.pfFriends = {

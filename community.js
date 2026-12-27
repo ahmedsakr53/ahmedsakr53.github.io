@@ -18,6 +18,8 @@
     + '.pf-com-bell{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.16);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 36px;padding:0}'
     + '.pf-com-bell svg{width:19px;height:19px;fill:#fff}'
     + '.pf-com-belln{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;border-radius:999px;background:#e11d48;color:#fff;font-size:10.5px;font-weight:800;font-style:normal;display:none;align-items:center;justify-content:center;padding:0 4px;border:1.5px solid #6d3ce0;line-height:1}'
+    + '.pf-com-belln:not(:empty){animation:pf-bellpulse 2.4s ease-in-out infinite}'
+    + '@keyframes pf-bellpulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.55)}50%{box-shadow:0 0 0 6px rgba(225,29,72,0)}}'
     + '.pf-com-search{display:flex;align-items:center;gap:8px;margin:10px 12px 2px;padding:0 14px;background:rgba(10,18,32,.92);border:1px solid rgba(96,126,186,.22);border-radius:999px;height:44px;flex:0 0 auto}'
     + '.pf-com-mag{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}'
     + '.pf-com-mag svg{width:18px;height:18px;fill:#7f8da8}'
