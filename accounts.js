@@ -295,6 +295,13 @@
       + '<input id="pf-set-name" maxlength="40" value="' + esc(u.name || '') + '">'
       + '<label class="pf-acct-row" style="display:block">' + esc(T('البايو', 'Bio')) + '</label>'
       + '<input id="pf-set-bio" maxlength="160" placeholder="' + esc(T('سطر عنك', 'One line about you')) + '" value="' + esc(u.bio || '') + '">'
+      + '<label class="pf-acct-row" style="display:block">' + esc(T('التعليم', 'Education')) + '</label>'
+      + '<input id="pf-set-edu" maxlength="60" placeholder="' + esc(T('كلية / مدرسة وسنة', 'School or university, year')) + '" value="' + esc(u.education || '') + '">'
+      + '<div style="display:flex;gap:8px">'
+      + '<div style="flex:1"><label class="pf-acct-row" style="display:block">' + esc(T('السن', 'Age')) + '</label>'
+      + '<input id="pf-set-age" type="number" min="13" max="100" inputmode="numeric" value="' + (u.age ? esc(String(u.age)) : '') + '"></div>'
+      + '<div style="flex:1.6"><label class="pf-acct-row" style="display:block">' + esc(T('المدينة', 'City')) + '</label>'
+      + '<input id="pf-set-city" maxlength="60" value="' + esc(u.city || '') + '"></div></div>'
       + '<label class="pf-acct-row" style="display:block">' + esc(T('لينك الصورة', 'Photo link')) + '</label>'
       + '<input id="pf-set-pic-url" placeholder="https://…" value="' + esc(u.picture || '') + '">'
       + '<button type="button" class="pf-acct-save" id="pf-set-save">' + esc(T('حفظ', 'Save')) + '</button>'
@@ -321,7 +328,9 @@
       }).catch(function () { m.className = 'pf-acct-msg err'; m.textContent = T('النت قطع؟ جرّب تاني.', 'Network problem? Try again.'); });
     }
     wrap.querySelector('#pf-set-save').onclick = function () {
-      send({ name: wrap.querySelector('#pf-set-name').value, bio: wrap.querySelector('#pf-set-bio').value, picture: wrap.querySelector('#pf-set-pic-url').value });
+      send({ name: wrap.querySelector('#pf-set-name').value, bio: wrap.querySelector('#pf-set-bio').value,
+        education: wrap.querySelector('#pf-set-edu').value, age: wrap.querySelector('#pf-set-age').value,
+        city: wrap.querySelector('#pf-set-city').value, picture: wrap.querySelector('#pf-set-pic-url').value });
     };
     wrap.querySelector('#pf-set-reset').onclick = function () {
       wrap.querySelector('#pf-set-pic-url').value = '';

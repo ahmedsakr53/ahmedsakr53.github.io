@@ -84,6 +84,9 @@
     + '.pf-prof-pic{display:flex;justify-content:center;cursor:zoom-in}'
     + '.pf-prof-nm{margin-top:12px;font-size:17px;font-weight:800}'
     + '.pf-own{font-size:11px;font-weight:800;background:#3ea6ff;color:#04121f;border-radius:999px;padding:2px 8px;vertical-align:middle}'
+    + '.pf-prof-info{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 14px 0}'
+    + '.pf-prof-i{display:inline-flex;align-items:center;gap:5px;background:rgba(27,39,64,.9);border:1px solid rgba(96,126,186,.18);border-radius:999px;padding:5px 10px;font-size:11.5px;color:#c8d6ee}'
+    + '.pf-prof-i svg{width:13px;height:13px;fill:#7f9dc9;flex:0 0 13px}'
     + '.pf-prof-bio{color:#cfd9ee;font-size:12.5px;line-height:1.9;text-align:center;margin:10px 14px 0;padding:10px 12px;background:#131d33;border:1px solid #22304d;border-radius:14px}'
     + '.pf-prof-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 2px}'
     + '.pf-prof-st{background:#131d33;border:1px solid #22304d;border-radius:14px;padding:8px 12px;min-width:74px;text-align:center}'
@@ -629,6 +632,7 @@
       + '<div class="pf-prof-pic" id="pf-prof-pic">' + av(f.picture, f.name || '…', 120) + '</div>'
       + '<div class="pf-prof-nm">' + esc(f.name || '') + (f.owner ? ' ' + ownerMark(true) : '') + '</div>'
       + '<div class="pf-prof-bio" id="pf-prof-bio" style="display:none"></div>'
+      + '<div class="pf-prof-info" id="pf-prof-info" style="display:none"></div>'
       + '<div class="pf-prof-stats" id="pf-prof-stats"></div>'
       + '<div class="pf-prof-acts">' + acts + '</div></div>';
     var o = overlay(html);
@@ -645,6 +649,14 @@
         + '<div class="pf-prof-st"><b>' + esc(nf(u.streak)) + '</b><span>' + esc(T('سلسلة', 'Streak')) + '</span></div>'
         + '<div class="pf-prof-st"><b>' + esc(nf(u.friends)) + '</b><span>' + esc(T('أصدقاء', 'Friends')) + '</span></div>'
         + (u.joined ? '<div class="pf-prof-st"><b>' + esc(when(u.joined)) + '</b><span>' + esc(T('عضو من', 'Member since')) + '</span></div>' : '');
+      var infoEl = o.querySelector('#pf-prof-info');
+      if (infoEl) {
+        var bits = [];
+        if (u.education) bits.push('<span class="pf-prof-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 8l11 5 9-4.1V15h2V8L12 3zM5 12.6V17c0 1.9 3.1 3.5 7 3.5s7-1.6 7-3.5v-4.4l-7 3.2-7-3.2z"/></svg>' + esc(u.education) + '</span>');
+        if (u.age) bits.push('<span class="pf-prof-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.6l4 2.4-1 1.7-5-3V7h2z"/></svg>' + esc(String(u.age)) + ' ' + esc(T('سنة', 'yrs')) + '</span>');
+        if (u.city) bits.push('<span class="pf-prof-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>' + esc(u.city) + '</span>');
+        if (bits.length) { infoEl.innerHTML = bits.join(''); infoEl.style.display = ''; }
+      }
       var bioEl = o.querySelector('#pf-prof-bio');
       if (bioEl && u.bio) { bioEl.textContent = u.bio; bioEl.style.display = ''; }
       if (u.name && !f.name) { var nm = o.querySelector('.pf-prof-nm'); if (nm) nm.innerHTML = esc(u.name) + (u.owner ? ' ' + ownerMark(true) : ''); }

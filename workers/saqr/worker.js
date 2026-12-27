@@ -2691,6 +2691,9 @@ async function profMerge(env, user) {
   const out = Object.assign({}, user);
   if (ex.bio) out.bio = ex.bio;
   if (ex.picture) out.picture = ex.picture;
+  if (ex.education) out.education = ex.education;
+  if (ex.city) out.city = ex.city;
+  if (ex.age) out.age = ex.age;
   return out;
 }
 
@@ -2798,7 +2801,10 @@ async function handleMe(request, env, origin, url) {
     const hasName = !!(b && b.name !== undefined);
     const hasBio = !!(b && b.bio !== undefined);
     const hasPic = !!(b && b.picture !== undefined);
-    if (!hasName && !hasBio && !hasPic) return acctJson({ ok: false, err: 'empty' }, origin, 400);
+    const hasEdu = !!(b && b.education !== undefined);
+    const hasAge = !!(b && b.age !== undefined);
+    const hasCity = !!(b && b.city !== undefined);
+    if (!hasName && !hasBio && !hasPic && !hasEdu && !hasAge && !hasCity) return acctJson({ ok: false, err: 'empty' }, origin, 400);
     const now = new Date().toISOString();
     if (hasName) {
       const name = acctCleanName(b.name);
@@ -2808,6 +2814,13 @@ async function handleMe(request, env, origin, url) {
     const ex = await profExtra(env, uid);
     if (hasBio) ex.bio = String(b.bio || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
     if (hasPic) ex.picture = acctSafePic(b.picture);
+    const cleanLine = (v) => String(v || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (hasEdu) ex.education = cleanLine(b.education);
+    if (hasCity) ex.city = cleanLine(b.city);
+    if (hasAge) {
+      const a = Math.round(+b.age);
+      ex.age = (a >= 13 && a <= 100) ? a : 0;
+    }
     try { await env.SAQR_CHATS.put('prof:' + uid, JSON.stringify(ex), { expirationTtl: 15552000 }); } catch (e) {}
     const user = await acctUser(env, uid);
     return acctJson({ ok: true, user: await profMerge(env, user) }, origin);
@@ -2949,7 +2962,8 @@ async function handleFriends(request, env, origin, url) {
     const ex = await profExtra(env, id);
     return socOut({ ok: true, user: {
       id: u.id, name: u.name, picture: (ex && ex.picture) || u.picture || '', owner: !!u.owner,
-      bio: (ex && ex.bio) || '', points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
+      bio: (ex && ex.bio) || '', education: (ex && ex.education) || '', city: (ex && ex.city) || '', age: (ex && ex.age) || 0,
+      points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
       joined: u.created_at || '', rel: rel,
     } }, origin);
   }
