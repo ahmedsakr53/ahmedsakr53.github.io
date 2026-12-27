@@ -95,6 +95,7 @@
 
   function fitOverlay() {
     if (!S.el || !S.open) return;
+    if (!S.el.classList || !S.el.classList.contains('pf-fr-ov')) return; // community page host is sized by community.js
     var vv = window.visualViewport;
     if (!vv) return;
     S.el.style.height = vv.height + 'px';
