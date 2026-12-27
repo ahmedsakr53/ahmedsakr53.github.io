@@ -248,14 +248,15 @@
     + '.pf-cmt-tog{display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3a5c;background:#16203a;color:#a9b8d4;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}'
     + '.pf-cmt-ic{width:14px;height:14px;fill:currentColor}'
     + '.pf-pg-cm{margin-top:8px}'
-    + '.pf-cm{display:flex;align-items:flex-start;gap:8px;padding:6px 0}'
+    + '.pf-cm{display:flex;align-items:flex-start;gap:8px;padding:5px 0}'
+    + '.pf-cm-b{display:flex;flex-direction:column;gap:2px}'
+    + '.pf-cm-like{align-self:flex-start;margin-top:2px;border:0;background:none;display:inline-flex;align-items:center;gap:4px;color:#8fa0c0;font-size:10.5px;font-family:inherit;cursor:pointer;padding:0}'
     + '.pf-cm-b{flex:1;min-width:0;background:#16203a;border:1px solid #22304d;border-radius:12px;padding:6px 10px}'
     + '.pf-cm-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:#a9b8d4}'
     + '.pf-cm-h b{font-size:12px;color:#e8eefc}'
     + '.pf-cm-h i{font-style:normal;font-size:10.5px;color:#7f8fb0}'
     + '.pf-cm-t{font-size:12.5px;line-height:1.6;color:#dbe6f7;margin-top:3px;word-wrap:break-word}'
     + '.pf-cm-del{border:0;background:none;color:#ff9aa6;font-size:10.5px;font-family:inherit;cursor:pointer;padding:0 2px}'
-    + '.pf-cm-like{border:0;background:none;display:inline-flex;align-items:center;gap:2px;color:#7f8fb0;font-size:10.5px;font-family:inherit;cursor:pointer;padding:4px 2px}'
     + '.pf-cm-like.on{color:#ff4d6d}'
     + '.pf-cm-like b{font-weight:800}'
     + '.pf-cm-new{display:flex;align-items:center;gap:6px;margin-top:6px}'
@@ -1045,9 +1046,11 @@
     for (var k in (c.rx || {})) total += c.rx[k];
     if (c.mine) my = ' on';
     return '<div class="pf-cm" data-cid="' + c.id + '">' + av(c.picture, c.name, 28)
-      + '<div class="pf-cm-b"><div class="pf-cm-h"><b>' + esc(c.name) + rkSm(c.rank) + '</b><i>' + esc(ago(c.created_at)) + '</i>' + del + '</div>'
-      + '<div class="pf-cm-t">' + esc(c.body) + '</div></div>'
-      + '<button class="pf-cm-like' + my + '" data-creact="' + c.id + '" title="' + esc(T('لايك', 'Like')) + '">' + rxIcon('love') + (total ? '<b>' + total + '</b>' : '') + '</button></div>';
+      + '<div class="pf-cm-b"><div class="pf-cm-h"><b>' + esc(c.name) + rkSm(c.rank) + '</b>'
+      + '<i><bdi dir="ltr">' + esc(ago(c.created_at)) + '</bdi></i>' + del + '</div>'
+      + '<div class="pf-cm-t">' + esc(c.body) + '</div>'
+      + '<button class="pf-cm-like' + my + '" data-creact="' + c.id + '">' + rxIcon('love') + '<span>' + esc(T('لايك', 'Like')) + '</span>' + (total ? '<b>' + total + '</b>' : '') + '</button>'
+      + '</div></div>';
   }
   function ago(iso) {
     try {
