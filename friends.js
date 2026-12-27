@@ -830,7 +830,7 @@
     try {
       var a = sndEl(kind);
       try { a.currentTime = 0; } catch (e) {}
-      a.volume = kind === 'send' ? 0.45 : 0.8;
+      a.volume = kind === 'send' ? 0.3 : 0.35;
       var pr = a.play();
       if (pr && pr.catch) pr.catch(function () {});
     } catch (e) {}
