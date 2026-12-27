@@ -251,7 +251,7 @@ html[data-theme="dark"] .pf-boot-btn{color:#e8ebf3}
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').then(function(reg){
+      navigator.serviceWorker.register('sw.js?v=2026-12-27-325', { updateViaCache: 'none' }).then(function(reg){
         reg.update().catch(function(){});
         setInterval(function(){ reg.update().catch(function(){}); }, 60 * 60 * 1000);
         document.addEventListener('visibilitychange', function(){ if (!document.hidden) reg.update().catch(function(){}); });
