@@ -3104,6 +3104,35 @@ async function wallEnsure(env) {
   try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS wall_idx ON wall_posts (wall, id)').run(); } catch (e) {}
   try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_likes (post INTEGER NOT NULL, user INTEGER NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (post, user))').run(); } catch (e) {}
   try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS wlike_idx ON wall_likes (post)').run(); } catch (e) {}
+  try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_rx (post INTEGER NOT NULL, user INTEGER NOT NULL, kind TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (post, user))').run(); } catch (e) {}
+  try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, post INTEGER NOT NULL, author INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL)').run(); } catch (e) {}
+  try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS wc_idx ON wall_comments (post, id)').run(); } catch (e) {}
+  try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS comment_rx (comment INTEGER NOT NULL, user INTEGER NOT NULL, kind TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (comment, user))').run(); } catch (e) {}
+}
+const RX_KINDS = ['like', 'love', 'haha', 'wow', 'sad', 'angry'];
+function rxKind(k) { const v = String(k || '').toLowerCase(); return RX_KINDS.indexOf(v) >= 0 ? v : ''; }
+async function wallRxMap(env, ids, uid) {
+  const out = {};
+  for (const id of ids) out[id] = { rx: {}, mine: '' };
+  if (!ids.length) return out;
+  const ph = ids.map((_, i) => '?' + (i + 1)).join(',');
+  try {
+    const g = await env.DB.prepare('SELECT post, kind, COUNT(*) AS n FROM wall_rx WHERE post IN (' + ph + ') GROUP BY post, kind').bind(...ids).all();
+    for (const r of (g && g.results) || []) { if (out[r.post]) out[r.post].rx[r.kind] = r.n; }
+    const my = await env.DB.prepare('SELECT post, kind FROM wall_rx WHERE user = ?1 AND post IN (' + ids.map((_, i) => '?' + (i + 2)).join(',') + ')').bind(uid, ...ids).all();
+    for (const r of (my && my.results) || []) { if (out[r.post]) out[r.post].mine = r.kind; }
+  } catch (e) {}
+  return out;
+}
+async function wallCommentCounts(env, ids) {
+  const out = {};
+  if (!ids.length) return out;
+  try {
+    const ph = ids.map((_, i) => '?' + (i + 1)).join(',');
+    const g = await env.DB.prepare('SELECT post, COUNT(*) AS n FROM wall_comments WHERE post IN (' + ph + ') GROUP BY post').bind(...ids).all();
+    for (const r of (g && g.results) || []) out[r.post] = r.n;
+  } catch (e) {}
+  return out;
 }
 async function socEnsureRank(env) {
   for (const q of ["ALTER TABLE users ADD COLUMN rank TEXT DEFAULT 'normal'", "ALTER TABLE users ADD COLUMN gender TEXT DEFAULT ''"]) {
@@ -3225,15 +3254,16 @@ async function handleFriends(request, env, origin, url) {
     }));
     const ids = items.map((x) => x.id);
     if (ids.length) {
-      const ph = ids.map((_, i) => '?' + (i + 1)).join(',');
-      try {
-        const lc = await env.DB.prepare('SELECT post, COUNT(*) AS n FROM wall_likes WHERE post IN (' + ph + ') GROUP BY post').bind(...ids).all();
-        const byId = {};
-        for (const it of items) byId[it.id] = it;
-        for (const row of (lc && lc.results) || []) { if (byId[row.post]) byId[row.post].likes = row.n; }
-        const my = await env.DB.prepare('SELECT post FROM wall_likes WHERE user = ?1 AND post IN (' + ids.map((_, i) => '?' + (i + 2)).join(',') + ')').bind(uid, ...ids).all();
-        for (const row of (my && my.results) || []) { if (byId[row.post]) byId[row.post].liked = true; }
-      } catch (e) {}
+      const rxMap = await wallRxMap(env, ids, uid);
+      const ccMap = await wallCommentCounts(env, ids);
+      for (const it of items) {
+        const m = rxMap[it.id] || { rx: {}, mine: '' };
+        it.rx = m.rx; it.mine = m.mine; it.comments = ccMap[it.id] || 0;
+        let total = 0;
+        for (const k in m.rx) total += m.rx[k];
+        it.likes = total;
+        it.liked = !!m.mine;
+      }
     }
     return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0, me: uid }, origin);
   }
@@ -3277,6 +3307,122 @@ async function handleFriends(request, env, origin, url) {
     const r = await env.DB.prepare('SELECT u.id, u.name, u.picture, u.owner, u.rank FROM wall_likes l JOIN users u ON u.id = l.user WHERE l.post = ?1 ORDER BY l.created_at DESC LIMIT 60').bind(pid).all();
     const items = ((r && r.results) || []).map((u) => ({ id: u.id, name: u.name || '', picture: u.picture || '', owner: !!u.owner, rank: socRankOf(u.rank, u.owner) }));
     return socOut({ ok: true, items }, origin);
+  }
+
+  // ---- react to a post (one reaction per user per post)
+  if (url.pathname === '/wall/react' && request.method === 'POST') {
+    await wallEnsure(env);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const pid = Math.round(+b.id), kind = rxKind(b.kind);
+    if (!pid || !kind) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const post = await env.DB.prepare('SELECT id FROM wall_posts WHERE id = ?1').bind(pid).first();
+    if (!post) return socOut({ ok: false, err: 'nopost' }, origin, 404);
+    const had = await env.DB.prepare('SELECT kind FROM wall_rx WHERE post = ?1 AND user = ?2').bind(pid, uid).first();
+    let mine = kind;
+    if (had && had.kind === kind) {
+      await env.DB.prepare('DELETE FROM wall_rx WHERE post = ?1 AND user = ?2').bind(pid, uid).run();
+      mine = '';
+    } else if (had) {
+      await env.DB.prepare('UPDATE wall_rx SET kind = ?3, created_at = ?4 WHERE post = ?1 AND user = ?2').bind(pid, uid, kind, new Date().toISOString()).run();
+    } else {
+      await env.DB.prepare('INSERT OR REPLACE INTO wall_rx (post, user, kind, created_at) VALUES (?1, ?2, ?3, ?4)').bind(pid, uid, kind, new Date().toISOString()).run();
+    }
+    const m = await wallRxMap(env, [pid], uid);
+    let total = 0;
+    for (const k in m[pid].rx) total += m[pid].rx[k];
+    return socOut({ ok: true, mine: m[pid].mine, rx: m[pid].rx, likes: total }, origin);
+  }
+
+  // ---- who reacted, and with what
+  if (url.pathname === '/wall/reacts' && request.method === 'GET') {
+    await wallEnsure(env);
+    const pid = Math.round(+url.searchParams.get('id'));
+    if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const r = await env.DB.prepare('SELECT u.id, u.name, u.picture, u.owner, u.rank, w.kind FROM wall_rx w JOIN users u ON u.id = w.user WHERE w.post = ?1 ORDER BY w.created_at DESC LIMIT 80').bind(pid).all();
+    const items = ((r && r.results) || []).map((u) => ({ id: u.id, name: u.name || '', picture: u.picture || '', owner: !!u.owner, rank: socRankOf(u.rank, u.owner), kind: u.kind }));
+    return socOut({ ok: true, items }, origin);
+  }
+
+  // ---- comments: read
+  if (url.pathname === '/wall/comments' && request.method === 'GET') {
+    await wallEnsure(env);
+    const pid = Math.round(+url.searchParams.get('id'));
+    const before = Math.round(+url.searchParams.get('before') || 0);
+    if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const sql = 'SELECT c.id, c.post, c.author, c.body, c.created_at, u.name, u.picture, u.owner, u.rank FROM wall_comments c LEFT JOIN users u ON u.id = c.author WHERE c.post = ?1'
+      + (before ? ' AND c.id < ?2' : '') + ' ORDER BY c.id DESC LIMIT 21';
+    const st = before ? env.DB.prepare(sql).bind(pid, before) : env.DB.prepare(sql).bind(pid);
+    const r = await st.all();
+    const rows = (r && r.results) || [];
+    const owner = await env.DB.prepare('SELECT wall FROM wall_posts WHERE id = ?1').bind(pid).first();
+    const wallOwner = (owner && owner.wall) || 0;
+    const cids = rows.slice(0, 20).map((x) => x.id);
+    const rxOut = {};
+    if (cids.length) {
+      const ph = cids.map((_, i) => '?' + (i + 1)).join(',');
+      try {
+        const g = await env.DB.prepare('SELECT comment, kind, COUNT(*) AS n FROM comment_rx WHERE comment IN (' + ph + ') GROUP BY comment, kind').bind(...cids).all();
+        for (const row of (g && g.results) || []) { rxOut[row.comment] = rxOut[row.comment] || {}; rxOut[row.comment][row.kind] = row.n; }
+        const my = await env.DB.prepare('SELECT comment, kind FROM comment_rx WHERE user = ?1 AND comment IN (' + cids.map((_, i) => '?' + (i + 2)).join(',') + ')').bind(uid, ...cids).all();
+        for (const row of (my && my.results) || []) { rxOut['m' + row.comment] = row.kind; }
+      } catch (e) {}
+    }
+    const items = rows.slice(0, 20).map((x) => ({
+      id: x.id, body: x.body, created_at: x.created_at, author: x.author,
+      name: x.name || '', picture: x.picture || '', owner: !!x.owner, rank: socRankOf(x.rank, x.owner),
+      rx: rxOut[x.id] || {}, mine: rxOut['m' + x.id] || '',
+      canDel: x.author === uid || wallOwner === uid,
+    }));
+    return socOut({ ok: true, items, next: rows.length > 20 && items.length ? items[items.length - 1].id : 0, me: uid }, origin);
+  }
+
+  // ---- comments: write
+  if (url.pathname === '/wall/comment' && request.method === 'POST') {
+    await wallEnsure(env);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const pid = Math.round(+b.id), body = socBody(b.body);
+    if (!pid || !body) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const post = await env.DB.prepare('SELECT id FROM wall_posts WHERE id = ?1').bind(pid).first();
+    if (!post) return socOut({ ok: false, err: 'nopost' }, origin, 404);
+    if (!ckRate('c' + (request.headers.get('CF-Connecting-IP') || 'x'), 120)) return socOut({ ok: false, err: 'rate' }, origin, 429);
+    const when = new Date().toISOString();
+    const ins = await env.DB.prepare('INSERT INTO wall_comments (post, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(pid, uid, body, when).run();
+    const cid = (ins && ins.meta && ins.meta.last_row_id) || 0;
+    const me = await env.DB.prepare('SELECT id, name, picture, owner, rank FROM users WHERE id = ?1').bind(uid).first();
+    return socOut({ ok: true, item: { id: cid, body, created_at: when, author: uid, name: (me && me.name) || '', picture: (me && me.picture) || '', owner: !!(me && me.owner), rank: socRankOf(me && me.rank, me && me.owner), rx: {}, mine: '', canDel: true } }, origin);
+  }
+
+  // ---- comments: delete (comment author or wall owner)
+  if (url.pathname === '/wall/comment/del' && request.method === 'POST') {
+    await wallEnsure(env);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const cid = Math.round(+b.id);
+    if (!cid) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const c = await env.DB.prepare('SELECT c.id, c.author, p.wall FROM wall_comments c LEFT JOIN wall_posts p ON p.id = c.post WHERE c.id = ?1').bind(cid).first();
+    if (!c) return socOut({ ok: false, err: 'nocomment' }, origin, 404);
+    if (c.author !== uid && c.wall !== uid) return socOut({ ok: false, err: 'denied' }, origin, 403);
+    await env.DB.prepare('DELETE FROM wall_comments WHERE id = ?1').bind(cid).run();
+    try { await env.DB.prepare('DELETE FROM comment_rx WHERE comment = ?1').bind(cid).run(); } catch (e) {}
+    return socOut({ ok: true }, origin);
+  }
+
+  // ---- comment reactions
+  if (url.pathname === '/wall/comment/react' && request.method === 'POST') {
+    await wallEnsure(env);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const cid = Math.round(+b.id), kind = rxKind(b.kind);
+    if (!cid || !kind) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const c = await env.DB.prepare('SELECT id FROM wall_comments WHERE id = ?1').bind(cid).first();
+    if (!c) return socOut({ ok: false, err: 'nocomment' }, origin, 404);
+    const had = await env.DB.prepare('SELECT kind FROM comment_rx WHERE comment = ?1 AND user = ?2').bind(cid, uid).first();
+    let mine = kind;
+    if (had && had.kind === kind) { await env.DB.prepare('DELETE FROM comment_rx WHERE comment = ?1 AND user = ?2').bind(cid, uid).run(); mine = ''; }
+    else if (had) { await env.DB.prepare('UPDATE comment_rx SET kind = ?3, created_at = ?4 WHERE comment = ?1 AND user = ?2').bind(cid, uid, kind, new Date().toISOString()).run(); }
+    else { await env.DB.prepare('INSERT OR REPLACE INTO comment_rx (comment, user, kind, created_at) VALUES (?1, ?2, ?3, ?4)').bind(cid, uid, kind, new Date().toISOString()).run(); }
+    const g = await env.DB.prepare('SELECT kind, COUNT(*) AS n FROM comment_rx WHERE comment = ?1 GROUP BY kind').bind(cid).all();
+    const rx = {};
+    for (const row of (g && g.results) || []) rx[row.kind] = row.n;
+    return socOut({ ok: true, mine, rx }, origin);
   }
 
   // ---- the page owner deletes a post from their own wall
