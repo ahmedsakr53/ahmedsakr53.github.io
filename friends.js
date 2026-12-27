@@ -459,11 +459,9 @@
       + '<button class="pf-fr-mini pri" id="pf-fr-go">' + esc(T('دوّر', 'Search')) + '</button></div>'
       + '<div id="pf-fr-live"></div>'
       + '<div style="margin:10px 2px 4px"><button class="pf-fr-mini" id="pf-fr-sugg" aria-expanded="' + (st.sug ? 'true' : 'false') + '">' + esc(T('اقتراحات لناس تضيفهم', 'People you can add')) + '</button></div>'
-      + '<div id="pf-fr-slist" style="display:none"></div>'
-      + '<div id="pf-fr-res"></div>');
+      + '<div id="pf-fr-slist" style="display:none"></div>');
     var q = S.el.querySelector('#pf-fr-q');
     var live = S.el.querySelector('#pf-fr-live');
-    var res = S.el.querySelector('#pf-fr-res');
     var sl = S.el.querySelector('#pf-fr-slist');
     var sb = S.el.querySelector('#pf-fr-sugg');
     var tmr = null, seqLive = 0, seqRes = 0;
@@ -513,7 +511,6 @@
     function run(v, target) {
       v = (v || '').trim();
       var isLive = target === live;
-      if (isLive && v.length < 1) { target.innerHTML = ''; st.live = ''; return; }
       var my = isLive ? ++seqLive : ++seqRes;
       api('/friends/search?q=' + encodeURIComponent(v)).then(function (r) {
         if (isLive ? my !== seqLive : my !== seqRes) return;
@@ -531,19 +528,18 @@
     // restore what the visitor already had, so a background refresh or a tab switch never wipes it
     q.value = st.q || '';
     live.innerHTML = st.live || '';
-    res.innerHTML = st.res || '<div class="pf-fr-empty">…</div>';
     sl.innerHTML = st.sugHtml || '';
     sl.style.display = st.sug ? '' : 'none';
     if (st.sug && st.sugHtml) bind(sl);
-    bind(live); bind(res);
+    bind(live);
 
     q.addEventListener('input', function () {
       st.q = q.value;
       clearTimeout(tmr);
       tmr = setTimeout(function () { run(q.value, live); }, 320);
     });
-    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(tmr); run(q.value, res); } });
-    S.el.querySelector('#pf-fr-go').onclick = function () { clearTimeout(tmr); run(q.value, res); };
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(tmr); run(q.value, live); } });
+    S.el.querySelector('#pf-fr-go').onclick = function () { clearTimeout(tmr); run(q.value, live); };
 
     sb.onclick = function () {
       st.sug = !st.sug;
@@ -561,7 +557,7 @@
         if (items.length) bind(sl);
       }).catch(function () { if (st.sug) { sl.innerHTML = ERR; } });
     };
-    if (!st.res) { st.q = ''; run('', res); }
+    if (!st.live) { run('', live); }
   }
 
   /* ---------- chat ---------- */
