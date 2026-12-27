@@ -793,8 +793,7 @@
     return '<span class="pf-own-mark" title="' + esc(T('المالك', 'Owner')) + '">' + svg + (withText ? '<b>' + esc(T('المالك', 'Owner')) + '</b>' : '') + '</span>';
   }
 
-  /* ---------- أصوات الشات (Web Audio، بدون Notification API) ---------- */
-  var AC = null;
+  /* ---------- أصوات الشات: ملفات صوت جاهزة، بتتحمّل أول مرة بس ---------- */
   function sndOn() { try { return localStorage.getItem('pf-snd') !== 'off'; } catch (e) { return true; } }
   function peerMuted(id) {
     try { var m = JSON.parse(localStorage.getItem('pf-snd-mute') || '{}'); return !!m[id]; } catch (e) { return false; }
@@ -806,32 +805,24 @@
       localStorage.setItem('pf-snd-mute', JSON.stringify(m));
     } catch (e) {}
   }
-  function audioCtx() {
-    var C = window.AudioContext || window.webkitAudioContext;
-    if (!C) return null;
-    if (!AC) { try { AC = new C(); } catch (e) { return null; } }
-    if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
-    return AC;
-  }
-  function tone(freq, start, dur, gain, type) {
-    var c = audioCtx(); if (!c) return;
-    var o = c.createOscillator(), g = c.createGain();
-    o.type = type || 'sine';
-    o.frequency.setValueAtTime(freq, c.currentTime + start);
-    g.gain.setValueAtTime(0.0001, c.currentTime + start);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), c.currentTime + start + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur);
-    o.connect(g); g.connect(c.destination);
-    o.start(c.currentTime + start); o.stop(c.currentTime + start + dur + 0.03);
+  var SND_SRC = { in: '/sounds/msg-in.mp3', recv: '/sounds/msg-in.mp3', send: '/sounds/msg-out.mp3' };
+  var SND_CACHE = {};
+  function sndEl(kind) {
+    var src = SND_SRC[kind] || SND_SRC.in;
+    var a = SND_CACHE[src];
+    if (!a) { a = new Audio(); a.preload = 'none'; a.src = src; SND_CACHE[src] = a; }
+    return a;
   }
   /* in = رسالة جاية والشات مقفول · recv = رسالة جوه الشات · send = بعت */
   function play(kind, peer) {
     if (!sndOn() || document.hidden) return;
     if (peer && peerMuted(peer)) return;
     try {
-      if (kind === 'in') { tone(760, 0, 0.13, 0.075, 'sine'); tone(1140, 0.10, 0.16, 0.06, 'sine'); }
-      else if (kind === 'recv') { tone(600, 0, 0.09, 0.045, 'sine'); tone(720, 0.055, 0.10, 0.03, 'sine'); }
-      else { tone(500, 0, 0.06, 0.025, 'triangle'); }
+      var a = sndEl(kind);
+      try { a.currentTime = 0; } catch (e) {}
+      a.volume = kind === 'send' ? 0.45 : 0.8;
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () {});
     } catch (e) {}
   }
 
