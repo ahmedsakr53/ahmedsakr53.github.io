@@ -3309,6 +3309,35 @@ async function handleFriends(request, env, origin, url) {
     return socOut({ ok: true, items }, origin);
   }
 
+  // ---- global wall feed: every post, newest first
+  if (url.pathname === '/feed' && request.method === 'GET') {
+    await wallEnsure(env);
+    const before = Math.round(+url.searchParams.get('before') || 0);
+    const sql = 'SELECT p.id, p.body, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank FROM wall_posts p LEFT JOIN users u ON u.id = p.author'
+      + (before ? ' WHERE p.id < ?1' : '') + ' ORDER BY p.id DESC LIMIT 11';
+    const st = before ? env.DB.prepare(sql).bind(before) : env.DB.prepare(sql);
+    const r = await st.all();
+    const rows = (r && r.results) || [];
+    const items = rows.slice(0, 10).map((x) => ({
+      id: x.id, body: x.body, created_at: x.created_at, author: x.author, wall: x.wall,
+      name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner),
+      rx: {}, likes: 0, liked: false, comments: 0,
+    }));
+    const ids = items.map((x) => x.id);
+    if (ids.length) {
+      const rxMap = await wallRxMap(env, ids, uid);
+      const ccMap = await wallCommentCounts(env, ids);
+      for (const it of items) {
+        const m = rxMap[it.id] || { rx: {}, mine: '' };
+        it.rx = m.rx; it.mine = m.mine; it.comments = ccMap[it.id] || 0;
+        let total = 0;
+        for (const k in m.rx) total += m.rx[k];
+        it.likes = total; it.liked = !!m.mine;
+      }
+    }
+    return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0, me: uid }, origin);
+  }
+
   // ---- react to a post (one reaction per user per post)
   if (url.pathname === '/wall/react' && request.method === 'POST') {
     await wallEnsure(env);

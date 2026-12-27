@@ -216,6 +216,13 @@
     + '.pf-pg-new button{background:linear-gradient(180deg,#8B5CF6,#6d3ce0);border:0;color:#fff;border-radius:12px;padding:0 16px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}'
     + '.pf-pg-pf{display:flex;align-items:center;gap:8px;margin-top:8px}'
     + '.pf-pg-post{position:relative}'
+    + '.pf-feed-new{background:#16203a;border:1px solid #22304d;border-radius:14px;padding:10px;margin-bottom:12px}'
+    + '.pf-feed-new textarea{width:100%;min-height:56px;background:transparent;border:0;color:#e8eefc;font-family:inherit;font-size:13px;resize:vertical;outline:none}'
+    + '.pf-feed-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}'
+    + '.pf-feed-row span{font-size:11px;color:#7f8fb0}'
+    + '.pf-feed-row button{border:0;background:linear-gradient(180deg,#8B5CF6,#4B2DE0);color:#fff;border-radius:10px;padding:8px 16px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}'
+    + 'html[data-theme="light"] .pf-feed-new{background:#F7F5FF;border-color:#E4E0FB}'
+    + 'html[data-theme="light"] .pf-feed-new textarea{color:#1B1440}'
     + '.pf-pg-sum{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}'
     + '.pf-rxs{display:inline-flex;align-items:center;gap:3px;background:#16203a;border:1px solid #24334f;border-radius:999px;padding:1px 7px 1px 3px;font-size:11px;font-weight:800;color:#c8d4ea}'
     + '.pf-rxi{width:16px;height:16px}'
@@ -371,6 +378,7 @@
       + '<button class="pf-fr-tab' + (S.tab === 'req' ? ' on' : '') + '" data-t="req">' + esc(T('الطلبات', 'Requests'))
       + (d.incoming.length ? '<span class="pf-fr-dot">' + d.incoming.length + '</span>' : '') + '</button>'
       + '<button class="pf-fr-tab' + (S.tab === 'search' ? ' on' : '') + '" data-t="search">' + esc(T('بحث', 'Search')) + '</button>'
+      + '<button class="pf-fr-tab' + (S.tab === 'feed' ? ' on' : '') + '" data-t="feed">' + esc(T('الحائط', 'Wall')) + '</button>'
       + '<button class="pf-fr-tab pf-fr-metab" data-t="me">' + esc(T('ملفي', 'My page')) + '</button>';
     Array.prototype.forEach.call(tabs.querySelectorAll('.pf-fr-tab'), function (b) {
       b.onclick = function () {
@@ -395,6 +403,7 @@
     if (S.tab === 'search' && S.el.querySelector('#pf-fr-q')) return;
     if (S.tab === 'friends') renderFriends();
     else if (S.tab === 'req') renderReqs();
+    else if (S.tab === 'feed') renderFeed();
     else renderSearch();
   }
 
@@ -564,6 +573,53 @@
       };
     });
     paintSuggestions();
+  }
+
+  var FEED = { items: [], after: 0, done: false };
+  function renderFeed() {
+    var d = S.data || {};
+    var meObj = (d.friends || []).filter(function (x) { return x.id === d.me; })[0] || {};
+    body('<div class="pf-feed-new"><textarea id="pf-feed-txt" maxlength="600" placeholder="' + esc(T('اكتب حاجة على الحائط…', 'Write something on the wall…')) + '"></textarea>'
+      + '<div class="pf-feed-row"><span>' + esc(T('بتكتب باسمك انت', 'Posting as you')) + '</span><button id="pf-feed-send">' + esc(T('انشر', 'Post')) + '</button></div></div>'
+      + '<div id="pf-feed-list"><div class="pf-fr-empty">…</div></div>');
+    var b = S.el.querySelector('#pf-fr-body');
+    var send = b.querySelector('#pf-feed-send');
+    var txt = b.querySelector('#pf-feed-txt');
+    send.onclick = function () {
+      var v = (txt.value || '').trim();
+      if (!v) return;
+      send.disabled = true;
+      api('/wall', { method: 'POST', body: { id: d.me, body: v } }).then(function (r) {
+        send.disabled = false;
+        if (!r || !r.ok) return;
+        txt.value = '';
+        FEED = { items: [], after: 0, done: false };
+        loadFeed(true);
+      }).catch(function () { send.disabled = false; });
+    };
+    loadFeed(true);
+  }
+  function loadFeed(reset) {
+    var box = S.el && S.el.querySelector('#pf-feed-list');
+    if (!box) return;
+    if (reset) { FEED.items = []; FEED.after = 0; FEED.done = false; }
+    api('/feed' + (FEED.after ? '?before=' + FEED.after : '')).then(function (r) {
+      if (!r || !r.ok) { if (!FEED.items.length) box.innerHTML = '<div class="pf-fr-empty">' + esc(T('مفيش بوستات لسه.', 'No posts yet.')) + '</div>'; return; }
+      var items = r.items || [];
+      FEED.items = FEED.items.concat(items);
+      FEED.after = r.next || 0;
+      if (!r.next) FEED.done = true;
+      var meId = (S.data && S.data.me) || 0;
+      box.innerHTML = FEED.items.map(function (p) { return postCard(p, String(p.author) === String(meId)); }).join('')
+        || '<div class="pf-fr-empty">' + esc(T('مفيش بوستات لسه.', 'No posts yet.')) + '</div>';
+      if (!FEED.done && FEED.items.length) {
+        var more = document.createElement('button');
+        more.className = 'pf-pg-more'; more.textContent = T('شوف الأقدم', 'Older posts');
+        more.onclick = function () { more.remove(); loadFeed(false); };
+        box.appendChild(more);
+      }
+      bindPosts(box, function () { FEED = { items: [], after: 0, done: false }; loadFeed(true); });
+    }).catch(function () {});
   }
 
   function renderReqs() {
@@ -921,6 +977,189 @@
     angry: '<svg class="pf-rxi rx-angry" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path class="brow" d="M6.8 8.6l3.4 1.4M17.2 8.6l-3.4 1.4"/><circle class="eye-d" cx="9" cy="11.4" r="1.05"/><circle class="eye-d" cx="15" cy="11.4" r="1.05"/><path class="mouth" d="M8.4 17c1-1.2 2.2-1.8 3.6-1.8s2.6.6 3.6 1.8"/></svg>'
   };
   var ICON_CMT = '<svg class="pf-cmt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.6L4 21.4V6a2 2 0 0 1 2-2z"/></svg>';
+  function rxIcon(kind) { return RX_SVG[kind] || RX_SVG.like; }
+  function rxSummary(rx) {
+    rx = rx || {};
+    var order = ['love', 'like', 'haha', 'wow', 'sad', 'angry'], out = '';
+    order.forEach(function (k) { if (rx[k]) out += '<span class="pf-rxs">' + rxIcon(k) + '<b>' + rx[k] + '</b></span>'; });
+    return out;
+  }
+  function openRxPick(btn) {
+    var pid = +btn.getAttribute('data-react');
+    var post = btn.closest('.pf-pg-post');
+    if (!post) return;
+    var old = post.querySelector('.pf-rx-pick');
+    if (old) { old.remove(); return; }
+    var bar = document.createElement('div');
+    bar.className = 'pf-rx-pick';
+    bar.innerHTML = ['like', 'love', 'haha', 'wow', 'sad', 'angry'].map(function (k) {
+      return '<button data-k="' + k + '" title="' + esc(RX_TXT[k]) + '">' + rxIcon(k) + '</button>';
+    }).join('');
+    post.appendChild(bar);
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-k]'), function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var kind = b.getAttribute('data-k');
+        bar.remove();
+        api('/wall/react', { method: 'POST', body: { id: pid, kind: kind } }).then(function (r) {
+          if (!r || !r.ok) return;
+          btn.classList.toggle('on', !!r.mine);
+          btn.innerHTML = rxIcon(r.mine || 'like') + '<span>' + esc(RX_TXT[r.mine || 'like']) + '</span>';
+          var sum = post.querySelector('.pf-pg-sum');
+          if (sum) sum.innerHTML = rxSummary(r.rx);
+          var c = post.querySelector('.pf-like-n');
+          if (c) c.textContent = r.likes ? String(r.likes) : T('أول واحد', 'Be the first');
+        }).catch(function () {});
+      };
+    });
+    setTimeout(function () {
+      document.addEventListener('click', function off(ev) {
+        if (!post.contains(ev.target)) { bar.remove(); document.removeEventListener('click', off); }
+      });
+    }, 10);
+  }
+  function showReactors(pid) {
+    api('/wall/reacts?id=' + pid).then(function (r) {
+      var items = (r && r.items) || [];
+      var o2 = overlay('<div class="pf-likers"><b>' + esc(T('الناس اللي تفاعلت', 'Reactions')) + '</b>'
+        + (items.length ? items.map(function (u) {
+          return '<div class="pf-pg-frrow" data-pick="' + u.id + '">' + av(u.picture, u.name, 30) + '<b>' + esc(u.name) + rkSm(u.rank) + '</b>' + rxIcon(u.kind) + '</div>';
+        }).join('') : '<div class="pf-pg-empty">' + esc(T('مفيش تفاعلات لسه.', 'No reactions yet.')) + '</div>') + '</div>');
+      Array.prototype.forEach.call(o2.querySelectorAll('[data-pick]'), function (row) {
+        row.onclick = function () { o2.remove(); openProfile(+row.getAttribute('data-pick')); };
+      });
+    }).catch(function () {});
+  }
+  function cmtRow(c) {
+    var del = c.canDel ? '<button class="pf-cm-del" data-cdel="' + c.id + '">' + esc(T('حذف', 'Delete')) + '</button>' : '';
+    var total = 0, my = '';
+    for (var k in (c.rx || {})) total += c.rx[k];
+    if (c.mine) my = ' on';
+    return '<div class="pf-cm" data-cid="' + c.id + '">' + av(c.picture, c.name, 28)
+      + '<div class="pf-cm-b"><div class="pf-cm-h"><b>' + esc(c.name) + rkSm(c.rank) + '</b><i>' + esc(ago(c.created_at)) + '</i>' + del + '</div>'
+      + '<div class="pf-cm-t">' + esc(c.body) + '</div></div>'
+      + '<button class="pf-cm-like' + my + '" data-creact="' + c.id + '" title="' + esc(T('لايك', 'Like')) + '">' + rxIcon('love') + (total ? '<b>' + total + '</b>' : '') + '</button></div>';
+  }
+  function ago(iso) {
+    try {
+      var t = new Date(iso.indexOf('Z') > -1 || iso.indexOf('+') > -1 ? iso : iso + 'Z').getTime();
+      var d = Math.max(0, Math.round((Date.now() - t) / 1000));
+      if (d < 60) return T('دلوقتي', 'now');
+      if (d < 3600) return Math.round(d / 60) + T(' د', 'm');
+      if (d < 86400) return Math.round(d / 3600) + T(' س', 'h');
+      return Math.round(d / 86400) + T(' ي', 'd');
+    } catch (e) { return ''; }
+  }
+  function loadComments(pid, host) {
+    host.innerHTML = '<div class="pf-pg-empty">…</div>';
+    api('/wall/comments?id=' + pid).then(function (r) {
+      if (!r || !r.ok) { host.innerHTML = ''; return; }
+      var items = (r.items || []).slice().reverse();
+      host.innerHTML = '<div class="pf-cm-list">' + items.map(cmtRow).join('') + '</div>'
+        + '<div class="pf-cm-new"><input maxlength="400" placeholder="' + esc(T('اكتب تعليق…', 'Write a comment…')) + '" data-cin="' + pid + '">'
+        + '<button data-csend="' + pid + '">' + esc(T('انشر', 'Send')) + '</button></div>';
+      bindComments(host);
+    }).catch(function () { host.innerHTML = ''; });
+  }
+  function bindComments(host) {
+    Array.prototype.forEach.call(host.querySelectorAll('[data-csend]'), function (b) {
+      b.onclick = function () { sendComment(+b.getAttribute('data-csend'), host); };
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-cin]'), function (inp) {
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendComment(+inp.getAttribute('data-cin'), host); } });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-cdel]'), function (b) {
+      b.onclick = function () {
+        var cid = +b.getAttribute('data-cdel');
+        ask(T('تحذف التعليق ده؟', 'Delete this comment?'), T('احذف', 'Delete'), function () {
+          api('/wall/comment/del', { method: 'POST', body: { id: cid } }).then(function () { refreshCmt(host); });
+        });
+      };
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-creact]'), function (b) {
+      b.onclick = function () {
+        var cid = +b.getAttribute('data-creact');
+        api('/wall/comment/react', { method: 'POST', body: { id: cid, kind: 'love' } }).then(function (r) {
+          if (!r || !r.ok) return;
+          var t = 0;
+          for (var k in (r.rx || {})) t += r.rx[k];
+          b.classList.toggle('on', !!r.mine);
+          b.innerHTML = rxIcon('love') + (t ? '<b>' + t + '</b>' : '');
+        }).catch(function () {});
+      };
+    });
+  }
+  function refreshCmt(host) {
+    var pid = host.getAttribute('data-pid');
+    if (pid) loadComments(+pid, host);
+  }
+  function sendComment(pid, host) {
+    var inp = host.querySelector('[data-cin]');
+    if (!inp) return;
+    var v = (inp.value || '').trim();
+    if (!v) return;
+    inp.value = '';
+    api('/wall/comment', { method: 'POST', body: { id: pid, body: v } }).then(function (r) {
+      if (!r || !r.ok) { inp.value = v; return; }
+      host.setAttribute('data-pid', pid);
+      loadComments(pid, host);
+      var tog = document.querySelector('[data-cmt="' + pid + '"] span');
+      if (tog) { var n = (parseInt(tog.textContent.replace(/\D/g, ''), 10) || 0) + 1; tog.textContent = T('تعليق', 'Comment') + ' ' + n; }
+    }).catch(function () { inp.value = v; });
+  }
+
+
+  function postCard(p, canDel) {
+    var del = canDel ? '<button class="pf-pg-del" data-del="' + p.id + '">' + esc(T('حذف', 'Delete')) + '</button>' : '';
+    return '<div class="pf-pg-post" data-post="' + p.id + '"><div class="pf-pg-ph">'
+      + av(p.picture, p.name, 32)
+      + '<b>' + esc(p.name || '') + rkSm(p.rank) + '</b>'
+      + '<span>' + esc(postWhenAny(p.created_at)) + '</span>' + del + '</div>'
+      + '<div class="pf-pg-pb">' + esc(p.body) + '</div>'
+      + '<div class="pf-pg-sum" data-who="' + p.id + '">' + rxSummary(p.rx) + '</div>'
+      + '<div class="pf-pg-pf"><button class="pf-like' + (p.mine ? ' on' : '') + '" data-react="' + p.id + '">'
+      + rxIcon(p.mine || 'like') + '<span>' + esc(RX_TXT[p.mine || 'like']) + '</span></button>'
+      + '<span class="pf-like-n" data-who="' + p.id + '">' + ((p.likes || 0) ? String(p.likes) : esc(T('أول واحد', 'Be the first'))) + '</span>'
+      + '<button class="pf-cmt-tog" data-cmt="' + p.id + '">' + ICON_CMT + '<span>' + esc(T('تعليق', 'Comment')) + (p.comments ? ' ' + p.comments : '') + '</span></button></div>'
+      + '<div class="pf-pg-cm" id="pf-cm-' + p.id + '"></div></div>';
+  }
+  function bindPosts(box, onDelete) {
+    Array.prototype.forEach.call(box.querySelectorAll('[data-del]'), function (b) {
+      b.onclick = function () {
+        var pid = +b.getAttribute('data-del');
+        ask(T('تحذف البوست ده؟', 'Delete this post?'), T('احذف', 'Delete'), function () {
+          api('/wall/delete', { method: 'POST', body: { id: pid } }).then(function () { if (onDelete) onDelete(); });
+        });
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-react]'), function (b) {
+      b.onclick = function (e) { e.stopPropagation(); openRxPick(b); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-who]'), function (c) {
+      c.onclick = function () { showReactors(+c.getAttribute('data-who')); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-cmt]'), function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var pid = +b.getAttribute('data-cmt');
+        var host = box.querySelector('#pf-cm-' + pid) || document.getElementById('pf-cm-' + pid);
+        if (!host) return;
+        if (host.getAttribute('data-open') === '1') { host.innerHTML = ''; host.removeAttribute('data-open'); return; }
+        host.setAttribute('data-open', '1');
+        host.setAttribute('data-pid', pid);
+        loadComments(pid, host);
+      };
+    });
+  }
+
+  function postWhenAny(iso) {
+    try {
+      var d = new Date(iso.indexOf('Z') > -1 || iso.indexOf('+') > -1 ? iso : iso + 'Z');
+      return d.toLocaleDateString(lang() === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short' }) + ' · '
+        + d.toLocaleTimeString(lang() === 'en' ? 'en-GB' : 'ar-EG', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
   var CROWN = '<svg class="pf-crown" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 8.2l4 3.1 4.5-5.6 4.5 5.6 4-3.1-1.9 10.3H5.4L3.5 8.2z"/><path fill="currentColor" opacity=".65" d="M5.4 18.5h13.2l.5 2.5H4.9l.5-2.5z"/></svg>';
   function rankBadge(rank, fresh) {
     var out = '';
@@ -964,50 +1203,10 @@
     function drawWall(list, append) {
       var box = q('#pf-pg-wall');
       if (!box) return;
-      var html = list.map(function (p) {
-        var del = (me && (me === p.author || me === cur.id)) ? '<button class="pf-pg-del" data-del="' + p.id + '">' + esc(T('حذف', 'Delete')) + '</button>' : '';
-        return '<div class="pf-pg-post" data-post="' + p.id + '"><div class="pf-pg-ph">'
-          + av(p.picture, p.name, 32)
-          + '<b>' + esc(p.name || '') + rkSm(p.rank) + '</b>'
-          + '<span>' + esc(postWhen(p.created_at)) + '</span>' + del + '</div>'
-          + '<div class="pf-pg-pb">' + esc(p.body) + '</div>'
-          + '<div class="pf-pg-sum" data-who="' + p.id + '">' + rxSummary(p.rx) + '</div>'
-          + '<div class="pf-pg-pf"><button class="pf-like' + (p.mine ? ' on' : '') + '" data-react="' + p.id + '">'
-          + rxIcon(p.mine || 'like') + '<span>' + esc(RX_TXT[p.mine || 'like']) + '</span></button>'
-          + '<span class="pf-like-n" data-who="' + p.id + '">' + ((p.likes || 0) ? String(p.likes) : esc(T('أول واحد', 'Be the first'))) + '</span>'
-          + '<button class="pf-cmt-tog" data-cmt="' + p.id + '">' + ICON_CMT + '<span>' + esc(T('تعليق', 'Comment')) + (p.comments ? ' ' + p.comments : '') + '</span></button></div>'
-          + '<div class="pf-pg-cm" id="pf-cm-' + p.id + '"></div></div>';
-      }).join('');
+      var html = list.map(function (p) { return postCard(p, !!(me && (me === p.author || me === cur.id))); }).join('');
       if (!list.length && !append) html = '<div class="pf-pg-empty">' + esc(T('مفيش بوستات لسه.', 'No posts yet.')) + '</div>';
       if (append) box.insertAdjacentHTML('beforeend', html); else box.innerHTML = html;
-      Array.prototype.forEach.call(box.querySelectorAll('[data-del]'), function (b) {
-        b.onclick = function () {
-          var pid = +b.getAttribute('data-del');
-          ask(T('تحذف البوست ده؟', 'Delete this post?'), T('احذف', 'Delete'), function () {
-            api('/wall/delete', { method: 'POST', body: { id: pid } }).then(function () { loadWall(true); });
-          });
-        };
-      });
-      Array.prototype.forEach.call(box.querySelectorAll('[data-react]'), function (b) {
-        b.onclick = function (e) {
-          e.stopPropagation();
-          openRxPick(b);
-        };
-      });
-      Array.prototype.forEach.call(box.querySelectorAll('[data-who]'), function (c) {
-        c.onclick = function () { showReactors(+c.getAttribute('data-who')); };
-      });
-      Array.prototype.forEach.call(box.querySelectorAll('[data-cmt]'), function (b) {
-        b.onclick = function (e) {
-          e.stopPropagation();
-          var pid = +b.getAttribute('data-cmt');
-          var host = q('#pf-cm-' + pid);
-          if (!host) return;
-          if (host.getAttribute('data-open') === '1') { host.innerHTML = ''; host.removeAttribute('data-open'); return; }
-          host.setAttribute('data-open', '1');
-          loadComments(pid, host);
-        };
-      });
+      bindPosts(box, function () { loadWall(true); });
       if (!wallDone && list.length) {
         var more = document.createElement('button');
         more.className = 'pf-pg-more'; more.textContent = T('شوف بوستات أقدم', 'Older posts');
@@ -1015,137 +1214,6 @@
         box.appendChild(more);
       }
     }
-    function rxIcon(kind) { return RX_SVG[kind] || RX_SVG.like; }
-    function rxSummary(rx) {
-      rx = rx || {};
-      var order = ['love', 'like', 'haha', 'wow', 'sad', 'angry'], out = '';
-      order.forEach(function (k) { if (rx[k]) out += '<span class="pf-rxs">' + rxIcon(k) + '<b>' + rx[k] + '</b></span>'; });
-      return out;
-    }
-    function openRxPick(btn) {
-      var pid = +btn.getAttribute('data-react');
-      var post = btn.closest('.pf-pg-post');
-      if (!post) return;
-      var old = post.querySelector('.pf-rx-pick');
-      if (old) { old.remove(); return; }
-      var bar = document.createElement('div');
-      bar.className = 'pf-rx-pick';
-      bar.innerHTML = ['like', 'love', 'haha', 'wow', 'sad', 'angry'].map(function (k) {
-        return '<button data-k="' + k + '" title="' + esc(RX_TXT[k]) + '">' + rxIcon(k) + '</button>';
-      }).join('');
-      post.appendChild(bar);
-      Array.prototype.forEach.call(bar.querySelectorAll('[data-k]'), function (b) {
-        b.onclick = function (e) {
-          e.stopPropagation();
-          var kind = b.getAttribute('data-k');
-          bar.remove();
-          api('/wall/react', { method: 'POST', body: { id: pid, kind: kind } }).then(function (r) {
-            if (!r || !r.ok) return;
-            btn.classList.toggle('on', !!r.mine);
-            btn.innerHTML = rxIcon(r.mine || 'like') + '<span>' + esc(RX_TXT[r.mine || 'like']) + '</span>';
-            var sum = post.querySelector('.pf-pg-sum');
-            if (sum) sum.innerHTML = rxSummary(r.rx);
-            var c = post.querySelector('.pf-like-n');
-            if (c) c.textContent = r.likes ? String(r.likes) : T('أول واحد', 'Be the first');
-          }).catch(function () {});
-        };
-      });
-      setTimeout(function () {
-        document.addEventListener('click', function off(ev) {
-          if (!post.contains(ev.target)) { bar.remove(); document.removeEventListener('click', off); }
-        });
-      }, 10);
-    }
-    function showReactors(pid) {
-      api('/wall/reacts?id=' + pid).then(function (r) {
-        var items = (r && r.items) || [];
-        var o2 = overlay('<div class="pf-likers"><b>' + esc(T('الناس اللي تفاعلت', 'Reactions')) + '</b>'
-          + (items.length ? items.map(function (u) {
-            return '<div class="pf-pg-frrow" data-pick="' + u.id + '">' + av(u.picture, u.name, 30) + '<b>' + esc(u.name) + rkSm(u.rank) + '</b>' + rxIcon(u.kind) + '</div>';
-          }).join('') : '<div class="pf-pg-empty">' + esc(T('مفيش تفاعلات لسه.', 'No reactions yet.')) + '</div>') + '</div>');
-        Array.prototype.forEach.call(o2.querySelectorAll('[data-pick]'), function (row) {
-          row.onclick = function () { o2.remove(); openProfile(+row.getAttribute('data-pick')); };
-        });
-      }).catch(function () {});
-    }
-    function cmtRow(c) {
-      var del = c.canDel ? '<button class="pf-cm-del" data-cdel="' + c.id + '">' + esc(T('حذف', 'Delete')) + '</button>' : '';
-      var total = 0, my = '';
-      for (var k in (c.rx || {})) total += c.rx[k];
-      if (c.mine) my = ' on';
-      return '<div class="pf-cm" data-cid="' + c.id + '">' + av(c.picture, c.name, 28)
-        + '<div class="pf-cm-b"><div class="pf-cm-h"><b>' + esc(c.name) + rkSm(c.rank) + '</b><i>' + esc(ago(c.created_at)) + '</i>' + del + '</div>'
-        + '<div class="pf-cm-t">' + esc(c.body) + '</div></div>'
-        + '<button class="pf-cm-like' + my + '" data-creact="' + c.id + '" title="' + esc(T('لايك', 'Like')) + '">' + rxIcon('love') + (total ? '<b>' + total + '</b>' : '') + '</button></div>';
-    }
-    function ago(iso) {
-      try {
-        var t = new Date(iso.indexOf('Z') > -1 || iso.indexOf('+') > -1 ? iso : iso + 'Z').getTime();
-        var d = Math.max(0, Math.round((Date.now() - t) / 1000));
-        if (d < 60) return T('دلوقتي', 'now');
-        if (d < 3600) return Math.round(d / 60) + T(' د', 'm');
-        if (d < 86400) return Math.round(d / 3600) + T(' س', 'h');
-        return Math.round(d / 86400) + T(' ي', 'd');
-      } catch (e) { return ''; }
-    }
-    function loadComments(pid, host) {
-      host.innerHTML = '<div class="pf-pg-empty">…</div>';
-      api('/wall/comments?id=' + pid).then(function (r) {
-        if (!r || !r.ok) { host.innerHTML = ''; return; }
-        var items = (r.items || []).slice().reverse();
-        host.innerHTML = '<div class="pf-cm-list">' + items.map(cmtRow).join('') + '</div>'
-          + '<div class="pf-cm-new"><input maxlength="400" placeholder="' + esc(T('اكتب تعليق…', 'Write a comment…')) + '" data-cin="' + pid + '">'
-          + '<button data-csend="' + pid + '">' + esc(T('انشر', 'Send')) + '</button></div>';
-        bindComments(host);
-      }).catch(function () { host.innerHTML = ''; });
-    }
-    function bindComments(host) {
-      Array.prototype.forEach.call(host.querySelectorAll('[data-csend]'), function (b) {
-        b.onclick = function () { sendComment(+b.getAttribute('data-csend'), host); };
-      });
-      Array.prototype.forEach.call(host.querySelectorAll('[data-cin]'), function (inp) {
-        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendComment(+inp.getAttribute('data-cin'), host); } });
-      });
-      Array.prototype.forEach.call(host.querySelectorAll('[data-cdel]'), function (b) {
-        b.onclick = function () {
-          var cid = +b.getAttribute('data-cdel');
-          ask(T('تحذف التعليق ده؟', 'Delete this comment?'), T('احذف', 'Delete'), function () {
-            api('/wall/comment/del', { method: 'POST', body: { id: cid } }).then(function () { refreshCmt(host); });
-          });
-        };
-      });
-      Array.prototype.forEach.call(host.querySelectorAll('[data-creact]'), function (b) {
-        b.onclick = function () {
-          var cid = +b.getAttribute('data-creact');
-          api('/wall/comment/react', { method: 'POST', body: { id: cid, kind: 'love' } }).then(function (r) {
-            if (!r || !r.ok) return;
-            var t = 0;
-            for (var k in (r.rx || {})) t += r.rx[k];
-            b.classList.toggle('on', !!r.mine);
-            b.innerHTML = rxIcon('love') + (t ? '<b>' + t + '</b>' : '');
-          }).catch(function () {});
-        };
-      });
-    }
-    function refreshCmt(host) {
-      var pid = host.getAttribute('data-pid');
-      if (pid) loadComments(+pid, host);
-    }
-    function sendComment(pid, host) {
-      var inp = host.querySelector('[data-cin]');
-      if (!inp) return;
-      var v = (inp.value || '').trim();
-      if (!v) return;
-      inp.value = '';
-      api('/wall/comment', { method: 'POST', body: { id: pid, body: v } }).then(function (r) {
-        if (!r || !r.ok) { inp.value = v; return; }
-        host.setAttribute('data-pid', pid);
-        loadComments(pid, host);
-        var tog = document.querySelector('[data-cmt="' + pid + '"] span');
-        if (tog) { var n = (parseInt(tog.textContent.replace(/\D/g, ''), 10) || 0) + 1; tog.textContent = T('تعليق', 'Comment') + ' ' + n; }
-      }).catch(function () { inp.value = v; });
-    }
-
     function postWhen(iso) {
       try {
         var d = new Date(iso.indexOf('Z') > -1 ? iso : iso + 'Z');
