@@ -3582,13 +3582,16 @@ async function handleFriends(request, env, origin, url) {
       (adj[x.b] = adj[x.b] || []).push(x.a);
     }
     const mineSet = new Set(adj[uid] || []);
-    const pics = {};
-    for (const u of ((r && r.results) || [])) pics[u.id] = u.picture || '';
+    const pics = {}, names = {};
+    const allU = await env.DB.prepare('SELECT id, name, picture FROM users').all();
+    for (const u of ((allU && allU.results) || [])) { pics[u.id] = u.picture || ''; names[u.id] = u.name || ''; }
     const items = demoBalance(pool, 10).map((u) => {
       const theirs = adj[u.id] || [];
       const mutual = theirs.filter((id) => mineSet.has(id));
       return { id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, verified: !!u.owner,
-        mutual: mutual.length, mutualPics: mutual.slice(0, 3).map((id) => pics[id] || '') };
+        mutual: mutual.length,
+        mutualPics: mutual.slice(0, 3).map((id) => pics[id] || ''),
+        mutualNames: mutual.slice(0, 3).map((id) => names[id] || '') };
     });
     return socOut({ ok: true, items }, origin);
   }
@@ -3722,8 +3725,9 @@ export default {
     }
     if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
     if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);
-    if ((url.pathname === '/friends' || url.pathname === '/friends/search' || url.pathname === '/friends/suggest' || url.pathname === '/profile' || url.pathname === '/profile/friends' || url.pathname === '/wall') && request.method === 'GET') return handleFriends(request, env, origin, url);
-    if ((url.pathname === '/friends/request' || url.pathname === '/friends/respond' || url.pathname === '/friends/remove' || url.pathname === '/wall' || url.pathname === '/wall/delete' || url.pathname === '/me/rr') && request.method === 'POST') return handleFriends(request, env, origin, url);
+    // كل مسارات الأصدقاء/الحوائط/الفيد بتمشي على نفس الهاندلر (بايPrefix عشان أي راوت جديد ميتنسيش)
+    if (url.pathname === '/feed' || url.pathname.indexOf('/wall') === 0 || url.pathname.indexOf('/profile') === 0 || url.pathname.indexOf('/friends') === 0) return handleFriends(request, env, origin, url);
+    if (url.pathname === '/me/rr' && request.method === 'POST') return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat' && (request.method === 'GET' || request.method === 'POST')) return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat/status') return handleStatus(env, origin);
     if (url.pathname === '/exam/start' && (request.method === 'POST' || request.method === 'GET')) return handleExamStart(request, env, origin);

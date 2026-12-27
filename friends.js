@@ -27,8 +27,14 @@
     return (Math.abs(m) >= 100 ? String(Math.round(m)) : m.toFixed(1).replace(/\.0$/, '')) + 'M';
   }
   function initial(name) {
-    var w = String(name || '').trim().split(/\s+/)[0] || '';
-    return w.slice(0, 1);
+    var t = String(name || '')
+      .replace(/[\u200b-\u200f\u061c\u064b-\u0652\u0670\u0640]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!t) return '?';
+    var w = t.split(' ')[0] || t;
+    var ch = Array.from(w)[0] || '';
+    return ch;
   }
   function av(pic, name, size) {
     var s = 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 ' + size + 'px;background:#22304d';
@@ -175,7 +181,7 @@
     + '.pf-vf{width:14px;height:14px;flex:0 0 14px;fill:#3d8bff}'
     + '.pf-sug-mut{font-size:11.5px;color:#93a3c2;display:flex;align-items:center;gap:6px;min-height:22px;justify-content:center;text-align:center}'
     + '.pf-sug-mps{display:inline-flex;align-items:center}'
-    + '.pf-sug-mp{width:20px;height:20px;border-radius:50%;object-fit:cover;border:2px solid #17223a;background:#2a3a5c}'
+    + '.pf-sug-mp{width:20px;height:20px;border-radius:50%;object-fit:cover;border:2px solid #17223a;background:#2a3a5c;color:#c3cee4;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1}'
     + '.pf-sug-mp1{margin-inline-start:-8px}.pf-sug-mp2{margin-inline-start:-8px}'
     + '.pf-sug-add{width:100%;border:0;border-radius:11px;padding:10px;font-family:inherit;font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(180deg,#8B5CF6,#4B2DE0);cursor:pointer;margin-top:2px}'
     + '.pf-sug-x{position:absolute;inset-inline-end:10px;top:10px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(9,14,24,.55);color:#c9d5ea;font-size:14px;line-height:1;cursor:pointer;z-index:2}'
@@ -543,8 +549,9 @@
         + '<div class="pf-sug-row">' + items.map(function (u) {
           S.people[u.id] = u;
           var mp = (u.mutualPics || []).slice(0, 3).map(function (p, i) {
-            return p ? '<img src="' + esc(p) + '" alt="" referrerpolicy="no-referrer" class="pf-sug-mp pf-sug-mp' + i + '">'
-              : '<span class="pf-sug-mp pf-sug-mp' + i + '"></span>';
+            var nm = (u.mutualNames || [])[i] || '';
+            return p ? '<img src="' + esc(p) + '" alt="" referrerpolicy="no-referrer" class="pf-sug-mp pf-sug-mp' + i + '" onerror="this.style.display=\'none\'">'
+              : '<span class="pf-sug-mp pf-sug-mp' + i + '">' + esc(initial(nm)) + '</span>';
           }).join('');
           return '<div class="pf-sug"><button class="pf-sug-x" data-x="' + u.id + '" aria-label="' + esc(T('إخفاء', 'Hide')) + '">×</button>'
             + '<div class="pf-sug-av" data-pick="' + u.id + '">' + av(u.picture, u.name, 96) + '</div>'
