@@ -247,10 +247,10 @@
     + '.rx-like{fill:#3b82f6}.rx-love{fill:#ff4d6d}.rx-haha{fill:#f7c948}.rx-wow{fill:#f7c948}.rx-sad{fill:#7fb3ff}.rx-angry{fill:#ef4444}'
     + '.rx-haha circle,.rx-wow circle,.rx-sad circle,.rx-angry circle{fill:#f7c948}'
     + '.rx-wow circle,.rx-sad circle,.rx-angry circle{fill:#f7c948}'
-    + '.pf-rx-pick{position:absolute;inset-inline-start:8px;bottom:52px;display:flex;gap:4px;background:#101a2c;border:1px solid #24334f;border-radius:999px;padding:5px 7px;box-shadow:0 10px 24px rgba(0,0,0,.45);z-index:5}'
-    + '.pf-rx-pick button{background:none;border:0;padding:2px;cursor:pointer;line-height:0}'
+    + '.pf-rx-pick{position:fixed;display:flex;gap:6px;background:#101a2c;border:1px solid #2b3b5c;border-radius:999px;padding:7px 9px;box-shadow:0 14px 30px rgba(0,0,0,.5);z-index:9998}'
+    + '.pf-rx-pick button{background:none;border:0;padding:1px;cursor:pointer;line-height:0;transition:transform .12s}'
     + '.pf-rx-pick button:hover{transform:scale(1.18)}'
-    + '.pf-rx-pick .pf-rxi{width:24px;height:24px}'
+    + '.pf-rx-pick .pf-rxi{width:26px;height:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}'
     + '.pf-cmt-tog{display:inline-flex;align-items:center;gap:6px;border:1px solid #2a3a5c;background:#16203a;color:#a9b8d4;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}'
     + '.pf-cmt-ic{width:14px;height:14px;fill:currentColor}'
     + '.pf-pg-cm{margin-top:8px}'
@@ -303,6 +303,7 @@
 
 
   function style() {
+    try { rxDefs(); } catch (e) {}
     if (document.getElementById('pf-fr-css')) return;
     var s = document.createElement('style'); s.id = 'pf-fr-css'; s.textContent = css; document.head.appendChild(s);
   }
@@ -1003,15 +1004,26 @@
     wow: T('تعجب', 'Wow'), sad: T('حزن', 'Sad'), angry: T('غضب', 'Angry')
   };
   var RX_SVG = {
-    like: '<svg class="pf-rxi rx-like" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10.5h3.4V21H2zM7.2 21V10.3l4.3-7.6c.4-.7 1.3-1 2-.6.6.3.9.9.8 1.6l-.7 5.1h5.2c1.3 0 2.2 1.2 1.9 2.4l-1.6 7.2c-.2 1-1.1 1.6-2.1 1.6z"/></svg>',
-    love: '<svg class="pf-rxi rx-love" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6 4.4 13a4.7 4.7 0 0 1 6.6-6.7l1 1 1-1A4.7 4.7 0 0 1 19.6 13z"/></svg>',
-    haha: '<svg class="pf-rxi rx-haha" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path class="eye" d="M7.6 9.4l2.8.5M16.4 9.4l-2.8.5"/><path class="mouth" d="M7.4 13.6c1.2 3.1 3 4.6 4.6 4.6s3.4-1.5 4.6-4.6c-3 .8-6.2.8-9.2 0z"/></svg>',
-    wow: '<svg class="pf-rxi rx-wow" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><circle class="eye-d" cx="9" cy="9.6" r="1.15"/><circle class="eye-d" cx="15" cy="9.6" r="1.15"/><ellipse class="mouth" cx="12" cy="15.2" rx="2.4" ry="2.9"/></svg>',
-    sad: '<svg class="pf-rxi rx-sad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><circle class="eye-d" cx="9" cy="9.8" r="1.1"/><circle class="eye-d" cx="15" cy="9.8" r="1.1"/><path class="mouth" d="M8 16.4c1-1.6 2.4-2.4 4-2.4s3 .8 4 2.4"/></svg>',
-    angry: '<svg class="pf-rxi rx-angry" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path class="brow" d="M6.8 8.6l3.4 1.4M17.2 8.6l-3.4 1.4"/><circle class="eye-d" cx="9" cy="11.4" r="1.05"/><circle class="eye-d" cx="15" cy="11.4" r="1.05"/><path class="mouth" d="M8.4 17c1-1.2 2.2-1.8 3.6-1.8s2.6.6 3.6 1.8"/></svg>'
+    like: '<svg class="pf-rxi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="url(#pfg-like)"/><path d="M7.6 10.6h2.2V18H7.6zM10.9 18V10.2l2.9-5.1c.3-.5.9-.7 1.4-.4.4.2.6.6.5 1.1l-.5 3.4h3.4c.9 0 1.5.8 1.3 1.6l-1 4.9c-.2.7-.8 1.1-1.5 1.1z" fill="#fff"/><circle cx="12" cy="12" r="11" fill="none" stroke="#1a4fb0" stroke-width="1"/></svg>',
+    love: '<svg class="pf-rxi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="url(#pfg-love)"/><path d="M12 18.6 6.2 13a3.7 3.7 0 0 1 5.2-5.3l.6.6.6-.6A3.7 3.7 0 0 1 17.8 13z" fill="#fff"/><path d="M8.6 9.1c.5-.8 1.4-1.2 2.2-1.1-.9.4-1.6 1-2 1.8z" fill="#fff" opacity=".55"/></svg>',
+    haha: '<svg class="pf-rxi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="url(#pfg-haha)"/><circle cx="8.7" cy="9.4" r="1.5" fill="#3a2600"/><circle cx="15.3" cy="9.4" r="1.5" fill="#3a2600"/><path d="M7.6 13.1c.9 3.2 2.7 4.9 4.4 4.9s3.5-1.7 4.4-4.9c-2.9.7-5.9.7-8.8 0z" fill="#3a2600"/><path d="M9.4 16.4c.7.9 1.6 1.4 2.6 1.4s1.9-.5 2.6-1.4c-1.7.4-3.5.4-5.2 0z" fill="#ff7a7a"/><path d="M16.9 12.4c1.3.4 1.8 1.5 1.4 2.6-.3.9-1.3 1.4-2.3 1.1z" fill="#5ec8ff"/></svg>',
+    wow: '<svg class="pf-rxi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="url(#pfg-haha)"/><circle cx="8.8" cy="9.6" r="1.5" fill="#3a2600"/><circle cx="15.2" cy="9.6" r="1.5" fill="#3a2600"/><ellipse cx="12" cy="15.4" rx="2.6" ry="3.2" fill="#3a2600"/></svg>',
+    sad: '<svg class="pf-rxi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="url(#pfg-like)"/><circle cx="8.8" cy="9.8" r="1.4" fill="#fff"/><circle cx="15.2" cy="9.8" r="1.4" fill="#fff"/><path d="M7.8 16.6c1.1-1.7 2.5-2.5 4.2-2.5s3.1.8 4.2 2.5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M15.6 12.6c.7 1 .9 1.8.5 2.4-.4.6-1.2.6-1.7.1z" fill="#8fd0ff"/></svg>',
+    angry: '<svg class="pf-rxi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="url(#pfg-angry)"/><path d="M6.6 8.3l3.2 1.3M17.4 8.3l-3.2 1.3" stroke="#4a0b0b" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="8.9" cy="11.3" r="1.35" fill="#4a0b0b"/><circle cx="15.1" cy="11.3" r="1.35" fill="#4a0b0b"/><path d="M8.3 17.1c1-1.2 2.2-1.8 3.7-1.8s2.7.6 3.7 1.8" fill="none" stroke="#4a0b0b" stroke-width="1.7" stroke-linecap="round"/></svg>'
   };
-  var ICON_SND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z"/><path class="wv" d="M15.4 8.6a4.6 4.6 0 0 1 0 6.8M17.8 6.2a7.9 7.9 0 0 1 0 11.6"/></svg>';
-  var ICON_SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z"/><path class="wv" d="M15.6 9.6l5 4.8M20.6 9.6l-5 4.8"/></svg>';
+  function rxDefs() {
+    if (document.getElementById('pf-rx-defs')) return;
+    var d = document.createElement('div');
+    d.id = 'pf-rx-defs';
+    d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg"><defs>'
+      + '<linearGradient id="pfg-like" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9ff"/><stop offset="1" stop-color="#1c63d4"/></linearGradient>'
+      + '<linearGradient id="pfg-love" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7b93"/><stop offset="1" stop-color="#e01b3c"/></linearGradient>'
+      + '<linearGradient id="pfg-haha" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd766"/><stop offset="1" stop-color="#efa81a"/></linearGradient>'
+      + '<linearGradient id="pfg-angry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a72"/><stop offset="1" stop-color="#cf2c1c"/></linearGradient>'
+      + '</defs></svg>';
+    document.body.appendChild(d);
+  }
   var ICON_CMT = '<svg class="pf-cmt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.6L4 21.4V6a2 2 0 0 1 2-2z"/></svg>';
   function rxIcon(kind) { return RX_SVG[kind] || RX_SVG.like; }
   function rxSummary(rx) {
@@ -1021,38 +1033,82 @@
     return out;
   }
   function openRxPick(btn) {
+    rxDefs();
     var pid = +btn.getAttribute('data-react');
     var post = btn.closest('.pf-pg-post');
     if (!post) return;
-    var old = post.querySelector('.pf-rx-pick');
+    var old = document.querySelector('.pf-rx-pick');
     if (old) { old.remove(); return; }
     var bar = document.createElement('div');
     bar.className = 'pf-rx-pick';
     bar.innerHTML = ['like', 'love', 'haha', 'wow', 'sad', 'angry'].map(function (k) {
-      return '<button data-k="' + k + '" title="' + esc(RX_TXT[k]) + '">' + rxIcon(k) + '</button>';
+      return '<button data-k="' + k + '" aria-label="' + esc(RX_TXT[k]) + '">' + rxIcon(k) + '</button>';
     }).join('');
-    post.appendChild(bar);
+    document.body.appendChild(bar);
+    var r = btn.getBoundingClientRect();
+    var bw = bar.getBoundingClientRect().width || 216;
+    var left = Math.min(Math.max(8, r.left - bw / 2 + r.width / 2), window.innerWidth - bw - 8);
+    var top = r.top - 46;
+    if (top < 8) top = r.bottom + 8;
+    bar.style.left = Math.round(left) + 'px';
+    bar.style.top = Math.round(top) + 'px';
+    var close = function (ev) {
+      if (ev && bar.contains(ev.target)) return;
+      bar.remove();
+      document.removeEventListener('click', close, true);
+      window.removeEventListener('scroll', close, true);
+    };
+    setTimeout(function () {
+      document.addEventListener('click', close, true);
+      window.addEventListener('scroll', close, true);
+    }, 0);
     Array.prototype.forEach.call(bar.querySelectorAll('[data-k]'), function (b) {
       b.onclick = function (e) {
         e.stopPropagation();
         var kind = b.getAttribute('data-k');
-        bar.remove();
-        api('/wall/react', { method: 'POST', body: { id: pid, kind: kind } }).then(function (r) {
-          if (!r || !r.ok) return;
-          btn.classList.toggle('on', !!r.mine);
-          btn.innerHTML = rxIcon(r.mine || 'like') + '<span>' + esc(RX_TXT[r.mine || 'like']) + '</span>';
-          var sum = post.querySelector('.pf-pg-sum');
-          if (sum) sum.innerHTML = rxSummary(r.rx);
-          var c = post.querySelector('.pf-like-n');
-          if (c) c.textContent = r.likes ? String(r.likes) : T('أول واحد', 'Be the first');
+        var wasMine = btn.getAttribute('data-mine') || '';
+        // optimistic: يظهر فورًا قبل رد السيرفر
+        var sum = post.querySelector('.pf-pg-sum');
+        var cnt = post.querySelector('.pf-like-n');
+        btn.classList.add('on');
+        btn.setAttribute('data-mine', kind);
+        btn.innerHTML = rxIcon(kind) + '<span>' + esc(RX_TXT[kind]) + '</span>';
+        if (sum) sum.innerHTML = rxSummary(optRx(post, wasMine, kind));
+        if (cnt) cnt.textContent = String(optCount(post, wasMine, kind));
+        close();
+        api('/wall/react', { method: 'POST', body: { id: pid, kind: kind } }).then(function (r2) {
+          if (!r2 || !r2.ok) {
+            btn.classList.toggle('on', !!wasMine);
+            btn.setAttribute('data-mine', wasMine);
+            btn.innerHTML = rxIcon(wasMine || 'like') + '<span>' + esc(RX_TXT[wasMine || 'like']) + '</span>';
+            if (sum) sum.innerHTML = rxSummary(JSON.parse(post.getAttribute('data-rx') || '{}'));
+            if (cnt) cnt.textContent = post.getAttribute('data-count') || T('أول واحد', 'Be the first');
+            return;
+          }
+          btn.setAttribute('data-mine', r2.mine || '');
+          btn.classList.toggle('on', !!r2.mine);
+          btn.innerHTML = rxIcon(r2.mine || 'like') + '<span>' + esc(RX_TXT[r2.mine || 'like']) + '</span>';
+          if (sum) sum.innerHTML = rxSummary(r2.rx);
+          if (cnt) cnt.textContent = r2.likes ? String(r2.likes) : T('أول واحد', 'Be the first');
+          post.setAttribute('data-rx', JSON.stringify(r2.rx || {}));
+          post.setAttribute('data-count', r2.likes ? String(r2.likes) : '');
         }).catch(function () {});
       };
     });
-    setTimeout(function () {
-      document.addEventListener('click', function off(ev) {
-        if (!post.contains(ev.target)) { bar.remove(); document.removeEventListener('click', off); }
-      });
-    }, 10);
+  }
+  function optRx(post, was, kind) {
+    var cur = {};
+    try { cur = JSON.parse(post.getAttribute('data-rx') || '{}'); } catch (e) {}
+    if (was) cur[was] = Math.max(0, (cur[was] || 1) - 1);
+    cur[kind] = (cur[kind] || 0) + 1;
+    post.setAttribute('data-rx', JSON.stringify(cur));
+    return cur;
+  }
+  function optCount(post, was, kind) {
+    var n = parseInt(post.getAttribute('data-count') || '0', 10) || 0;
+    n = was ? n : n + 1;
+    post.setAttribute('data-count', String(n));
+    return n;
   }
   function showReactors(pid) {
     api('/wall/reacts?id=' + pid).then(function (r) {
@@ -1149,7 +1205,7 @@
 
   function postCard(p, canDel) {
     var del = canDel ? '<button class="pf-pg-del" data-del="' + p.id + '">' + esc(T('حذف', 'Delete')) + '</button>' : '';
-    return '<div class="pf-pg-post" data-post="' + p.id + '"><div class="pf-pg-ph">'
+    return '<div class="pf-pg-post" data-post="' + p.id + '" data-rx="' + esc(JSON.stringify(p.rx || {})) + '" data-count="' + (p.likes || 0) + '"><div class="pf-pg-ph">'
       + av(p.picture, p.name, 32)
       + '<b>' + esc(p.name || '') + rkSm(p.rank) + '</b>'
       + '<span><bdi dir="ltr">' + esc(postWhenAny(p.created_at)) + '</bdi></span>' + del + '</div>'
