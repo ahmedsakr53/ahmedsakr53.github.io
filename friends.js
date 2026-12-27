@@ -62,6 +62,28 @@
     + '@media(min-width:900px){.pf-fr{max-width:1040px;height:88vh;max-height:860px}}'
     + '.pf-fr-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #22304d}'
     + '.pf-fr-h b{font-size:15px;flex:1}'
+    + '.pf-fr-bell{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 36px;padding:0}'
+    + '.pf-fr-bell svg{width:19px;height:19px;fill:#fff}'
+    + '.pf-fr-belln{position:absolute;top:-4px;inset-inline-end:-4px;min-width:17px;height:17px;border-radius:999px;background:#e11d48;color:#fff;font-size:10.5px;font-weight:800;font-style:normal;display:none;align-items:center;justify-content:center;padding:0 4px;border:1.5px solid #4B2DE0}'
+    + '.pf-notif{position:fixed;inset-inline-end:10px;top:10vh;width:min(360px,94vw);max-height:74vh;overflow-y:auto;background:#101a2c;border:1px solid #24334f;border-radius:16px;z-index:9700;box-shadow:0 18px 44px rgba(0,0,0,.5)}'
+    + '.pf-notif-h{position:sticky;top:0;background:#101a2c;display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid #1e2b45}'
+    + '.pf-notif-h b{flex:1;font-size:14px;color:#e8eefc}'
+    + '.pf-notif-all{border:1px solid #2a3a5c;background:#16203a;color:#b9c8e4;border-radius:999px;padding:6px 10px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}'
+    + '.pf-notif-x{border:0;background:none;color:#93a3c2;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}'
+    + '.pf-notif-row{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;cursor:pointer;border-bottom:1px solid rgba(34,48,77,.55)}'
+    + '.pf-notif-row:hover{background:rgba(62,166,255,.07)}'
+    + '.pf-notif-row.un{background:rgba(139,92,246,.10)}'
+    + '.pf-notif-t{flex:1;min-width:0;font-size:12.5px;color:#dbe6f7;line-height:1.5}'
+    + '.pf-notif-t b{color:#fff;font-weight:800}'
+    + '.pf-notif-w{display:block;font-size:10.5px;color:#8fa0c0;margin-top:2px}'
+    + '.pf-notif-bd{display:block;font-size:11.5px;color:#9fb0d0;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.pf-notif-dot{width:8px;height:8px;border-radius:50%;background:#8B5CF6;flex:0 0 8px;margin-top:6px}'
+    + '.pf-notif-empty{font-size:12.5px;color:#8fa0c0;text-align:center;padding:22px 10px}'
+    + 'html[data-theme="light"] .pf-notif{background:#fff;border-color:#E4E0FB}'
+    + 'html[data-theme="light"] .pf-notif-h{background:#fff;border-color:#eee}'
+    + 'html[data-theme="light"] .pf-notif-h b{color:#1B1440}'
+    + 'html[data-theme="light"] .pf-notif-t{color:#1B1440}'
+    + 'html[data-theme="light"] .pf-notif-t b{color:#1B1440}'
     + '.pf-fr-x{border:0;background:#1b2740;color:#e8eefc;border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}'
     + '.pf-fr-tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid #22304d}'
     + '.pf-fr-tab{flex:1;border:1px solid #22304d;background:#131d33;color:#a7b4d0;border-radius:999px;padding:7px 8px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;position:relative}'
@@ -353,16 +375,100 @@
   }
 
   /* ---------- overlay ---------- */
+  var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a6.4 6.4 0 0 0-6.4 6.4v3.1L4 14.7a1.1 1.1 0 0 0 1 1.6h14a1.1 1.1 0 0 0 1-1.6l-1.6-2.6V9A6.4 6.4 0 0 0 12 2.6zm0 18.8a2.7 2.7 0 0 0 2.6-2.1H9.4A2.7 2.7 0 0 0 12 21.4z"/></svg>';
+  function notifBadge(n) {
+    var b = document.getElementById('pf-fr-belln');
+    if (!b) return;
+    if (n > 0) { b.textContent = n > 99 ? '99+' : String(n); b.style.display = 'inline-flex'; }
+    else b.style.display = 'none';
+  }
+  function notifLoad() {
+    if (!token()) return;
+    api('/notifs').then(function (r) {
+      if (!r || !r.ok) return;
+      S.notifs = r.items || [];
+      notifBadge(r.unread || 0);
+      var open = document.getElementById('pf-notif');
+      if (open) paintNotifs(S.notifs);
+    }).catch(function () {});
+  }
+  function notifText(it) {
+    var k = it.kind;
+    if (k === 'react') return T('تفاعل مع بوستك', 'reacted to your post');
+    if (k === 'comment') return T('علّق على بوستك', 'commented on your post');
+    if (k === 'reply') return T('رد على تعليقك', 'replied to your comment');
+    if (k === 'friend_req') return T('بعتلك طلب صداقة', 'sent you a friend request');
+    if (k === 'friend_acc') return T('قبل طلب الصداقة', 'accepted your friend request');
+    if (k === 'follow') return T('بدأ يتابعك', 'started following you');
+    return T('أهلاً بيك في عالم صقر — دي أول إشعاراتك.', 'Welcome to Sakr World — these are your first notifications.');
+  }
+  function notifGo(it) {
+    api('/notifs/read', { method: 'POST', body: { id: it.id } }).then(function () { notifLoad(); }).catch(function () {});
+    closeNotifs();
+    if (it.kind === 'friend_req') { S.tab = 'req'; render(); load(); return; }
+    if (it.kind === 'react' || it.kind === 'comment' || it.kind === 'reply') {
+      S.tab = 'feed'; render(); loadFeed(true);
+      setTimeout(function () {
+        var post = document.querySelector('#pf-feed-list [data-post="' + it.post + '"]');
+        if (post && post.scrollIntoView) post.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 900);
+      return;
+    }
+    if (it.actor) openProfile(it.actor);
+  }
+  function paintNotifs(items) {
+    var box = document.getElementById('pf-notif-list');
+    if (!box) return;
+    if (!items || !items.length) { box.innerHTML = '<div class="pf-notif-empty">' + esc(T('مفيش إشعارات لسه.', 'No notifications yet.')) + '</div>'; return; }
+    box.innerHTML = items.map(function (it) {
+      var who = it.kind === 'sys' ? esc(T('عالم صقر', 'Sakr World')) : esc(it.name || '');
+      return '<div class="pf-notif-row' + (it.read ? '' : ' un') + '" data-nid="' + it.id + '">'
+        + (it.kind === 'sys' ? '<span class="pf-notif-dot" style="background:#0e8a9e"></span>' : av(it.picture, it.name, 34))
+        + '<div class="pf-notif-t"><b>' + who + '</b> ' + esc(notifText(it))
+        + (it.body && it.kind !== 'sys' ? '<span class="pf-notif-bd">' + esc(it.body) + '</span>' : '')
+        + '<span class="pf-notif-w"><bdi dir="ltr">' + esc(ago(it.created_at)) + '</bdi></span></div>'
+        + (it.read ? '' : '<span class="pf-notif-dot"></span>') + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-nid]'), function (row) {
+      row.onclick = function () {
+        var id = +row.getAttribute('data-nid');
+        var it = (S.notifs || []).filter(function (x) { return x.id === id; })[0];
+        if (it) notifGo(it);
+      };
+    });
+  }
+  function closeNotifs() { var n = document.getElementById('pf-notif'); if (n) n.remove(); }
+  function openNotifs() {
+    closeNotifs();
+    var w = document.createElement('div');
+    w.id = 'pf-notif';
+    w.className = 'pf-notif';
+    w.innerHTML = '<div class="pf-notif-h"><b>' + esc(T('الإشعارات', 'Notifications')) + '</b>'
+      + '<button class="pf-notif-all" id="pf-notif-all">' + esc(T('تحديد الكل كمقروء', 'Mark all read')) + '</button>'
+      + '<button class="pf-notif-x" id="pf-notif-x" aria-label="' + esc(T('إغلاق', 'Close')) + '">×</button></div>'
+      + '<div id="pf-notif-list"></div>';
+    document.body.appendChild(w);
+    paintNotifs(S.notifs || []);
+    w.querySelector('#pf-notif-x').onclick = closeNotifs;
+    w.querySelector('#pf-notif-all').onclick = function () {
+      api('/notifs/read', { method: 'POST', body: { all: true } }).then(function () { notifLoad(); }).catch(function () {});
+    };
+    notifLoad();
+  }
+
   function build() {
     if (S.el) return S.el;
     var ov = document.createElement('div');
     ov.className = 'pf-fr-ov';
     ov.innerHTML = '<div class="pf-fr"><div class="pf-fr-h"><b>' + esc(T('الأصدقاء', 'Friends')) + '</b>'
+      + '<button class="pf-fr-bell" id="pf-fr-bell" aria-label="' + esc(T('الإشعارات', 'Notifications')) + '">' + BELL + '<i class="pf-fr-belln" id="pf-fr-belln"></i></button>'
       + '<button class="pf-fr-x" id="pf-fr-close">' + esc(T('إغلاق', 'Close')) + '</button></div>'
       + '<div class="pf-fr-tabs" id="pf-fr-tabs"></div><div class="pf-fr-body" id="pf-fr-body"></div></div>';
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     document.body.appendChild(ov);
     ov.querySelector('#pf-fr-close').onclick = close;
+    var bell = ov.querySelector('#pf-fr-bell');
+    if (bell) bell.onclick = function (e) { e.stopPropagation(); openNotifs(); };
     S.el = ov;
     return ov;
   }
@@ -1624,6 +1730,9 @@
     setInterval(injectButton, 3000);
     // light background check for the badge
     setInterval(function () { if (token() && !S.open) load(true); }, 60000);
+    // v329: عدّاد الإشعارات لايف (كل ٢٠ ثانية) من غير ريفريش
+    setInterval(function () { if (token() && !document.hidden) notifLoad(); }, 20000);
+    if (token()) setTimeout(notifLoad, 2500);
     if (token()) setTimeout(function () { load(true); }, 3000);
     window.pfFriends = {
     open: open, close: close, refresh: function () { load(); }, zoom: zoom, search: searchPeople, profile: openProfile, preview: play, mute: mutePeer,

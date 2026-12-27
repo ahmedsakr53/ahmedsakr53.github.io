@@ -3303,6 +3303,24 @@ async function wallSeedDemo(env) {
   } catch (e) { }
 }
 
+/* v329: إشعارات — جدول + توليد من السيرفر، ومن غير إشعار لنفس الشخص اللي عمل الحدث */
+async function notifEnsure(env) {
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS notifs (id INTEGER PRIMARY KEY AUTOINCREMENT, user INTEGER NOT NULL, actor INTEGER NOT NULL, kind TEXT NOT NULL, post INTEGER DEFAULT 0, comment INTEGER DEFAULT 0, read INTEGER DEFAULT 0, created_at TEXT NOT NULL)").run();
+    await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS notifs_uniq ON notifs (user, actor, kind, post, comment)").run();
+    await env.DB.prepare("CREATE INDEX IF NOT EXISTS notifs_user ON notifs (user, id)").run();
+  } catch (e) { }
+}
+async function notify(env, user, actor, kind, post, comment) {
+  try {
+    user = Math.round(+user); actor = Math.round(+actor);
+    if (!user || user === actor) return;
+    await notifEnsure(env);
+    await env.DB.prepare('INSERT OR IGNORE INTO notifs (user, actor, kind, post, comment, read, created_at) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6)')
+      .bind(user, actor, String(kind), Math.round(+post || 0), Math.round(+comment || 0), new Date().toISOString()).run();
+  } catch (e) { }
+}
+
 function socRankOf(r, owner) {
   const v = String(r || '').toLowerCase();
   if (owner) return 'owner';
@@ -3547,10 +3565,11 @@ async function handleFriends(request, env, origin, url) {
     let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
     const pid = Math.round(+b.id), kind = rxKind(b.kind);
     if (!pid || !kind) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const post = await env.DB.prepare('SELECT id FROM wall_posts WHERE id = ?1').bind(pid).first();
+    const post = await env.DB.prepare('SELECT id, author FROM wall_posts WHERE id = ?1').bind(pid).first();
     if (!post) return socOut({ ok: false, err: 'nopost' }, origin, 404);
     const had = await env.DB.prepare('SELECT kind FROM wall_rx WHERE post = ?1 AND user = ?2').bind(pid, uid).first();
     let mine = kind;
+    if (!had || had.kind !== kind) { try { await notify(env, post.author, uid, 'react', pid, 0); } catch (e) {} }
     if (had && had.kind === kind) {
       await env.DB.prepare('DELETE FROM wall_rx WHERE post = ?1 AND user = ?2').bind(pid, uid).run();
       mine = '';
@@ -3614,12 +3633,13 @@ async function handleFriends(request, env, origin, url) {
     let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
     const pid = Math.round(+b.id), body = socBody(b.body);
     if (!pid || !body) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const post = await env.DB.prepare('SELECT id FROM wall_posts WHERE id = ?1').bind(pid).first();
+    const post = await env.DB.prepare('SELECT id, author FROM wall_posts WHERE id = ?1').bind(pid).first();
     if (!post) return socOut({ ok: false, err: 'nopost' }, origin, 404);
     if (!ckRate('c' + (request.headers.get('CF-Connecting-IP') || 'x'), 120)) return socOut({ ok: false, err: 'rate' }, origin, 429);
     const when = new Date().toISOString();
     const ins = await env.DB.prepare('INSERT INTO wall_comments (post, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(pid, uid, body, when).run();
     const cid = (ins && ins.meta && ins.meta.last_row_id) || 0;
+    try { await notify(env, post.author, uid, 'comment', pid, cid); } catch (e) {}
     const me = await env.DB.prepare('SELECT id, name, picture, owner, rank FROM users WHERE id = ?1').bind(uid).first();
     return socOut({ ok: true, item: { id: cid, body, created_at: when, author: uid, name: (me && me.name) || '', picture: (me && me.picture) || '', owner: !!(me && me.owner), rank: socRankOf(me && me.rank, me && me.owner), rx: {}, mine: '', canDel: true } }, origin);
   }
@@ -3672,6 +3692,30 @@ async function handleFriends(request, env, origin, url) {
   }
 
   // ---- people to add (not friends, no pending request), newest first
+  if (url.pathname === '/notifs' && request.method === 'GET') {
+    await notifEnsure(env);
+    try {
+      const has = await env.DB.prepare('SELECT COUNT(*) AS n FROM notifs WHERE user = ?1').bind(uid).first();
+      if (has && !has.n) {
+        await env.DB.prepare("INSERT INTO notifs (user, actor, kind, post, comment, read, created_at) VALUES (?1, 0, 'sys', 0, 0, 0, ?2)").bind(uid, new Date().toISOString()).run();
+      }
+    } catch (e) { }
+    const r = await env.DB.prepare('SELECT n.id, n.kind, n.post, n.comment, n.read, n.created_at, u.id AS aid, u.name AS aname, u.picture AS apic, u.owner AS aowner, u.rank AS arank, (SELECT substr(body,1,70) FROM wall_posts WHERE id = n.post) AS pbody FROM notifs n LEFT JOIN users u ON u.id = n.actor WHERE n.user = ?1 ORDER BY n.id DESC LIMIT 40').bind(uid).all();
+    const items = ((r && r.results) || []).map((x) => ({ id: x.id, kind: x.kind, post: x.post || 0, comment: x.comment || 0, read: !!x.read, created_at: x.created_at, actor: x.aid || 0, name: x.aname || '', picture: x.apic || '', owner: !!x.aowner, rank: socRankOf(x.arank, x.aowner), body: x.pbody || '' }));
+    const un = await env.DB.prepare('SELECT COUNT(*) AS n FROM notifs WHERE user = ?1 AND read = 0').bind(uid).first();
+    return socOut({ ok: true, items, unread: (un && un.n) || 0 }, origin);
+  }
+  if (url.pathname === '/notifs/read' && request.method === 'POST') {
+    await notifEnsure(env);
+    let b; try { b = await request.json(); } catch (e) { b = {}; }
+    if (b && b.all) await env.DB.prepare('UPDATE notifs SET read = 1 WHERE user = ?1').bind(uid).run();
+    else {
+      const id = Math.round(+(b && b.id) || 0);
+      if (id) await env.DB.prepare('UPDATE notifs SET read = 1 WHERE id = ?1 AND user = ?2').bind(id, uid).run();
+    }
+    const un = await env.DB.prepare('SELECT COUNT(*) AS n FROM notifs WHERE user = ?1 AND read = 0').bind(uid).first();
+    return socOut({ ok: true, unread: (un && un.n) || 0 }, origin);
+  }
   if (url.pathname === '/friends/suggest' && request.method === 'GET') {
     const rel = await env.DB.prepare('SELECT a, b FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
     const skip = new Set();
@@ -3713,6 +3757,7 @@ async function handleFriends(request, env, origin, url) {
     if (rev) {
       if (rev.status === 'accepted') return socOut({ ok: true, already: true }, origin);
       await env.DB.prepare('UPDATE friends SET status = ?3, updated_at = ?4 WHERE a = ?1 AND b = ?2').bind(to, uid, 'accepted', now).run();
+      try { await notify(env, to, uid, 'friend_acc', 0, 0); } catch (e) {}
       return socOut({ ok: true, accepted: true }, origin);
     }
     const mine = await env.DB.prepare('SELECT status FROM friends WHERE a = ?1 AND b = ?2').bind(uid, to).first();
@@ -3721,10 +3766,12 @@ async function handleFriends(request, env, origin, url) {
       // a demo account accepts at once: the flow works end to end, but they never act on their own
       await env.DB.prepare('INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)')
         .bind(uid, to, 'accepted', now).run();
+      try { await notify(env, uid, to, 'friend_acc', 0, 0); } catch (e) {}
       return socOut({ ok: true, accepted: true }, origin);
     }
     await env.DB.prepare('INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)')
       .bind(uid, to, 'pending', now).run();
+    try { await notify(env, to, uid, 'friend_req', 0, 0); } catch (e) {}
     return socOut({ ok: true, sent: true }, origin);
   }
 
@@ -3737,6 +3784,7 @@ async function handleFriends(request, env, origin, url) {
     if (b.accept === true) {
       await env.DB.prepare('UPDATE friends SET status = ?3, updated_at = ?4 WHERE a = ?1 AND b = ?2 AND status = ?5')
         .bind(from, uid, 'accepted', now, 'pending').run();
+      try { await notify(env, from, uid, 'friend_acc', 0, 0); } catch (e) {}
       return socOut({ ok: true, accepted: true }, origin);
     }
     await env.DB.prepare('DELETE FROM friends WHERE a = ?1 AND b = ?2 AND status = ?3').bind(from, uid, 'pending').run();
@@ -3827,6 +3875,17 @@ export default {
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+    if (url.pathname === '/diag/notifs' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      await notifEnsure(env);
+      if (url.searchParams.get('fill') === '1') {
+        const rx = await env.DB.prepare('SELECT r.post, r.user, p.author FROM wall_rx r JOIN wall_posts p ON p.id = r.post').all();
+        for (const x of (rx.results || [])) { await notify(env, x.author, x.user, 'react', x.post, 0); }
+        const cm = await env.DB.prepare('SELECT c.post, c.id, c.author, p.author AS pa FROM wall_comments c JOIN wall_posts p ON p.id = c.post').all();
+        for (const x of (cm.results || [])) { await notify(env, x.pa, x.author, 'comment', x.post, x.id); }
+      }
+      const q = await env.DB.prepare('SELECT n.user, u.name, COUNT(*) AS total, SUM(CASE WHEN n.read = 0 THEN 1 ELSE 0 END) AS unread FROM notifs n LEFT JOIN users u ON u.id = n.user GROUP BY n.user ORDER BY total DESC LIMIT 15').all();
+      return Response.json({ ok: true, rows: q.results || [] }, { headers: corsHeaders(origin) });
     }
     if (url.pathname === '/diag/wall' && url.searchParams.get('k') === 'sakr-diag-325x') {
       await wallSeedDemo(env);
