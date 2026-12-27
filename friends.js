@@ -181,7 +181,8 @@
     + '.pf-vf{width:14px;height:14px;flex:0 0 14px;fill:#3d8bff}'
     + '.pf-sug-mut{font-size:11.5px;color:#93a3c2;display:flex;align-items:center;gap:6px;min-height:22px;justify-content:center;text-align:center}'
     + '.pf-sug-mps{display:inline-flex;align-items:center}'
-    + '.pf-sug-mp{width:20px;height:20px;border-radius:50%;object-fit:cover;border:2px solid #17223a;background:#2a3a5c;color:#c3cee4;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1}'
+    + '.pf-sug-mp{position:relative;overflow:hidden;width:20px;height:20px;border-radius:50%;border:2px solid #17223a;background:#2a3a5c;color:#dbe6f7;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1}'
+    + '.pf-sug-mp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}'
     + '.pf-sug-mp1{margin-inline-start:-8px}.pf-sug-mp2{margin-inline-start:-8px}'
     + '.pf-sug-add{width:100%;border:0;border-radius:11px;padding:10px;font-family:inherit;font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(180deg,#8B5CF6,#4B2DE0);cursor:pointer;margin-top:2px}'
     + '.pf-sug-x{position:absolute;inset-inline-end:10px;top:10px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(9,14,24,.55);color:#c9d5ea;font-size:14px;line-height:1;cursor:pointer;z-index:2}'
@@ -550,8 +551,9 @@
           S.people[u.id] = u;
           var mp = (u.mutualPics || []).slice(0, 3).map(function (p, i) {
             var nm = (u.mutualNames || [])[i] || '';
-            return p ? '<img src="' + esc(p) + '" alt="" referrerpolicy="no-referrer" class="pf-sug-mp pf-sug-mp' + i + '" onerror="this.style.display=\'none\'">'
-              : '<span class="pf-sug-mp pf-sug-mp' + i + '">' + esc(initial(nm)) + '</span>';
+            // الحرف دايمًا تحت الصورة: لو الصورة مش موجودة أو بطيئة، مش بنشوف دايرة فاضية
+            return '<span class="pf-sug-mp pf-sug-mp' + i + '">' + esc(initial(nm))
+              + (p ? '<img src="' + esc(p) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>';
           }).join('');
           return '<div class="pf-sug"><button class="pf-sug-x" data-x="' + u.id + '" aria-label="' + esc(T('إخفاء', 'Hide')) + '">×</button>'
             + '<div class="pf-sug-av" data-pick="' + u.id + '">' + av(u.picture, u.name, 96) + '</div>'
