@@ -55,7 +55,12 @@
   }
 
   var MAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.2 4.2 1.4-1.4-4.2-4.2A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/></svg>';
-  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>';
+  /* لوجو كوفا شات: فقاعة كلام وفيها حرف C — مش أيقونة شخص عامة */
+  var ICON = '<svg viewBox="0 0 32 32" aria-hidden="true">'
+    + '<path d="M16 3C8.9 3 3 8.1 3 14.4c0 3.6 1.9 6.8 4.9 8.9v5.2l4.9-2.7c1 .2 2.1.3 3.2.3 7.1 0 13-5.1 13-11.7S23.1 3 16 3z" fill="currentColor" opacity=".16"/>'
+    + '<path d="M16 3C8.9 3 3 8.1 3 14.4c0 3.6 1.9 6.8 4.9 8.9v5.2l4.9-2.7c1 .2 2.1.3 3.2.3 7.1 0 13-5.1 13-11.7S23.1 3 16 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>'
+    + '<path d="M20.7 10.9a5.9 5.9 0 1 0 0 7.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>'
+    + '</svg>';
 
   function page() {
     if (S.page) return S.page;
