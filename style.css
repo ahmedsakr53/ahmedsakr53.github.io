@@ -2831,3 +2831,6 @@ html[data-theme="dark"] .pf-tg-ico { color: #22d3ee; }
   .pf-fr-acts{gap:5px}
   .pf-fr-mini.pf-yes,.pf-fr-mini.pf-no{padding:6px 8px;font-size:11.5px}
 }
+
+/* "بتشوف 10 من الكل" — سطر صغير تحت اللستة */
+.pf-fr-more{text-align:center;font-size:11.5px;color:#8fa0c0;padding:12px 8px 4px}

@@ -3107,7 +3107,7 @@ async function handleFriends(request, env, origin, url) {
       const other = x.a === uid ? x.b : x.a;
       state[other] = x.status === 'accepted' ? 'friend' : (x.b === uid ? 'in' : 'out');
     }
-    const items = ((r && r.results) || []).slice(0, 30).map((u) => ({
+    const items = ((r && r.results) || []).slice(0, 60).map((u) => ({
       id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rel: state[u.id] || ''
     }));
     return socOut({ ok: true, items }, origin);

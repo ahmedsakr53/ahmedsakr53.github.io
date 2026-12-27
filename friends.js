@@ -475,6 +475,19 @@
       if (u.rel === 'in') return T('بعتهالك طلب', 'Sent you a request');
       return '';
     }
+    function moreHint(total) {
+      return total > 10 ? '<div class="pf-fr-more" id="pf-fr-more">' + esc(T('بتشوف 10 من ', 'Showing 10 of ')) + total + ' — ' + esc(T('انزل تحت لباقي الناس', 'scroll for more')) + '</div>' : '';
+    }
+    function grow() {
+      var box = S.el && S.el.querySelector('#pf-fr-body');
+      var host = S.el && S.el.querySelector('#pf-fr-live');
+      if (!box || !host || !st.all || !st.all.length) return;
+      if (st.shown >= st.all.length) return;
+      st.shown = Math.min(st.all.length, st.shown + 10);
+      host.innerHTML = st.all.slice(0, st.shown).map(rowHtml).join('') + moreHint(st.all.length);
+      st.live = host.innerHTML;
+      bind(host);
+    }
     function rowHtml(u) {
       S.people[u.id] = u;
       var lb = label(u);
@@ -515,9 +528,11 @@
       api('/friends/search?q=' + encodeURIComponent(v)).then(function (r) {
         if (isLive ? my !== seqLive : my !== seqRes) return;
         var items = (r && r.items) || [];
-        var html = items.length ? items.slice(0, 6).map(rowHtml).join('') : NONE;
-        target.innerHTML = html;
-        if (isLive) st.live = html; else st.res = html;
+        // كل الناس بتظهر: بنرسم 10 وبنجيب الباقي مع الـscroll
+        st.all = items;
+        st.shown = 10;
+        target.innerHTML = items.length ? items.slice(0, 10).map(rowHtml).join('') + moreHint(items.length) : NONE;
+        if (isLive) st.live = target.innerHTML; else st.res = target.innerHTML;
         bind(target);
       }).catch(function () {
         target.innerHTML = ERR;
@@ -526,6 +541,13 @@
     }
 
     // restore what the visitor already had, so a background refresh or a tab switch never wipes it
+    var bodyEl = S.el.querySelector('#pf-fr-body');
+    if (bodyEl && !bodyEl.__pfScroll) {
+      bodyEl.__pfScroll = true;
+      bodyEl.addEventListener('scroll', function () {
+        if (bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 120) grow();
+      }, { passive: true });
+    }
     q.value = st.q || '';
     live.innerHTML = st.live || '';
     sl.innerHTML = st.sugHtml || '';
