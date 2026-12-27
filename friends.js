@@ -1022,6 +1022,9 @@
   }
 
   /* ---------- chat ---------- */
+  /* v336: كان ICON_SND/ICON_SND_OFF مستخدمين في هيدر الشات من غير تعريف — أي فتح شات كان بيرمي ReferenceError وميدخلش */
+  var ICON_SND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4h3.3L12 5.3v13.4L7.3 14.6H4a1 1 0 0 1-1-1v-3.2a1 1 0 0 1 1-1zm11.4-1.2a1 1 0 0 1 1.4 0A5.2 5.2 0 0 1 18.4 12a5.2 5.2 0 0 1-1.6 3.8 1 1 0 1 1-1.4-1.4 3.2 3.2 0 0 0 1-2.4 3.2 3.2 0 0 0-1-2.4 1 1 0 0 1 0-1.4z"/></svg>';
+  var ICON_SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4h3.3L12 5.3v13.4L7.3 14.6H4a1 1 0 0 1-1-1v-3.2a1 1 0 0 1 1-1zm16.3-3.2 1.4 1.4-2.7 2.7 2.7 2.7-1.4 1.4-2.6-2.7-2.7 2.7-1.4-1.4 2.7-2.7-2.7-2.7 1.4-1.4 2.7 2.7z"/></svg>';
   function openChat(id) {
     var f = ((S.data && S.data.friends) || []).filter(function (x) { return x.id === id; })[0] || { id: id, name: '', picture: '' };
     S.chat = f; S.msgs = []; S.lastId = 0;
