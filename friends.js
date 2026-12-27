@@ -393,7 +393,7 @@
           friends: (r.friends || []).length, unread: r.unread || 0, incoming: (r.incoming || []).length,
         } }));
       } catch (e) {}
-      if (!S.chat) render();
+      if (!S.chat && !(quiet && S.tab === 'feed')) render();
     }).catch(function () {});
   }
 
@@ -639,6 +639,33 @@
       }).catch(function () { send.disabled = false; });
     };
     loadFeed(true);
+    if (!renderFeed.timer) {
+      renderFeed.timer = setInterval(function () {
+        if (!S.el || S.tab !== 'feed' || !S.el.querySelector('#pf-feed-list')) return;
+        if (document.activeElement && document.activeElement.id === 'pf-feed-txt') return;
+        api('/feed').then(function (r) {
+          if (!r || !r.ok) return;
+          (r.items || []).forEach(function (p) {
+            var post = document.querySelector('#pf-feed-list [data-post="' + p.id + '"]');
+            if (!post) return;
+            var cur = post.getAttribute('data-count') || '0';
+            if (String(p.likes || 0) !== String(cur)) {
+              post.setAttribute('data-count', String(p.likes || 0));
+              post.setAttribute('data-rx', JSON.stringify(p.rx || {}));
+              var c = post.querySelector('.pf-like-n');
+              if (c) c.textContent = p.likes ? String(p.likes) : T('أول واحد', 'Be the first');
+              var sum = post.querySelector('.pf-pg-sum');
+              if (sum) sum.innerHTML = rxSummary(p.rx);
+            }
+            var ct = post.querySelector('[data-cmt] span');
+            if (ct && p.comments !== undefined) {
+              var want = T('تعليق', 'Comment') + (p.comments ? ' ' + p.comments : '');
+              if (ct.textContent.trim() !== want) ct.textContent = want;
+            }
+          });
+        }).catch(function () {});
+      }, 25000);
+    }
   }
   function loadFeed(reset) {
     var box = S.el && S.el.querySelector('#pf-feed-list');
@@ -1223,13 +1250,33 @@
     var v = (inp.value || '').trim();
     if (!v) return;
     inp.value = '';
+    var list = host.querySelector('.pf-cm-list');
+    var tmp = document.createElement('div');
+    if (list && list.firstChild) { tmp.innerHTML = cmtRow({ id: 0, body: v, created_at: new Date().toISOString(), author: 0, name: T('إنت', 'You'), picture: '', rank: '', rx: {}, mine: '', canDel: false }); list.appendChild(tmp.firstChild); }
+    inp.focus();
     api('/wall/comment', { method: 'POST', body: { id: pid, body: v } }).then(function (r) {
-      if (!r || !r.ok) { inp.value = v; return; }
+      if (!r || !r.ok) {
+        inp.value = v;
+        if (tmp.firstChild) tmp.firstChild.remove();
+        return;
+      }
       host.setAttribute('data-pid', pid);
-      loadComments(pid, host);
+      if (tmp.firstChild && r.item) {
+        var node = tmp.firstChild;
+        node.setAttribute('data-cid', r.item.id);
+        var d = node.querySelector('[data-cdel]');
+        if (r.item.canDel && !d) {
+          var h = node.querySelector('.pf-cm-h');
+          if (h) h.insertAdjacentHTML('beforeend', '<button class="pf-cm-del" data-cdel="' + r.item.id + '">' + esc(T('حذف', 'Delete')) + '</button>');
+        }
+        var lk = node.querySelector('[data-creact]');
+        if (lk) lk.setAttribute('data-creact', r.item.id);
+        bindComments(host);
+      }
       var tog = document.querySelector('[data-cmt="' + pid + '"] span');
       if (tog) { var n = (parseInt(tog.textContent.replace(/\D/g, ''), 10) || 0) + 1; tog.textContent = T('تعليق', 'Comment') + ' ' + n; }
-    }).catch(function () { inp.value = v; });
+      inp.focus();
+    }).catch(function () { inp.value = v; if (tmp.firstChild) tmp.firstChild.remove(); });
   }
 
 
