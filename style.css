@@ -295,20 +295,36 @@ html[data-theme="dark"] .pf-nav {
     position: relative;
     overflow: hidden;
     border-radius: 24px;
-    background: linear-gradient(130deg, #0b1120, #16224d, #123a5e, #0e3a45, #1b1a4e);
-    background-size: 300% 300%;
-    animation: pfFadeUp 0.55s ease both, pfHeroDrift 26s ease-in-out 0.8s infinite alternate;
+    /* v281: تدرّج أعمق وأنضف — ثابت، من غير حركة (شيلنا pfHeroDrift) */
+    background:
+        radial-gradient(115% 88% at 6% -14%, rgb(45 212 191 / 0.20), transparent 58%),
+        radial-gradient(100% 78% at 104% 110%, rgb(124 92 240 / 0.28), transparent 62%),
+        linear-gradient(135deg, #050a15 0%, #0a1b31 26%, #0c2b49 50%, #0b3a45 74%, #150f34 100%);
+    background-size: auto;
+    animation: pfFadeUp 0.55s ease both;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 18px 50px rgb(3 8 20 / 0.45);
     color: #eef2ff;
     padding: 40px 24px 32px;
     margin-bottom: 28px;
 }
+.pf-hero::after {
+    /* v281: حبيبات ضوء خفيفة جدًا فوق التدرّج (SVG صغير، مش صورة) */
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 .pf-hero-glow {
     position: absolute;
+    z-index: 0;
     border-radius: 50%;
-    filter: blur(60px);
-    opacity: 0.55;
+    filter: blur(70px);
+    opacity: 0.5;
     pointer-events: none;
-    animation: pfGlowDrift 9s ease-in-out infinite;
 }
 .pf-glow-a {
     width: 260px;
@@ -327,6 +343,7 @@ html[data-theme="dark"] .pf-nav {
 }
 .pf-hero-inner {
     position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2400,9 +2417,9 @@ html[data-theme="dark"] .pf-contact .pf-sc-imo .pf-icon { fill: #0a84ff; }
 .pf-about-link-t { font-weight: 800; font-size: 16px; }
 .pf-about-link-s { font-size: 12px; opacity: .7; }
 
-html.pf-gbg-pre { background: #02040d; }
-html.pf-gbg-pre body { background: transparent; }
-html.pf-gbg-pre:not(.pf-gbg-live) body::before { content: ''; position: fixed; left: 50%; top: 40%; width: min(97vw, 75vh, 590px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; z-index: -1; pointer-events: none; background: radial-gradient(circle at 38% 34%, #3b78b8 0, #1d4c86 32%, #0b2349 62%, #040b1c 100%); box-shadow: 0 0 40px 6px rgb(70 140 255 / .28); opacity: .85; }
+html.pf-gbg-pre[data-theme="dark"] { background: #02040d; }
+html.pf-gbg-pre[data-theme="dark"] body { background: transparent; }
+html.pf-gbg-pre[data-theme="dark"]:not(.pf-gbg-live) body::before { content: ''; position: fixed; left: 50%; top: 40%; width: min(97vw, 75vh, 590px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; z-index: -1; pointer-events: none; background: radial-gradient(circle at 38% 34%, #3b78b8 0, #1d4c86 32%, #0b2349 62%, #040b1c 100%); box-shadow: 0 0 40px 6px rgb(70 140 255 / .28); opacity: .85; }
 
 /* Modern chat skin (admin can switch it off: memes.bg.chat=false) */
 .pf-chat2 .pf-saqr-panel { border-radius: 24px; background: #fff; border: 1px solid rgb(14 138 158 / .18); box-shadow: 0 24px 60px -12px rgb(8 40 70 / .38), 0 2px 0 rgb(255 255 255 / .8) inset; backdrop-filter: none; -webkit-backdrop-filter: none; }
