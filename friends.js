@@ -155,6 +155,10 @@
     + '.pf-fr-x{background:rgba(30,44,70,.75);border:1px solid rgba(96,126,186,.22);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:800}'
     + '.pf-fr-tabs{gap:4px;padding:8px 10px;background:rgba(12,20,36,.72);border-bottom:1px solid rgba(96,126,186,.14)}'
     + '.pf-fr-tab{flex:1;border:0;background:transparent;color:#93a3c0;border-radius:999px;padding:9px 8px;font-size:12.5px;font-weight:800;transition:background .18s,color .18s}'
+    + '.pf-fr-tab{display:flex;align-items:center;justify-content:center;min-height:42px}'
+    + '.pf-fr-tab svg{width:22px;height:22px;fill:currentColor;display:block}'
+    + '.pf-fr-tab:not(.on){color:#93a3c0}'
+    + '.pf-fr-tab:not(.on):hover{background:rgba(139,92,246,.14);color:#c8d4ea}'
     + '.pf-fr-tab.on{background:linear-gradient(180deg,#8B5CF6,#4B2DE0);color:#04191c;box-shadow:0 6px 16px rgba(139,92,246,.26)}'
     + '.pf-fr-row{gap:12px;padding:12px 8px;border-bottom:0;position:relative;transition:background .15s}'
     + '.pf-fr-row:after{content:"";position:absolute;inset-inline:62px 10px;bottom:0;height:1px;background:linear-gradient(90deg,rgba(120,150,200,0),rgba(120,150,200,.2),rgba(120,150,200,0))}'
@@ -375,6 +379,13 @@
   }
 
   /* ---------- overlay ---------- */
+  var TAB_IC = {
+    feed: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.6h16a1 1 0 0 1 1 1v2.2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.6a1 1 0 0 1 1-1zm0 5.8h16a1 1 0 0 1 1 1v2.2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.2a1 1 0 0 1 1-1zm0 5.8h9.5a1 1 0 0 1 1 1v2.2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.2a1 1 0 0 1 1-1z"/></svg>',
+    friends: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c4.9 0 8.8 3.2 8.8 7.2s-3.9 7.2-8.8 7.2c-.9 0-1.8-.1-2.6-.3l-4 1.9 1.2-3.2C4.6 14.9 3.2 13 3.2 10.4c0-4 3.9-7.2 8.8-7.2zm-3.4 6.1a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3.4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3.4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>',
+    req: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2zm0 1.9c-3.4 0-6.2 1.9-6.2 4.2v2h12.4v-2c0-2.3-2.8-4.2-6.2-4.2zm9.9-8.1h1.9v2.6h2.6v1.9h-2.6v2.6h-1.9v-2.6h-2.6V7.6h2.6z"/></svg>',
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 3a7.6 7.6 0 1 0 4.7 13.5l4.1 4.1 1.5-1.5-4.1-4.1A7.6 7.6 0 0 0 10.6 3zm0 2a5.6 5.6 0 1 1 0 11.2 5.6 5.6 0 0 1 0-11.2z"/></svg>',
+    me: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.1a4.6 4.6 0 1 0 0-9.2 4.6 4.6 0 0 0 0 9.2zm0 1.9c-3.7 0-7 1.9-7 4.3V20h14v-1.7c0-2.4-3.3-4.3-7-4.3z"/></svg>'
+  };
   var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a6.4 6.4 0 0 0-6.4 6.4v3.1L4 14.7a1.1 1.1 0 0 0 1 1.6h14a1.1 1.1 0 0 0 1-1.6l-1.6-2.6V9A6.4 6.4 0 0 0 12 2.6zm0 18.8a2.7 2.7 0 0 0 2.6-2.1H9.4A2.7 2.7 0 0 0 12 21.4z"/></svg>';
   function notifBadge(n) {
     var b = document.getElementById('pf-fr-belln');
@@ -528,13 +539,16 @@
     var d = S.data || { friends: [], incoming: [], outgoing: [], unread: 0 };
     var tabs = S.el.querySelector('#pf-fr-tabs');
     if (!tabs) return;
+    // v330: الترتيب من اليمين للشمال: الحائط → الشات → الطلبات → البحث → ملفي، وأيقونات بس
+    function tb(k, label, extra, cls) {
+      return '<button class="pf-fr-tab' + (cls || '') + (S.tab === k ? ' on' : '') + '" data-t="' + k + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + TAB_IC[k] + (extra || '') + '</button>';
+    }
     tabs.innerHTML = ''
-      + '<button class="pf-fr-tab' + (S.tab === 'friends' ? ' on' : '') + '" data-t="friends">' + esc(T('أصدقائي', 'Friends')) + ' (' + d.friends.length + ')</button>'
-      + '<button class="pf-fr-tab' + (S.tab === 'req' ? ' on' : '') + '" data-t="req">' + esc(T('الطلبات', 'Requests'))
-      + (d.incoming.length ? '<span class="pf-fr-dot">' + d.incoming.length + '</span>' : '') + '</button>'
-      + '<button class="pf-fr-tab' + (S.tab === 'search' ? ' on' : '') + '" data-t="search">' + esc(T('بحث', 'Search')) + '</button>'
-      + '<button class="pf-fr-tab' + (S.tab === 'feed' ? ' on' : '') + '" data-t="feed">' + esc(T('الحائط', 'Wall')) + '</button>'
-      + '<button class="pf-fr-tab pf-fr-metab" data-t="me">' + esc(T('ملفي', 'My page')) + '</button>';
+      + tb('feed', T('الحائط', 'Wall'))
+      + tb('friends', T('الشات', 'Chat'))
+      + tb('req', T('الطلبات', 'Requests'), (d.incoming.length ? '<span class="pf-fr-dot">' + d.incoming.length + '</span>' : ''))
+      + tb('search', T('بحث', 'Search'))
+      + tb('me', T('ملفي', 'My page'), '', ' pf-fr-metab');
     Array.prototype.forEach.call(tabs.querySelectorAll('.pf-fr-tab'), function (b) {
       b.onclick = function () {
         if (b.getAttribute('data-t') === 'me') {
