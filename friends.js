@@ -604,10 +604,11 @@
     send.onclick = function () {
       var v = (txt.value || '').trim();
       if (!v) return;
+      if (!d.me) { txt.value = v; send.textContent = T('سجّل دخول الأول', 'Sign in first'); return; }
       send.disabled = true;
       api('/wall', { method: 'POST', body: { id: d.me, body: v } }).then(function (r) {
         send.disabled = false;
-        if (!r || !r.ok) return;
+        if (!r || !r.ok) { send.textContent = T('مش راضي ينشر — جرّب تاني', 'Could not post — try again'); return; }
         txt.value = '';
         FEED = { items: [], after: 0, done: false };
         loadFeed(true);
