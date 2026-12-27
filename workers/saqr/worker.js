@@ -1207,7 +1207,7 @@ async function demoSeed(env) {
   for (let i = 0; i < DEMO_PEOPLE.length; i++) {
     const p = DEMO_PEOPLE[i];
     const email = 'demo' + (i + 1) + '@sakr.demo';
-    const pic = 'https://ahmedsakr53.github.io/avatars/demo-' + String(i + 1).padStart(2, '0') + '.png';
+    const pic = 'https://ahmedsakr53.github.io/avatars/demo-' + String(i + 1).padStart(2, '0') + '.jpg';
     const joined = new Date(Date.now() - p.days * 86400000).toISOString();
     const seen = new Date(Date.now() - p.seen * 3600000).toISOString();
     let row = await env.DB.prepare('SELECT id FROM users WHERE email = ?1').bind(email).first();
