@@ -203,7 +203,7 @@ async function isAdmin(request, env) {
 
 // ===== Feature flags for new sections (all OFF by default, edited from /admin/features) =====
 const FEAT_DEFAULT = {
-  cova: { pinOwner: true, openWall: true, inColor: '#2A3444', outColor: '#2C6BED' },
+  cova: { pinOwner: true, openWall: true, inColor: '#2A3444', outColor: '#2C6BED', inviteOn: true, inviteText: 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: {link}' },
   lab: { on: false, ar: 'مختبر الشبكة', en: 'Network Lab', dar: 'شبكة صغيرة تجربها بنفسك: ضيف أجهزة، اربطهم بخطوط، وابعت باكيت وشوفه ماشي خطوة خطوة.', den: 'Build a small network: add devices, link them, send a packet and watch it travel hop by hop.' },
   hero: {
     line: { on: false, ar: 'أكاديمية مجانية وأدوات وألعاب — كل حاجة في مكان واحد.', en: 'A free academy, plus tools and games, all in one place.' },
@@ -283,6 +283,8 @@ async function featRaw(env) {
     openWall: ((r.cova || {}).openWall) !== false,
     inColor: featHex((r.cova || {}).inColor, d.cova.inColor),
     outColor: featHex((r.cova || {}).outColor, d.cova.outColor),
+    inviteOn: ((r.cova || {}).inviteOn) !== false,
+    inviteText: featStr((r.cova || {}).inviteText, 260) || d.cova.inviteText,
   };
   return out;
 }
@@ -300,6 +302,8 @@ async function covaCfg(env) {
     openWall: c.openWall !== false,
     inColor: featHex(c.inColor, '#2A3444'),
     outColor: featHex(c.outColor, '#2C6BED'),
+    inviteOn: c.inviteOn !== false,
+    inviteText: featStr(c.inviteText, 260) || 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: {link}',
   };
   _covaCache = { t: now, v };
   return v;
@@ -590,7 +594,9 @@ function adminFeaturesHtml(f) {
     + chk('تثبيت بوست صاحب الموقع فوق الحائط دايماً (أول بوست)', 'cova.pinOwner', f.cova.pinOwner)
     + chk('كوفا تفتح على الحائط أول ما حد يدخل', 'cova.openWall', f.cova.openWall)
     + col('لون فقاعة الرسايل الجاية (الوارد)', 'cova.inColor', f.cova.inColor)
-    + col('لون فقاعة الرسايل اللي باعتها', 'cova.outColor', f.cova.outColor) + '</section>'
+    + col('لون فقاعة الرسايل اللي باعتها', 'cova.outColor', f.cova.outColor)
+    + chk('زرار «ادعُ أصدقاءك» في تاب الأصدقاء', 'cova.inviteOn', f.cova.inviteOn)
+    + row('نص الدعوة (اكتب {link} مكان اللينك)', 'cova.inviteText', f.cova.inviteText) + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
     + '<script>(function(){var f=document.getElementById("f"),m=document.getElementById("msg");'
     + 'f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f),g=function(n){var v=d.get(n);return v==null?"":String(v)};'
@@ -609,7 +615,7 @@ function adminFeaturesHtml(f) {
     + 'subnet:{on:!!d.get("subnet.on"),ar:g("subnet.ar"),en:g("subnet.en"),dar:g("subnet.dar"),den:g("subnet.den")},'
     + 'mindmap:{on:!!d.get("mindmap.on"),ar:g("mindmap.ar"),en:g("mindmap.en"),dar:g("mindmap.dar"),den:g("mindmap.den")},'
     + 'challenge:{on:!!d.get("challenge.on"),ar:g("challenge.ar"),en:g("challenge.en"),dar:g("challenge.dar"),den:g("challenge.den")},'
-    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall"),inColor:g("cova.inColor"),outColor:g("cova.outColor")},'
+    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall"),inColor:g("cova.inColor"),outColor:g("cova.outColor"),inviteOn:!!d.get("cova.inviteOn"),inviteText:g("cova.inviteText")},'
     + 'newstrip:{on:!!d.get("newstrip.on"),items:[0,1,2].map(function(i){return {on:!!d.get("newstrip.i"+i+".on"),ar:g("newstrip.i"+i+".ar"),en:g("newstrip.i"+i+".en"),href:g("newstrip.i"+i+".href")}})}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
@@ -1526,6 +1532,8 @@ async function handleAdminApi(request, env, ctx, url) {
       openWall: typeof (b.cova || {}).openWall === 'boolean' ? b.cova.openWall : cur.cova.openWall,
       inColor: featHex((b.cova || {}).inColor, cur.cova.inColor),
       outColor: featHex((b.cova || {}).outColor, cur.cova.outColor),
+      inviteOn: typeof (b.cova || {}).inviteOn === 'boolean' ? b.cova.inviteOn : cur.cova.inviteOn,
+      inviteText: featStr((b.cova || {}).inviteText, 260) || cur.cova.inviteText,
     };
     const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards, subnet, mindmap, challenge, newstrip, cova };
     await env.SAQR_CHATS.put('cfg:features', JSON.stringify(out));

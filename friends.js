@@ -311,6 +311,24 @@
     + '.pf-pg-new button{background:linear-gradient(180deg,#8B5CF6,#6d3ce0);border:0;color:#fff;border-radius:12px;padding:0 16px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}'
     + '.pf-pg-pf{display:flex;align-items:center;gap:8px;margin-top:8px}'
     + '.pf-pg-post{position:relative}'
+    + '.pf-inv-btn{display:flex;align-items:center;gap:8px;width:100%;border:1px solid #2b3f63;background:linear-gradient(180deg,#16233a,#131d30);color:#dbe7fb;border-radius:14px;padding:11px 13px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:10px}'
+    + '.pf-inv-btn svg{width:17px;height:17px;fill:#5aa2ff;flex:0 0 17px}'
+    + '.pf-inv-btn b{margin-inline-start:auto;font-size:11px;color:#8fb6f5;font-weight:700}'
+    + '.pf-inv{background:#111c2e;border:1px solid #26374f;border-radius:20px;padding:16px;width:min(340px,92vw);color:#e8eefc}'
+    + '.pf-inv h4{font-size:15px;margin:0 0 6px;font-weight:800}'
+    + '.pf-inv p{font-size:12.5px;color:#93a7c4;margin:0 0 10px;line-height:1.7}'
+    + '.pf-inv-txt{background:#0d1524;border:1px solid #24344c;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.8;color:#cfdcef;word-break:break-word}'
+    + '.pf-inv-acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}'
+    + '.pf-inv-acts button{display:flex;align-items:center;gap:9px;border:0;border-radius:13px;padding:12px 14px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;background:#1b2a41;color:#e8eefc}'
+    + '.pf-inv-acts button svg{width:17px;height:17px;flex:0 0 17px;fill:currentColor}'
+    + '.pf-inv-acts button.wa{background:#1f8f5f;color:#fff}'
+    + '.pf-inv-acts button.sh{background:#2C6BED;color:#fff}'
+    + '.pf-inv-note{margin-top:10px;font-size:11.5px;color:#7f95b5;text-align:center;min-height:14px}'
+    + '.pf-inv-x{width:100%;margin-top:10px;border:0;background:transparent;color:#8fb6f5;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:8px}'
+    + 'html[data-theme="light"] .pf-inv{background:#fff;border-color:#E1E6F0;color:#16202E}'
+    + 'html[data-theme="light"] .pf-inv p{color:#5B6B84}'
+    + 'html[data-theme="light"] .pf-inv-txt{background:#F4F6FA;border-color:#E1E6F0;color:#243043}'
+    + 'html[data-theme="light"] .pf-inv-btn{background:#F4F6FA;border-color:#E1E6F0;color:#16202E}'
     + '.pf-feed-pin{display:flex;align-items:center;gap:6px;margin:0 2px 6px;color:#a78bfa;font-size:11px;font-weight:800}'
     + '.pf-feed-pin svg{width:13px;height:13px;fill:#a78bfa;flex:0 0 13px}'
     + '.pf-feed-new{background:#16203a;border:1px solid #22304d;border-radius:14px;padding:10px 12px 8px;margin-bottom:10px}'
@@ -792,14 +810,91 @@
     }).catch(function () {});
   }
 
+  /* ---------- دعوة أصدقاء لكوفا: واتساب / مشاركة / نسخ اللينك ---------- */
+  var INVITE_LINK = 'https://ahmedsakr53.github.io/#/community';
+  var ICON_INV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 12a3.5 3.5 0 1 0-3.5 3.5A3.5 3.5 0 0 0 15.5 12zm-9 0a3.5 3.5 0 1 0 3.5-3.5A3.5 3.5 0 0 0 6.5 12zM4 19.2c0-1.9 1.1-3.2 2.5-3.2S9 17.3 9 19.2v.8H4v-.8zm7.5 0c0-1.9 1.1-3.2 2.5-3.2s2.5 1.3 2.5 3.2v.8h-5v-.8z"/></svg>';
+  var ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.3 7.3 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.5c.1-.1.2-.3.3-.4s0-.3 0-.4-.5-1.3-.7-1.7-.3-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4 5.3 5.3 0 0 0 3.2.6 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.4-.3z"/></svg>';
+  var ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.1a3 3 0 0 0-2 .8l-6.4-3.7a3.4 3.4 0 0 0 0-2.4L16 7.1a3 3 0 1 0-.9-2.1v.3L8.6 9a3 3 0 1 0 0 6l6.5 3.7v.3a3 3 0 1 0 2.9-2.9z"/></svg>';
+  var ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h9a2 2 0 0 1 2 2v9h-2V5H9V3zm-4 4h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/></svg>';
+  function invCount() { try { return Math.max(0, parseInt(localStorage.getItem('pf-inv-n') || '0', 10) || 0); } catch (e) { return 0; } }
+  function invBump() { try { localStorage.setItem('pf-inv-n', String(invCount() + 1)); } catch (e) {} }
+  function invMsg() {
+    var c = covaCfgLocal();
+    var t = String(c.inviteText || '').trim() || T('جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا:', 'Try Cova on Sakr World: wall, friends and chat in one place. Sign in with Google and start here:');
+    return t.indexOf('{link}') > -1 ? t.replace('{link}', INVITE_LINK) : (t + ' ' + INVITE_LINK);
+  }
+  function invBar() {
+    var c = covaCfgLocal();
+    if (c.inviteOn === false) return '';
+    var n = invCount();
+    return '<button class="pf-inv-btn" id="pf-inv-open">' + ICON_INV + '<span>' + esc(T('ادعُ أصدقاءك', 'Invite your friends')) + '</span>'
+      + (n ? '<b>' + esc(T('دعوت ' + n, 'Invited ' + n)) + '</b>' : '') + '</button>';
+  }
+  function bindInvite(root) {
+    var btn = root && root.querySelector('#pf-inv-open');
+    if (btn) btn.onclick = openInvite;
+  }
+  function openInvite() {
+    var msg = invMsg();
+    var o = overlay('<div class="pf-inv"><h4>' + esc(T('ادعُ أصدقاءك لكوفا', 'Invite your friends to Cova')) + '</h4>'
+      + '<p>' + esc(T('ابعت الدعوة على واتساب أو أي تطبيق تاني، واللينك بيفتح كوفا على طول.', 'Send it on WhatsApp or any other app; the link opens Cova straight away.')) + '</p>'
+      + '<div class="pf-inv-txt">' + esc(msg) + '</div>'
+      + '<div class="pf-inv-acts">'
+      + '<button class="wa" data-inv="wa">' + ICON_WA + '<span>' + esc(T('واتساب', 'WhatsApp')) + '</span></button>'
+      + '<button class="sh" data-inv="sh">' + ICON_SHARE + '<span>' + esc(T('مشاركة في تطبيق تاني', 'Share to another app')) + '</span></button>'
+      + '<button data-inv="cp">' + ICON_COPY + '<span>' + esc(T('نسخ اللينك', 'Copy the link')) + '</span></button></div>'
+      + '<div class="pf-inv-note" id="pf-inv-note"></div>'
+      + '<button class="pf-inv-x" id="pf-inv-x">' + esc(T('إغلاق', 'Close')) + '</button></div>');
+    var note = o.querySelector('#pf-inv-note');
+    function done(txt) {
+      invBump();
+      note.textContent = txt;
+      var n = invCount();
+      var bar = S.el && S.el.querySelector('#pf-inv-open b');
+      if (bar) bar.textContent = T('دعوت ' + n, 'Invited ' + n);
+      else if (S.el && S.el.querySelector('#pf-inv-open')) {
+        var b2 = S.el.querySelector('#pf-inv-open');
+        var tag = document.createElement('b'); tag.textContent = T('دعوت ' + n, 'Invited ' + n); b2.appendChild(tag);
+      }
+    }
+    o.querySelector('#pf-inv-x').onclick = function () { o.remove(); };
+    o.querySelector('[data-inv="wa"]').onclick = function () {
+      try { window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener'); } catch (e) {}
+      done(T('تمام — كمّل البعت في واتساب.', 'Done — finish sending it in WhatsApp.'));
+    };
+    o.querySelector('[data-inv="sh"]').onclick = function () {
+      if (navigator.share) {
+        navigator.share({ title: 'عالم صقر — كوفا', text: msg, url: INVITE_LINK }).then(function () {
+          done(T('اتشيركت. شكراً!', 'Shared. Thanks!'));
+        }).catch(function () {});
+      } else {
+        try { navigator.clipboard.writeText(msg); } catch (e) {}
+        done(T('المشاركة مش مدعومة هنا — اللينك اتنسخ.', 'Sharing is not supported here — the link is copied.'));
+      }
+    };
+    o.querySelector('[data-inv="cp"]').onclick = function () {
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = msg; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(function () { done(T('اللينك اتنسخ.', 'Link copied.')); }).catch(function () { fallback(); done(T('اللينك اتنسخ.', 'Link copied.')); });
+      } else { fallback(); done(T('اللينك اتنسخ.', 'Link copied.')); }
+    };
+  }
+
   function renderFriends() {
     var d = S.data || { friends: [] };
     if (!d.friends.length) {
-      body('<div class="pf-fr-empty">' + esc(T('لسه مفيش أصدقاء. ابحث فوق بالاسم أو الإيميل وابعت طلب.', 'No friends yet. Search above by name or email and send a request.')) + '</div>');
+      body(invBar() + '<div class="pf-fr-empty">' + esc(T('لسه مفيش أصدقاء. ابحث فوق بالاسم أو الإيميل وابعت طلب.', 'No friends yet. Search above by name or email and send a request.')) + '</div>');
+      bindInvite(S.el && S.el.querySelector('#pf-fr-body'));
       paintSuggestions();
       return;
     }
-    body(d.friends.map(function (f) {
+    body(invBar() + d.friends.map(function (f) {
       var last = f.last ? ((f.last.mine ? T('إنت: ', 'You: ') : '') + f.last.body) : T('ابدأ الكلام', 'Say hello');
       var t = f.last ? timeOf(f.last.created_at) : '';
       return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 56)
@@ -808,6 +903,7 @@
         + '</div>';
     }).join(''));
     var b = S.el.querySelector('#pf-fr-body');
+    bindInvite(b);
     if (b && !b.querySelector('#pf-sug-slot')) {
       var slot = document.createElement('div');
       slot.id = 'pf-sug-slot';
