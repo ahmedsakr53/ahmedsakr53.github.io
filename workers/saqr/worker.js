@@ -3060,6 +3060,22 @@ async function socAreFriends(env, uid, other) {
   return !!(r && r.ok);
 }
 
+
+// ===== البروفايل: أصدقاء + متابعين + بوستات على الحائط =====
+async function wallEnsure(env) {
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS wall_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, wall INTEGER NOT NULL, author INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL)").run();
+  } catch (e) {}
+  try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS wall_idx ON wall_posts (wall, id)').run(); } catch (e) {}
+}
+async function socCounts(env, uid) {
+  const fr = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(uid).first();
+  const fo = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'pending' AND b = ?1").bind(uid).first();
+  const fg = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'pending' AND a = ?1").bind(uid).first();
+  return { friends: (fr && fr.n) || 0, followers: (fo && fo.n) || 0, following: (fg && fg.n) || 0 };
+}
+function socCanPost(rel) { return rel === 'friend' || rel === 'in' || rel === 'out' || rel === 'follow'; }
+
 async function handleFriends(request, env, origin, url) {
   if (!env.DB) return socOut({ ok: false, err: 'db' }, origin, 503);
   const uid = await readSession(env, request);
@@ -3110,12 +3126,73 @@ async function handleFriends(request, env, origin, url) {
       if (f) rel = f.status === 'accepted' ? 'friend' : (f.a === uid ? 'out' : 'in');
     }
     const ex = await profExtra(env, id);
+    const cnt = await socCounts(env, id);
+    const relOut = rel === 'out' ? 'follow' : rel; // طلب مرسل ومعلق = متابعة
     return socOut({ ok: true, user: {
       id: u.id, name: u.name, picture: (ex && ex.picture) || u.picture || '', owner: !!u.owner,
       bio: (ex && ex.bio) || '', education: (ex && ex.education) || '', city: (ex && ex.city) || '', age: (ex && ex.age) || 0,
       points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
-      joined: u.created_at || '', rel: rel,
+      followers: cnt.followers, following: cnt.following,
+      joined: u.created_at || '', rel: relOut, relRaw: rel, canPost: (id === uid) || socCanPost(rel),
     } }, origin);
+  }
+
+  // ---- friends of one person, 10 at a time
+  if (url.pathname === '/profile/friends' && request.method === 'GET') {
+    const id = Math.round(+url.searchParams.get('id'));
+    const after = Math.round(+url.searchParams.get('after') || 0);
+    if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const r = await env.DB.prepare("SELECT u.id, u.name, u.picture, u.owner FROM friends f JOIN users u ON u.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.status = 'accepted' AND (f.a = ?1 OR f.b = ?1) AND u.id > ?2 ORDER BY u.id LIMIT 11").bind(id, after).all();
+    const rows = (r && r.results) || [];
+    const items = rows.slice(0, 10).map((u) => ({ id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner }));
+    return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0 }, origin);
+  }
+
+  // ---- wall: newest first, 10 at a time
+  if (url.pathname === '/wall' && request.method === 'GET') {
+    await wallEnsure(env);
+    const id = Math.round(+url.searchParams.get('id'));
+    const before = Math.round(+url.searchParams.get('before') || 0);
+    if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const sql = 'SELECT p.id, p.body, p.created_at, p.author, u.name, u.picture, u.owner FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1'
+      + (before ? ' AND p.id < ?2' : '') + ' ORDER BY p.id DESC LIMIT 11';
+    const st = before ? env.DB.prepare(sql).bind(id, before) : env.DB.prepare(sql).bind(id);
+    const r = await st.all();
+    const rows = (r && r.results) || [];
+    const items = rows.slice(0, 10).map((x) => ({
+      id: x.id, body: x.body, created_at: x.created_at, author: x.author,
+      name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid,
+    }));
+    return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0, me: uid }, origin);
+  }
+
+  // ---- write on someone's wall (friends and followers only)
+  if (url.pathname === '/wall' && request.method === 'POST') {
+    await wallEnsure(env);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const to = Math.round(+b.id);
+    const body = String(b.body || '').trim().slice(0, 600);
+    if (!to || !body) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    if (to !== uid) {
+      const f = await env.DB.prepare('SELECT status FROM friends WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)').bind(uid, to).first();
+      if (!f) return socOut({ ok: false, err: 'follow' }, origin, 403);
+    }
+    const when = new Date().toISOString();
+    await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(to, uid, body, when).run();
+    return socOut({ ok: true }, origin);
+  }
+
+  // ---- the page owner deletes a post from their own wall
+  if (url.pathname === '/wall/delete' && request.method === 'POST') {
+    await wallEnsure(env);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const pid = Math.round(+b.id);
+    if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const row = await env.DB.prepare('SELECT wall, author FROM wall_posts WHERE id = ?1').bind(pid).first();
+    if (!row) return socOut({ ok: false, err: 'none' }, origin, 404);
+    if (row.wall !== uid && row.author !== uid) return socOut({ ok: false, err: 'auth' }, origin, 403);
+    await env.DB.prepare('DELETE FROM wall_posts WHERE id = ?1').bind(pid).run();
+    return socOut({ ok: true }, origin);
   }
 
   // ---- people to add (not friends, no pending request), newest first
@@ -3246,8 +3323,8 @@ export default {
     }
     if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
     if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);
-    if ((url.pathname === '/friends' || url.pathname === '/friends/search' || url.pathname === '/friends/suggest' || url.pathname === '/profile') && request.method === 'GET') return handleFriends(request, env, origin, url);
-    if ((url.pathname === '/friends/request' || url.pathname === '/friends/respond' || url.pathname === '/friends/remove') && request.method === 'POST') return handleFriends(request, env, origin, url);
+    if ((url.pathname === '/friends' || url.pathname === '/friends/search' || url.pathname === '/friends/suggest' || url.pathname === '/profile' || url.pathname === '/profile/friends' || url.pathname === '/wall') && request.method === 'GET') return handleFriends(request, env, origin, url);
+    if ((url.pathname === '/friends/request' || url.pathname === '/friends/respond' || url.pathname === '/friends/remove' || url.pathname === '/wall' || url.pathname === '/wall/delete') && request.method === 'POST') return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat' && (request.method === 'GET' || request.method === 'POST')) return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat/status') return handleStatus(env, origin);
     if (url.pathname === '/exam/start' && (request.method === 'POST' || request.method === 'GET')) return handleExamStart(request, env, origin);
