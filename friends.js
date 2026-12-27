@@ -684,7 +684,7 @@
 
   function load(quiet) {
     api('/friends').then(function (r) {
-      if (r && r.ok) S.vip = !!r.vip;
+      if (r && r.ok) { S.vip = !!r.vip; S.me = r.me || S.me; }
       if (!r || !r.ok) {
         if (!quiet && r && r.err === 'off') body('<div class="pf-fr-empty">' + esc(T('الأصدقاء متوقفين مؤقتًا.', 'Friends is turned off right now.')) + '</div>');
         return;
@@ -1871,7 +1871,9 @@
       if (reset) { wallAfter = 0; wallDone = false; }
       api('/wall?id=' + id + (wallAfter ? '&before=' + wallAfter : '')).then(function (r) {
         if (!r || !r.ok || !document.body.contains(o)) return;
+        var hadMe = !!me;
         me = r.me || me;
+        if (!hadMe && me) paint(cur);
         var items = r.items || [];
         if (!r.next) wallDone = true; else wallAfter = r.next;
         drawWall(items, !reset);
