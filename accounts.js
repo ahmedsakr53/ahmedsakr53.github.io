@@ -307,6 +307,9 @@
       + '<label class="pf-acct-row" style="display:flex;align-items:center;gap:8px;margin-top:10px">'
       + '<input type="checkbox" id="pf-set-rr" style="width:auto;margin:0" ' + ((localStorage.getItem('pf-rr') || 'on') === 'off' ? '' : 'checked') + '>'
       + '<span>' + esc(T('علامات القراءة (✓✓) في الشات', 'Read receipts (✓✓) in chat')) + '</span></label>'
+      + '<label class="pf-acct-row" style="display:flex;align-items:center;gap:8px;margin-top:10px">'
+      + '<input type="checkbox" id="pf-set-snd" style="width:auto;margin:0" ' + ((localStorage.getItem('pf-snd') || 'on') === 'off' ? '' : 'checked') + '>'
+      + '<span>' + esc(T('أصوات الشات (رسالة جاية، إرسال، استلام)', 'Chat sounds (incoming, sent, received)')) + '</span></label>'
       + '<button type="button" class="pf-acct-save" id="pf-set-save">' + esc(T('حفظ', 'Save')) + '</button>'
       + '<button type="button" class="pf-acct-out" id="pf-set-reset">' + esc(T('رجّع صورة جوجل', 'Use my Google photo')) + '</button>'
       + '<div class="pf-acct-msg" id="pf-set-msg"></div>'
@@ -343,6 +346,14 @@
         m.className = 'pf-acct-msg ok';
         m.textContent = on ? T('علامات القراءة اتفتحت', 'Read receipts on') : T('علامات القراءة اتقفلت', 'Read receipts off');
       }).catch(function () {});
+    };
+    wrap.querySelector('#pf-set-snd').onchange = function () {
+      var on = wrap.querySelector('#pf-set-snd').checked;
+      try { localStorage.setItem('pf-snd', on ? 'on' : 'off'); } catch (e) {}
+      var m = wrap.querySelector('#pf-set-msg');
+      m.className = 'pf-acct-msg ok';
+      m.textContent = on ? T('الأصوات اتفتحت', 'Sounds on') : T('الأصوات اتقفلت', 'Sounds off');
+      if (on && window.pfFriends && window.pfFriends.preview) { try { window.pfFriends.preview('in'); } catch (e) {} }
     };
     wrap.querySelector('#pf-set-reset').onclick = function () {
       wrap.querySelector('#pf-set-pic-url').value = '';

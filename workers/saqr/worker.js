@@ -3109,8 +3109,8 @@ async function socEnsureRank(env) {
   }
   try { await env.DB.prepare("UPDATE users SET rank = 'owner' WHERE owner = 1 AND (rank IS NULL OR rank = '' OR rank = 'normal')").run(); } catch (e) {}
 }
-function socFresh(created, demo) {
-  if (demo) return false;
+function socFresh(created, demo, owner) {
+  if (demo || owner) return false;
   const t = Date.parse(created || '');
   if (!t) return false;
   const age = Date.now() - t;
@@ -3189,7 +3189,7 @@ async function handleFriends(request, env, origin, url) {
       followers: cnt.followers, following: cnt.following,
       joined: u.created_at || '', rel: relOut, relRaw: rel, canPost: (id === uid) || socCanPost(rel),
       rank: socRankOf(u.rank, u.owner), gender: u.gender || '',
-      fresh: socFresh(u.created_at, u.demo),
+      fresh: socFresh(u.created_at, u.demo, u.owner),
     } }, origin);
   }
 
