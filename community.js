@@ -13,7 +13,7 @@
 
   var css = ''
     + '.pf-com{position:fixed;inset:0;z-index:9400;background:linear-gradient(180deg,#0b1220 0%,#0e1729 40%,#0b1220 100%);color:#e8eefc;display:flex;flex-direction:column;font-family:inherit}'
-    + '.pf-com-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.16);background:linear-gradient(135deg,#0E7C86,#12A0A8);position:relative;z-index:2}'
+    + '.pf-com-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.16);background:linear-gradient(135deg,#4B2DE0,#8B5CF6);position:relative;z-index:2}'
     + '.pf-com-stats{display:flex;gap:6px;align-items:center}'
     + '.pf-com-search{display:flex;align-items:center;gap:8px;margin:10px 12px 2px;padding:0 14px;background:rgba(10,18,32,.92);border:1px solid rgba(96,126,186,.22);border-radius:999px;height:44px;flex:0 0 auto}'
     + '.pf-com-mag{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}'
@@ -34,17 +34,17 @@
     + '.pf-com-t span{font-size:11.5px;color:#8fa0c0}'
     + '.pf-com-ico{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center}'
     + '.pf-com-ico svg{width:22px;height:22px;fill:#fff;color:#fff}'
-    + '.pf-com-b{flex:1;overflow-y:auto;padding:14px 12px 20px;max-width:560px;width:100%;margin:0 auto;background-image:linear-gradient(rgba(5,18,22,.86),rgba(5,18,22,.92)),url("photos/cova-bg.webp");background-size:cover;background-position:center}'
-    + '.pf-gate{background:rgba(9,28,33,.86);border:1px solid rgba(18,160,168,.35);border-radius:18px;padding:22px 18px;text-align:center;margin-top:8vh;backdrop-filter:blur(6px)}'
-    + '.pf-gate h3{margin:0 0 8px;font-size:17px;color:#F2FBFC}'
+    + '.pf-com-b{flex:1;overflow-y:auto;padding:14px 12px 20px;max-width:560px;width:100%;margin:0 auto;background-image:radial-gradient(120% 80% at 85% 0%,rgba(139,92,246,.30),rgba(75,45,224,.10) 45%,transparent 70%),linear-gradient(180deg,#120C2C,#1B1440);background-size:cover;background-position:center}'
+    + '.pf-gate{background:rgba(9,28,33,.86);border:1px solid rgba(139,92,246,.35);border-radius:18px;padding:22px 18px;text-align:center;margin-top:8vh;backdrop-filter:blur(6px)}'
+    + '.pf-gate h3{margin:0 0 8px;font-size:17px;color:#F4F2FF}'
     + '.pf-gate p{color:#cfe6e8;font-size:13px;line-height:1.9;margin:0 0 16px}'
-    + '.pf-gate button{background:#12A0A8;color:#04191c;border:0;border-radius:14px;padding:12px 20px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}'
+    + '.pf-gate button{background:#8B5CF6;color:#04191c;border:0;border-radius:14px;padding:12px 20px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}'
     + '.pf-gate .pf-gate-note{font-size:11.5px;color:#9fc4c8;margin-top:12px}'
-    + 'html[data-theme="light"] .pf-gate{background:rgba(255,255,255,.94);border-color:rgba(14,124,134,.22);box-shadow:0 10px 30px rgba(6,52,58,.08)}'
-    + 'html[data-theme="light"] .pf-gate h3{color:#06343A}'
+    + 'html[data-theme="light"] .pf-gate{background:rgba(255,255,255,.94);border-color:rgba(75,45,224,.22);box-shadow:0 10px 30px rgba(27,20,64,.08)}'
+    + 'html[data-theme="light"] .pf-gate h3{color:#1B1440}'
     + 'html[data-theme="light"] .pf-gate p{color:#2c5a61}'
     + 'html[data-theme="light"] .pf-gate .pf-gate-note{color:#4a7a80}'
-    + 'html[data-theme="light"] .pf-com-h{border-bottom-color:rgba(6,52,58,.12)}'
+    + 'html[data-theme="light"] .pf-com-h{border-bottom-color:rgba(27,20,64,.12)}'
     + '#pf-hero3{display:flex;justify-content:center;align-items:stretch;gap:10px;width:100%;margin:16px 0 6px;flex-wrap:nowrap}'
     + '.pf-sq{flex:1 1 0;max-width:118px;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:22px;color:#fff;text-decoration:none;font-weight:800;font-size:12.5px;line-height:1.25;text-align:center;padding:8px 6px;border:1px solid rgba(255,255,255,.18)}'
     + '.pf-sq svg{width:26px;height:26px;fill:#fff;flex:0 0 26px}'
@@ -62,9 +62,9 @@
   var MAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.2 4.2 1.4-1.4-4.2-4.2A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/></svg>';
   /* لوجو كوفا شات: فقاعة كلام وفيها حرف C — مش أيقونة شخص عامة */
   var ICON = '<svg viewBox="0 0 32 32" aria-hidden="true">'
-    + '<path d="M16 3C8.9 3 3 8.1 3 14.4c0 3.6 1.9 6.8 4.9 8.9v5.2l4.9-2.7c1 .2 2.1.3 3.2.3 7.1 0 13-5.1 13-11.7S23.1 3 16 3z" fill="currentColor" opacity=".16"/>'
-    + '<path d="M16 3C8.9 3 3 8.1 3 14.4c0 3.6 1.9 6.8 4.9 8.9v5.2l4.9-2.7c1 .2 2.1.3 3.2.3 7.1 0 13-5.1 13-11.7S23.1 3 16 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>'
-    + '<path d="M20.7 10.9a5.9 5.9 0 1 0 0 7.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>'
+    + '<path d="M13.3 3.6c-5.4 0-9.8 3.7-9.8 8.3 0 2.5 1.3 4.7 3.4 6.2v4.2l4.1-2.3c.7.1 1.5.2 2.3.2 5.4 0 9.8-3.7 9.8-8.3S18.7 3.6 13.3 3.6z" fill="currentColor" opacity=".5"/>'
+    + '<path d="M18.9 9.6c5.2 0 9.4 3.6 9.4 8 0 2.4-1.2 4.5-3.2 6v4l-4-2.2c-.7.1-1.4.2-2.2.2-5.2 0-9.4-3.6-9.4-8s4.2-8 9.4-8z" fill="currentColor"/>'
+    + '<circle cx="16" cy="17.8" r="1.15" fill="#fff" opacity=".95"/><circle cx="19.2" cy="17.8" r="1.15" fill="#fff" opacity=".95"/><circle cx="22.4" cy="17.8" r="1.15" fill="#fff" opacity=".95"/>'
     + '</svg>';
 
   function page() {
@@ -219,7 +219,7 @@
     if (document.getElementById('pf-hero3')) return;
     var row = document.createElement('div');
     row.id = 'pf-hero3';
-    var com = square('#/community', 'Cova Chat', ICON, 'linear-gradient(150deg,#0E7C86,#12A0A8)', '0 14px 30px rgba(14,124,134,.34)');
+    var com = square('#/community', 'Cova Chat', ICON, 'linear-gradient(150deg,#4B2DE0,#8B5CF6)', '0 14px 30px rgba(75,45,224,.34)');
     var t2 = square(tools.getAttribute('href') || '#', T('الأدوات والألعاب', 'Tools & games'), ICON_PAD, 'linear-gradient(150deg,#0e8a9e,#16b9cf)', '0 14px 30px rgba(14,138,158,.3)');
     var a2 = square(acad.getAttribute('href') || '#', T('الأكاديمية', 'Academy'), ICON_CAP, 'linear-gradient(150deg,#1f5fd0,#3f8bff)', '0 14px 30px rgba(31,95,208,.3)');
     row.appendChild(com); row.appendChild(t2); row.appendChild(a2);

@@ -1335,6 +1335,24 @@ async function handleAdminApi(request, env, ctx, url) {
       const r = await env.DB.prepare('SELECT id, email, name, demo, owner, created_at FROM users ORDER BY id').all();
       return Response.json({ ok: true, users: (r && r.results) || [] });
     }
+    if (b.action === 'rank') {
+      await socEnsureRank(env);
+      const id = Math.round(+b.id);
+      const rk = String(b.rank || '').toLowerCase();
+      if (!id || ['normal', 'vip', 'vvip'].indexOf(rk) < 0) return Response.json({ ok: false, err: 'bad' }, { status: 400 });
+      const u = await env.DB.prepare('SELECT id, owner FROM users WHERE id = ?1').bind(id).first();
+      if (!u) return Response.json({ ok: false, err: 'none' }, { status: 404 });
+      await env.DB.prepare('UPDATE users SET rank = ?1 WHERE id = ?2').bind(rk, id).run();
+      return Response.json({ ok: true, id, rank: socRankOf(rk, u.owner) });
+    }
+    if (b.action === 'gender') {
+      await socEnsureRank(env);
+      const id = Math.round(+b.id);
+      const g = String(b.gender || '').toLowerCase();
+      if (!id || ['m', 'f', ''].indexOf(g) < 0) return Response.json({ ok: false, err: 'bad' }, { status: 400 });
+      await env.DB.prepare('UPDATE users SET gender = ?1 WHERE id = ?2').bind(g, id).run();
+      return Response.json({ ok: true, id, gender: g });
+    }
     if (b.action === 'deluser') {
       const id = Math.round(+b.id);
       if (!id) return Response.json({ ok: false, err: 'bad' }, { status: 400 });
@@ -3039,7 +3057,7 @@ function socBody(s) { return String(s || '').replace(/\u0000/g, '').trim().slice
 
 async function socFriendsList(env, uid) {
   const r = await env.DB.prepare(
-    'SELECT f.a, f.b, f.status, f.created_at, u.id AS oid, u.name AS oname, u.picture AS opic, u.owner AS oowner FROM friends f ' +
+    'SELECT f.a, f.b, f.status, f.created_at, u.id AS oid, u.name AS oname, u.picture AS opic, u.owner AS oowner, u.rank AS orank, u.gender AS ogender FROM friends f ' +
     'JOIN users u ON u.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END ' +
     'WHERE f.a = ?1 OR f.b = ?1'
   ).bind(uid).all();
@@ -3085,6 +3103,24 @@ async function wallEnsure(env) {
   } catch (e) {}
   try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS wall_idx ON wall_posts (wall, id)').run(); } catch (e) {}
 }
+async function socEnsureRank(env) {
+  for (const q of ["ALTER TABLE users ADD COLUMN rank TEXT DEFAULT 'normal'", "ALTER TABLE users ADD COLUMN gender TEXT DEFAULT ''"]) {
+    try { await env.DB.prepare(q).run(); } catch (e) {}
+  }
+  try { await env.DB.prepare("UPDATE users SET rank = 'owner' WHERE owner = 1 AND (rank IS NULL OR rank = '' OR rank = 'normal')").run(); } catch (e) {}
+}
+function socFresh(created, demo) {
+  if (demo) return false;
+  const t = Date.parse(created || '');
+  if (!t) return false;
+  const age = Date.now() - t;
+  return age >= 0 && age < 48 * 3600 * 1000;
+}
+function socRankOf(r, owner) {
+  const v = String(r || '').toLowerCase();
+  if (owner) return 'owner';
+  return v === 'vip' || v === 'vvip' || v === 'owner' ? v : 'normal';
+}
 async function socCounts(env, uid) {
   const fr = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(uid).first();
   const fo = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'pending' AND b = ?1").bind(uid).first();
@@ -3099,6 +3135,7 @@ async function handleFriends(request, env, origin, url) {
   if (!uid) return socOut({ ok: false, err: 'auth' }, origin, 401);
   const cfg = await socCfg(env);
   if (!cfg.on) return socOut({ ok: false, err: 'off' }, origin, 403);
+  await socEnsureRank(env);
 
   // ---- list
   if (url.pathname === '/friends' && request.method === 'GET') {
@@ -3114,9 +3151,9 @@ async function handleFriends(request, env, origin, url) {
     const like = '%' + q.toLowerCase() + '%';
     // an empty query lists everybody: no tap-to-reveal step
     const r = q.length < 1
-      ? await env.DB.prepare('SELECT id, name, picture, owner FROM users WHERE id != ?1' + demoWhere + ' ORDER BY id DESC LIMIT 40').bind(uid).all()
+      ? await env.DB.prepare('SELECT id, name, picture, owner, rank, gender FROM users WHERE id != ?1' + demoWhere + ' ORDER BY id DESC LIMIT 40').bind(uid).all()
       : await env.DB.prepare(
-        'SELECT id, name, picture, owner FROM users WHERE id != ?1' + demoWhere + ' AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY (lower(name) LIKE ?3) DESC, id DESC LIMIT 30'
+        'SELECT id, name, picture, owner, rank, gender FROM users WHERE id != ?1' + demoWhere + ' AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY (lower(name) LIKE ?3) DESC, id DESC LIMIT 30'
       ).bind(uid, like, q.toLowerCase() + '%').all();
     const rel = await env.DB.prepare('SELECT a, b, status FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
     const state = {};
@@ -3134,7 +3171,7 @@ async function handleFriends(request, env, origin, url) {
   if (url.pathname === '/profile' && request.method === 'GET') {
     const id = Math.round(+url.searchParams.get('id'));
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const u = await env.DB.prepare('SELECT id, name, picture, points, streak, owner, created_at FROM users WHERE id = ?1').bind(id).first();
+    const u = await env.DB.prepare('SELECT id, name, picture, points, streak, owner, created_at, rank, gender, demo FROM users WHERE id = ?1').bind(id).first();
     if (!u) return socOut({ ok: false, err: 'none' }, origin, 404);
     const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(id).first();
     let rel = '';
@@ -3151,6 +3188,8 @@ async function handleFriends(request, env, origin, url) {
       points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
       followers: cnt.followers, following: cnt.following,
       joined: u.created_at || '', rel: relOut, relRaw: rel, canPost: (id === uid) || socCanPost(rel),
+      rank: socRankOf(u.rank, u.owner), gender: u.gender || '',
+      fresh: socFresh(u.created_at, u.demo),
     } }, origin);
   }
 
@@ -3159,9 +3198,9 @@ async function handleFriends(request, env, origin, url) {
     const id = Math.round(+url.searchParams.get('id'));
     const after = Math.round(+url.searchParams.get('after') || 0);
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const r = await env.DB.prepare("SELECT u.id, u.name, u.picture, u.owner FROM friends f JOIN users u ON u.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.status = 'accepted' AND (f.a = ?1 OR f.b = ?1) AND u.id > ?2 ORDER BY u.id LIMIT 11").bind(id, after).all();
+    const r = await env.DB.prepare("SELECT u.id, u.name, u.picture, u.owner, u.rank FROM friends f JOIN users u ON u.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.status = 'accepted' AND (f.a = ?1 OR f.b = ?1) AND u.id > ?2 ORDER BY u.id LIMIT 11").bind(id, after).all();
     const rows = (r && r.results) || [];
-    const items = rows.slice(0, 10).map((u) => ({ id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner }));
+    const items = rows.slice(0, 10).map((u) => ({ id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rank: socRankOf(u.rank, u.owner) }));
     return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0 }, origin);
   }
 
@@ -3171,14 +3210,14 @@ async function handleFriends(request, env, origin, url) {
     const id = Math.round(+url.searchParams.get('id'));
     const before = Math.round(+url.searchParams.get('before') || 0);
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const sql = 'SELECT p.id, p.body, p.created_at, p.author, u.name, u.picture, u.owner FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1'
+    const sql = 'SELECT p.id, p.body, p.created_at, p.author, u.name, u.picture, u.owner, u.rank FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1'
       + (before ? ' AND p.id < ?2' : '') + ' ORDER BY p.id DESC LIMIT 11';
     const st = before ? env.DB.prepare(sql).bind(id, before) : env.DB.prepare(sql).bind(id);
     const r = await st.all();
     const rows = (r && r.results) || [];
     const items = rows.slice(0, 10).map((x) => ({
       id: x.id, body: x.body, created_at: x.created_at, author: x.author,
-      name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid,
+      name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner),
     }));
     return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0, me: uid }, origin);
   }
