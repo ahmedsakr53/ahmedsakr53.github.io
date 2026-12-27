@@ -314,6 +314,12 @@
     + '.pf-inv-btn{display:flex;align-items:center;gap:8px;width:100%;border:1px solid #2b3f63;background:linear-gradient(180deg,#16233a,#131d30);color:#dbe7fb;border-radius:14px;padding:11px 13px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:10px}'
     + '.pf-inv-btn svg{width:17px;height:17px;fill:#5aa2ff;flex:0 0 17px}'
     + '.pf-inv-btn b{margin-inline-start:auto;font-size:11px;color:#8fb6f5;font-weight:700}'
+    + '.pf-inst-btn{display:flex;align-items:center;gap:8px;width:100%;border:1px dashed #2f4666;background:rgba(44,107,237,.10);color:#cfe0fb;border-radius:14px;padding:10px 13px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;margin-bottom:10px}'
+    + '.pf-inst-btn svg{width:17px;height:17px;fill:#7fb0ff;flex:0 0 17px}'
+    + '.pf-inst-btn b{margin-inline-start:auto;font-size:10.5px;color:#9fc0f0;font-weight:700;border:1px solid #33507a;border-radius:999px;padding:2px 8px}'
+    + 'html[data-theme="light"] .pf-inst-btn{background:rgba(44,107,237,.07);border-color:#c3d4ee;color:#1b3357}'
+    + 'html[data-theme="light"] .pf-inst-btn svg{fill:#2C6BED}'
+    + 'html[data-theme="light"] .pf-inst-btn b{color:#3d5b86;border-color:#c3d4ee}'
     + '.pf-inv{background:#111c2e;border:1px solid #26374f;border-radius:20px;padding:16px;width:min(340px,92vw);color:#e8eefc}'
     + '.pf-inv h4{font-size:15px;margin:0 0 6px;font-weight:800}'
     + '.pf-inv p{font-size:12.5px;color:#93a7c4;margin:0 0 10px;line-height:1.7}'
@@ -841,6 +847,20 @@
     }
     return full;
   }
+  var ICON_DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.1l3.2-3.2 1.4 1.4L12 15.9l-5.6-5.6 1.4-1.4L11 12.1V3z"/><path d="M5 18h14v2H5z"/></svg>';
+  function instState() {
+    try { return (window.pfInstallReady ? window.pfInstallReady() : {}) || {}; } catch (e) { return {}; }
+  }
+  function instBar() {
+    if (instState().installed) return '';
+    return '<button class="pf-inst-btn" id="pf-inst-cova">' + ICON_DL
+      + '<span>' + esc(T('ثبّت كوفا على شاشتك', 'Install Cova on your screen')) + '</span>'
+      + '<b>' + esc(T('تطبيق', 'App')) + '</b></button>';
+  }
+  function bindInstall(root) {
+    var b = root && root.querySelector('#pf-inst-cova');
+    if (b) b.onclick = function () { try { if (window.pfInstall) window.pfInstall(); } catch (e) {} };
+  }
   function invBar() {
     var c = covaCfgLocal();
     if (c.inviteOn === false) return '';
@@ -907,12 +927,13 @@
   function renderFriends() {
     var d = S.data || { friends: [] };
     if (!d.friends.length) {
-      body(invBar() + '<div class="pf-fr-empty">' + esc(T('لسه مفيش أصدقاء. ابحث فوق بالاسم أو الإيميل وابعت طلب.', 'No friends yet. Search above by name or email and send a request.')) + '</div>');
+      body(invBar() + instBar() + '<div class="pf-fr-empty">' + esc(T('لسه مفيش أصدقاء. ابحث فوق بالاسم أو الإيميل وابعت طلب.', 'No friends yet. Search above by name or email and send a request.')) + '</div>');
       bindInvite(S.el && S.el.querySelector('#pf-fr-body'));
+      bindInstall(S.el && S.el.querySelector('#pf-fr-body'));
       paintSuggestions();
       return;
     }
-    body(invBar() + d.friends.map(function (f) {
+    body(invBar() + instBar() + d.friends.map(function (f) {
       var last = f.last ? ((f.last.mine ? T('إنت: ', 'You: ') : '') + f.last.body) : T('ابدأ الكلام', 'Say hello');
       var t = f.last ? timeOf(f.last.created_at) : '';
       return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 56)
@@ -922,6 +943,7 @@
     }).join(''));
     var b = S.el.querySelector('#pf-fr-body');
     bindInvite(b);
+    bindInstall(b);
     if (b && !b.querySelector('#pf-sug-slot')) {
       var slot = document.createElement('div');
       slot.id = 'pf-sug-slot';
@@ -1815,6 +1837,7 @@
       var selfId = (S.data && S.data.me) || S.me || me || 0;
       var mine = !!selfId && String(selfId) === String(id);
       if (mine) acts.innerHTML = '<button class="pri" id="pf-pg-edit">' + esc(T('تعديل بياناتي', 'Edit my info')) + '</button>'
+        + (instState().installed ? '' : '<button id="pf-pg-inst">' + esc(T('ثبّت التطبيق', 'Install app')) + '</button>')
         + (u.owner ? '<div class="pf-own-tools"><button data-own="seed">' + esc(T('زرع تفاعلات الديمو', 'Seed demo engagement')) + '</button>'
           + '<button data-own="audit">' + esc(T('مراجعة الحوائط', 'Audit walls')) + '</button>'
           + '<button data-own="move">' + esc(T('نقل البوستات لحائط صاحبها', 'Move posts to own wall')) + '</button></div>' : '');
@@ -1824,6 +1847,8 @@
       else if (rel === 'in') acts.innerHTML = '<button class="pf-yes" id="pf-pg-accept">' + ICON_YES + esc(T('قبول', 'Accept')) + '</button>'
         + '<button id="pf-pg-decline">' + ICON_NO + esc(T('رفض', 'Decline')) + '</button>';
       else acts.innerHTML = '<button class="pri" id="pf-pg-add">' + esc(T('طلب صداقة', 'Add friend')) + '</button>';
+      var pgi = q('#pf-pg-inst');
+      if (pgi) pgi.onclick = function () { try { if (window.pfInstall) window.pfInstall(); } catch (e) {} };
       var m = q('#pf-pg-msg');
       if (m) m.onclick = function () { o.remove(); if (S.el && S.el.classList && S.el.classList.contains('pf-fr-ov')) { close(); open(); setTimeout(function () { openChat(id); }, 250); } else openChat(id); };
       Array.prototype.forEach.call(acts.querySelectorAll('[data-own]'), function (b) {
