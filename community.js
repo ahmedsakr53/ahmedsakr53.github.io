@@ -13,7 +13,12 @@
 
   var css = ''
     + '.pf-com{position:fixed;inset:0;z-index:8200;background:linear-gradient(180deg,#0b1220 0%,#0e1729 40%,#0b1220 100%);color:#e8eefc;display:flex;flex-direction:column;font-family:inherit}'
-    + '.pf-com-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(62,166,255,.18);background:rgba(11,18,32,.9)}'
+    + '.pf-com-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(96,126,186,.18);background:linear-gradient(180deg,rgba(14,23,41,.96),rgba(12,20,36,.82));backdrop-filter:blur(14px);position:relative;z-index:2}'
+    + '.pf-com-stats{display:flex;gap:6px;align-items:center}'
+    + '.pf-com-st{background:rgba(27,39,64,.85);border:1px solid rgba(96,126,186,.22);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;color:#c8d6ee;display:flex;align-items:center;gap:5px}'
+    + '.pf-com-st b{font-size:12.5px;color:#fff}'
+    + '.pf-com-st.hot{background:linear-gradient(180deg,#3ea6ff,#2b8ae6);border-color:transparent;color:#03121f}'
+    + '.pf-com-st.hot b{color:#03121f}'
     + '.pf-com-back{border:1px solid #22304d;background:#131d33;color:#e8eefc;border-radius:12px;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer}'
     + '.pf-com-t{flex:1;display:flex;flex-direction:column}'
     + '.pf-com-t b{font-size:16px;letter-spacing:.2px}'
@@ -50,6 +55,7 @@
       + '<button class="pf-com-back" id="pf-com-back" aria-label="back">‹</button>'
       + '<div class="pf-com-ico">' + ICON + '</div>'
       + '<div class="pf-com-t"><b>' + esc(T('المجتمع', 'Community')) + '</b><span>' + esc(T('أصدقاؤك وشاتك في مكان واحد', 'Your friends and chats in one place')) + '</span></div>'
+      + '<div class="pf-com-stats" id="pf-com-stats"></div>'
       + '</div><div class="pf-com-b" id="pf-com-body"></div>';
     document.body.appendChild(el);
     el.querySelector('#pf-com-back').onclick = function () { leave(); };
@@ -116,10 +122,22 @@
     return true;
   }
 
+  function paintStats(d) {
+    var box = S.page && S.page.querySelector('#pf-com-stats');
+    if (!box) return;
+    d = d || { friends: 0, unread: 0, incoming: 0 };
+    var nf = function (n) { try { return Number(n || 0).toLocaleString(lang() === 'en' ? 'en-GB' : 'ar-EG'); } catch (e) { return String(n || 0); } };
+    var hot = (d.unread || 0) + (d.incoming || 0);
+    box.innerHTML = '<span class="pf-com-st"><b>' + esc(nf(d.friends)) + '</b>' + esc(T('صديق', 'friends')) + '</span>'
+      + (hot ? '<span class="pf-com-st hot"><b>' + esc(nf(hot)) + '</b>' + esc(T('جديد', 'new')) + '</span>' : '');
+  }
+  if (typeof window !== 'undefined') window.addEventListener('pf-fr-data', function (e) { paintStats(e && e.detail); });
+
   function render() {
     style();
     var el = page();
     var body = el.querySelector('#pf-com-body');
+    paintStats(null);
     if (!token()) return gate(body);
     if (!mountFriends(body)) {
       body.innerHTML = '<div class="pf-gate"><h3>' + esc(T('لحظة…', 'One moment…')) + '</h3></div>';
