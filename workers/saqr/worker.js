@@ -1183,10 +1183,97 @@ async function handleProjectsConfig(env, origin) {
   return new Response(JSON.stringify({ ok: true, items }), { headers: examCors(origin, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=30' }) });
 }
 
+
+// ===== demo accounts ("حسابات المنظر") — invented people, never act on their own =====
+const DEMO_PEOPLE = [
+  { n: 'نور محمود', g: 'f', bio: 'طالبة هندسة، بحب الشبكات وأمن المعلومات.', edu: 'كلية الهندسة - اتصالات', city: 'المنصورة', age: 20, pts: 320, streak: 4, days: 96, seen: 3 },
+  { n: 'كريم عبد الله', g: 'm', bio: 'بشتغل في الدعم الفني وبذاكر سيسكو.', edu: 'كلية الحاسبات والمعلومات', city: 'القاهرة', age: 23, pts: 540, streak: 9, days: 74, seen: 11 },
+  { n: 'سلمى فتحي', g: 'f', bio: 'بحب الكورسات القصيرة والمذاكرة اليومية.', edu: 'كلية العلوم - حاسب', city: 'الإسكندرية', age: 19, pts: 210, streak: 2, days: 58, seen: 26 },
+  { n: 'يوسف الشريف', g: 'm', bio: 'مهتم بالشبكات والسيرفرات، هدفـي SOC.', edu: 'كلية الهندسة - إلكترونيات', city: 'طنطا', age: 22, pts: 780, streak: 14, days: 132, seen: 1 },
+  { n: 'مريم حسن', g: 'f', bio: 'بذاكر أمن سيبراني في وقت فراغي.', edu: 'كلية التجارة - إنجليزي', city: 'أسيوط', age: 21, pts: 160, streak: 1, days: 41, seen: 40 },
+  { n: 'أحمد جمال', g: 'm', bio: 'طالب ثانوي وبحب الألعاب والأدوات.', edu: 'ثانوية عامة - علمي', city: 'سوهاج', age: 17, pts: 95, streak: 3, days: 27, seen: 7 },
+  { n: 'هبة سامي', g: 'f', bio: 'بشتغل HR وبذاكر أمن المعلومات.', edu: 'كلية الآداب - قسم جغرافيا', city: 'المنيا', age: 24, pts: 430, streak: 6, days: 110, seen: 19 },
+  { n: 'مصطفى رضا', g: 'm', bio: 'فني شبكات، بحب مختبر الشبكة.', edu: 'معهد فني - شبكات', city: 'الإسماعيلية', age: 25, pts: 610, streak: 11, days: 88, seen: 5 },
+  { n: 'دعاء إبراهيم', g: 'f', bio: 'معلمة علوم، بدأت من الصفر في الأكاديمية.', edu: 'كلية التربية - علوم', city: 'الزقازيق', age: 23, pts: 270, streak: 5, days: 66, seen: 30 },
+  { n: 'عمر طارق', g: 'm', bio: 'مهتم بالبودكاست وأمن الشبكات.', edu: 'كلية الهندسة - حاسبات', city: 'أسوان', age: 20, pts: 380, streak: 7, days: 121, seen: 14 },
+];
+
+async function demoEnsureColumn(env) {
+  try { await env.DB.prepare('ALTER TABLE users ADD COLUMN demo INTEGER DEFAULT 0').run(); } catch (e) {}
+}
+async function demoSeed(env) {
+  await demoEnsureColumn(env);
+  const out = [];
+  for (let i = 0; i < DEMO_PEOPLE.length; i++) {
+    const p = DEMO_PEOPLE[i];
+    const email = 'demo' + (i + 1) + '@sakr.demo';
+    const pic = 'https://ahmedsakr53.github.io/avatars/demo-' + String(i + 1).padStart(2, '0') + '.png';
+    const joined = new Date(Date.now() - p.days * 86400000).toISOString();
+    const seen = new Date(Date.now() - p.seen * 3600000).toISOString();
+    let row = await env.DB.prepare('SELECT id FROM users WHERE email = ?1').bind(email).first();
+    if (!row) {
+      await env.DB.prepare('INSERT INTO users (sub, email, name, picture, points, streak, created_at, updated_at, last_seen, demo) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8, 1)')
+        .bind('demo-' + (i + 1), email, p.n, pic, p.pts, p.streak, joined, seen).run();
+      row = await env.DB.prepare('SELECT id FROM users WHERE email = ?1').bind(email).first();
+    } else {
+      await env.DB.prepare('UPDATE users SET name = ?2, picture = ?3, points = ?4, streak = ?5, created_at = ?6, last_seen = ?7, demo = 1 WHERE id = ?1')
+        .bind(row.id, p.n, pic, p.pts, p.streak, joined, seen).run();
+    }
+    try {
+      await env.SAQR_CHATS.put('prof:' + row.id, JSON.stringify({ bio: p.bio, education: p.edu, city: p.city, age: p.age }), { expirationTtl: 15552000 });
+    } catch (e) {}
+    out.push({ id: row.id, name: p.n });
+  }
+  return out;
+}
+async function demoClear(env) {
+  await demoEnsureColumn(env);
+  const r = await env.DB.prepare('SELECT id FROM users WHERE demo = 1').all();
+  const ids = ((r && r.results) || []).map((x) => x.id);
+  for (const id of ids) {
+    try { await env.DB.prepare('DELETE FROM friends WHERE a = ?1 OR b = ?1').bind(id).run(); } catch (e) {}
+    try { await env.DB.prepare('DELETE FROM messages WHERE sender = ?1 OR recipient = ?1').bind(id).run(); } catch (e) {}
+    try { await env.SAQR_CHATS.delete('prof:' + id); } catch (e) {}
+    await env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(id).run();
+  }
+  return ids.length;
+}
+async function demoRequests(env) {
+  await demoEnsureColumn(env);
+  const owner = await env.DB.prepare('SELECT id FROM users WHERE owner = 1 ORDER BY id LIMIT 1').first();
+  if (!owner) return 0;
+  const demos = await env.DB.prepare('SELECT id FROM users WHERE demo = 1 ORDER BY id LIMIT 10').all();
+  const ids = ((demos && demos.results) || []).map((x) => x.id);
+  const picks = [ids[0], ids[3], ids[6], ids[8]].filter(Boolean);
+  let made = 0;
+  for (let i = 0; i < picks.length; i++) {
+    const when = new Date(Date.now() - (2 + i * 2) * 86400000).toISOString();
+    const have = await env.DB.prepare('SELECT status FROM friends WHERE a = ?1 AND b = ?2').bind(picks[i], owner.id).first();
+    if (have) continue;
+    await env.DB.prepare('INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)')
+      .bind(picks[i], owner.id, 'pending', when).run();
+    made++;
+  }
+  return made;
+}
+async function demoVisible(env) {
+  const f = await featRaw(env);
+  return !(f && f.demo && f.demo.on === false);
+}
+
 async function handleAdminApi(request, env, ctx, url) {
   if (!env.ADMIN_PASSWORD) return new Response('Not found', { status: 404 });
-  if (!(await isAdmin(request, env))) return Response.json({ ok: false, error: 'auth' }, { status: 401 });
+  const demoKey = request.headers.get('x-demo-key') || '';
+  const keyOk = !!(env.DEMO_KEY && demoKey && demoKey === env.DEMO_KEY && url.pathname === '/admin/api/demo');
+  if (!keyOk && !(await isAdmin(request, env))) return Response.json({ ok: false, error: 'auth' }, { status: 401 });
   if (url.pathname === '/admin/api/accounts' && request.method === 'GET') return handleAdminAccounts(env, '');
+  if (url.pathname === '/admin/api/demo') {
+    let b = {};
+    try { b = (await request.json()) || {}; } catch (e) {}
+    if (b.action === 'clear') return Response.json({ ok: true, removed: await demoClear(env) });
+    if (b.action === 'requests') return Response.json({ ok: true, made: await demoRequests(env) });
+    return Response.json({ ok: true, items: await demoSeed(env) });
+  }
   if (url.pathname === '/admin/api/social') return handleAdminSocial(request, env);
 
   if (url.pathname === '/admin/api/features' && request.method === 'GET') {
@@ -2930,18 +3017,22 @@ async function handleFriends(request, env, origin, url) {
   // ---- search by name or email
   if (url.pathname === '/friends/search' && request.method === 'GET') {
     const q = String(url.searchParams.get('q') || '').trim().slice(0, 40);
-    if (q.length < 2) return socOut({ ok: true, items: [] }, origin);
+    const demoOn = await demoVisible(env);
+    const demoWhere = demoOn ? '' : ' AND (demo IS NULL OR demo = 0)';
     const like = '%' + q.toLowerCase() + '%';
-    const r = await env.DB.prepare(
-      'SELECT id, name, picture, owner FROM users WHERE id != ?1 AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY (lower(name) LIKE ?3) DESC, id DESC LIMIT 30'
-    ).bind(uid, like, q.toLowerCase() + '%').all();
+    // an empty query lists everybody: no tap-to-reveal step
+    const r = q.length < 1
+      ? await env.DB.prepare('SELECT id, name, picture, owner FROM users WHERE id != ?1' + demoWhere + ' ORDER BY id DESC LIMIT 40').bind(uid).all()
+      : await env.DB.prepare(
+        'SELECT id, name, picture, owner FROM users WHERE id != ?1' + demoWhere + ' AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY (lower(name) LIKE ?3) DESC, id DESC LIMIT 30'
+      ).bind(uid, like, q.toLowerCase() + '%').all();
     const rel = await env.DB.prepare('SELECT a, b, status FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
     const state = {};
     for (const x of (rel && rel.results) || []) {
       const other = x.a === uid ? x.b : x.a;
       state[other] = x.status === 'accepted' ? 'friend' : (x.b === uid ? 'in' : 'out');
     }
-    const items = ((r && r.results) || []).slice(0, 20).map((u) => ({
+    const items = ((r && r.results) || []).slice(0, 30).map((u) => ({
       id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rel: state[u.id] || ''
     }));
     return socOut({ ok: true, items }, origin);
@@ -2973,7 +3064,8 @@ async function handleFriends(request, env, origin, url) {
     const rel = await env.DB.prepare('SELECT a, b FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
     const skip = new Set();
     for (const x of (rel && rel.results) || []) skip.add(x.a === uid ? x.b : x.a);
-    const r = await env.DB.prepare('SELECT id, name, picture, owner FROM users WHERE id != ?1 ORDER BY id DESC LIMIT 40').bind(uid).all();
+    const demoOn2 = await demoVisible(env);
+    const r = await env.DB.prepare('SELECT id, name, picture, owner FROM users WHERE id != ?1' + (demoOn2 ? '' : ' AND (demo IS NULL OR demo = 0)') + ' ORDER BY id DESC LIMIT 40').bind(uid).all();
     const items = ((r && r.results) || []).filter((u) => !skip.has(u.id)).slice(0, 10)
       .map((u) => ({ id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner }));
     return socOut({ ok: true, items }, origin);
@@ -2984,7 +3076,7 @@ async function handleFriends(request, env, origin, url) {
     let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
     const to = Math.round(+b.id);
     if (!to || to === uid) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const target = await env.DB.prepare('SELECT id FROM users WHERE id = ?1').bind(to).first();
+    const target = await env.DB.prepare('SELECT id, demo FROM users WHERE id = ?1').bind(to).first();
     if (!target) return socOut({ ok: false, err: 'nouser' }, origin, 404);
     const rev = await env.DB.prepare('SELECT status FROM friends WHERE a = ?1 AND b = ?2').bind(to, uid).first();
     const now = new Date().toISOString();
@@ -2995,6 +3087,12 @@ async function handleFriends(request, env, origin, url) {
     }
     const mine = await env.DB.prepare('SELECT status FROM friends WHERE a = ?1 AND b = ?2').bind(uid, to).first();
     if (mine) return socOut({ ok: true, already: true }, origin);
+    if (target.demo) {
+      // a demo account accepts at once: the flow works end to end, but they never act on their own
+      await env.DB.prepare('INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)')
+        .bind(uid, to, 'accepted', now).run();
+      return socOut({ ok: true, accepted: true }, origin);
+    }
     await env.DB.prepare('INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)')
       .bind(uid, to, 'pending', now).run();
     return socOut({ ok: true, sent: true }, origin);

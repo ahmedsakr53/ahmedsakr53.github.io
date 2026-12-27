@@ -465,7 +465,7 @@
     function run(v, target) {
       v = (v || '').trim();
       var isLive = target === live;
-      if (v.length < 2) { target.innerHTML = ''; if (isLive) st.live = ''; else st.res = HINT; return; }
+      if (isLive && v.length < 1) { target.innerHTML = ''; st.live = ''; return; }
       var my = isLive ? ++seqLive : ++seqRes;
       api('/friends/search?q=' + encodeURIComponent(v)).then(function (r) {
         if (isLive ? my !== seqLive : my !== seqRes) return;
@@ -483,7 +483,7 @@
     // restore what the visitor already had, so a background refresh or a tab switch never wipes it
     q.value = st.q || '';
     live.innerHTML = st.live || '';
-    res.innerHTML = st.res || HINT;
+    res.innerHTML = st.res || '<div class="pf-fr-empty">…</div>';
     sl.innerHTML = st.sugHtml || '';
     sl.style.display = st.sug ? '' : 'none';
     if (st.sug && st.sugHtml) bind(sl);
@@ -513,7 +513,7 @@
         if (items.length) bind(sl);
       }).catch(function () { if (st.sug) { sl.innerHTML = ERR; } });
     };
-    setTimeout(function () { try { if (document.activeElement !== q) q.focus(); } catch (e) {} }, 60);
+    if (!st.res) { st.q = ''; run('', res); }
   }
 
   /* ---------- chat ---------- */
