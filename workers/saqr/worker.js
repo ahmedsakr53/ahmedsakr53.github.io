@@ -3113,6 +3113,7 @@ async function handleGoogleAuth(request, env, origin) {
   }
   await vipTick(env);
   row.existed = existed;
+  await actLog(env, row.id, existed ? 'login' : 'signup', existed ? 'google login' : ('new google account: ' + name), request.headers.get('user-agent') || '');
   const user = await acctUser(env, row.id);
   const days = await acctDays(env, row.id);
   const token = await issueSession(env, row.id);
@@ -3504,6 +3505,35 @@ async function vipClaim(env, uid) {
   } catch (e) { return { granted: false, until: '', err: String((e && e.message) || e).slice(0, 90) }; }
 }
 
+/* v361: سجل نشاط وأخطاء — آخر ٧ أيام في D1 (كتابة KV متعبتة والحصة اليومية بتخلص) */
+const ACT_TYPES = ['signup', 'login', 'post', 'comment', 'like', 'chat', 'friend', 'profile', 'error', 'other'];
+let __actReady = false;
+async function actEnsure(env) {
+  if (__actReady) return;
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS activity (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, uid INTEGER DEFAULT 0, type TEXT, detail TEXT, ua TEXT)').run();
+    try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_activity_ts ON activity(ts)').run(); } catch (e) {}
+    __actReady = true;
+  } catch (e) {}
+}
+function actClean(s, max) {
+  return String(s == null ? '' : s)
+    .replace(/[A-Za-z0-9_-]{24,}/g, '[redacted]')
+    .replace(/(bearer|token|password|pass|pwd|cookie)[^,;\s]*/gi, '$1=[redacted]')
+    .replace(/[\u0000-\u001f]/g, ' ')
+    .slice(0, max || 300);
+}
+async function actLog(env, uid, type, detail, ua) {
+  try {
+    await actEnsure(env);
+    const t = ACT_TYPES.indexOf(type) > -1 ? type : 'other';
+    await env.DB.prepare('INSERT INTO activity (ts, uid, type, detail, ua) VALUES (?1, ?2, ?3, ?4, ?5)')
+      .bind(new Date().toISOString(), uid || 0, t, actClean(detail, 300), actClean(ua, 120)).run();
+    if (Math.random() < 0.02) {
+      await env.DB.prepare('DELETE FROM activity WHERE ts < ?1').bind(new Date(Date.now() - 7 * 86400000).toISOString()).run();
+    }
+  } catch (e) {}
+}
 function tierOf(u) {
   if (!u) return 'none';
   if (u.owner) return 'owner';
@@ -3737,6 +3767,7 @@ async function handleFriends(request, env, origin, url) {
     const when = new Date().toISOString();
     const ins = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(to, uid, body, when).run();
     const npid = (ins && ins.meta && ins.meta.last_row_id) || 0;
+    await actLog(env, uid, 'post', 'wall ' + to + ' #' + npid + ': ' + body.slice(0, 80), request.headers.get('user-agent') || '');
     // v343: البوست الجديد يوصل إشعار لأصحابك
     try {
       const fr = await env.DB.prepare("SELECT CASE WHEN a = ?1 THEN b ELSE a END AS f FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1) LIMIT 400").bind(uid).all();
@@ -3757,6 +3788,7 @@ async function handleFriends(request, env, origin, url) {
     if (had) await env.DB.prepare('DELETE FROM wall_likes WHERE post = ?1 AND user = ?2').bind(pid, uid).run();
     else await env.DB.prepare('INSERT OR IGNORE INTO wall_likes (post, user, created_at) VALUES (?1, ?2, ?3)').bind(pid, uid, new Date().toISOString()).run();
     if (!had) { try { const pa = await env.DB.prepare('SELECT author FROM wall_posts WHERE id = ?1').bind(pid).first(); if (pa) await notify(env, pa.author, uid, 'react', pid, 0); } catch (e) {} }
+    await actLog(env, uid, 'like', 'post #' + pid + (had ? ' unliked' : ' liked'), request.headers.get('user-agent') || '');
     const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM wall_likes WHERE post = ?1').bind(pid).first();
     return socOut({ ok: true, liked: !had, likes: (c && c.n) || 0 }, origin);
   }
@@ -3952,6 +3984,7 @@ async function handleFriends(request, env, origin, url) {
     const when = new Date().toISOString();
     const ins = await env.DB.prepare('INSERT INTO wall_comments (post, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(pid, uid, body, when).run();
     const cid = (ins && ins.meta && ins.meta.last_row_id) || 0;
+    await actLog(env, uid, 'comment', 'post #' + pid + ': ' + body.slice(0, 80), request.headers.get('user-agent') || '');
     try { await notify(env, post.author, uid, 'comment', pid, cid); } catch (e) {}
     const me = await env.DB.prepare('SELECT id, name, picture, owner, rank FROM users WHERE id = ?1').bind(uid).first();
     return socOut({ ok: true, item: { id: cid, body, created_at: when, author: uid, name: (me && me.name) || '', picture: (me && me.picture) || '', owner: !!(me && me.owner), rank: socRankOf(me && me.rank, me && me.owner), rx: {}, mine: '', canDel: true } }, origin);
@@ -4078,6 +4111,7 @@ async function handleFriends(request, env, origin, url) {
     // v334: مفيش قبول تلقائي — الطلب بيفضل معلّق لحد ما الطرف التاني يقبله (حتى لو حساب ديمو)
     await env.DB.prepare('INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)')
       .bind(uid, to, 'pending', now).run();
+    await actLog(env, uid, 'friend', 'request to ' + to, request.headers.get('user-agent') || '');
     try { await notify(env, to, uid, 'friend_req', 0, 0); } catch (e) {}
     return socOut({ ok: true, sent: true }, origin);
   }
@@ -4147,6 +4181,7 @@ async function handleFriends(request, env, origin, url) {
     const ins = await env.DB.prepare('INSERT INTO messages (sender, recipient, body, created_at) VALUES (?1, ?2, ?3, ?4)')
       .bind(uid, to, body, now).run();
     const id = (ins && ins.meta && ins.meta.last_row_id) || 0;
+    await actLog(env, uid, 'chat', 'to ' + to + ': ' + body.slice(0, 80), request.headers.get('user-agent') || '');
     return socOut({ ok: true, item: { id, sender: uid, body, created_at: now } }, origin);
   }
 
@@ -4305,6 +4340,19 @@ export default {
       const token = await issueSession(env, u.id);
       return socOut({ ok: true, id: u.id, name: u.name, token: token }, origin);
     }
+    if (url.pathname === '/diag/activity' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      await actEnsure(env);
+      const since = String(url.searchParams.get('since') || new Date(Date.now() - 86400000).toISOString()).slice(0, 30);
+      const limit = Math.min(500, Math.max(1, Math.round(+url.searchParams.get('limit') || 200)));
+      const r = await env.DB.prepare('SELECT id, ts, uid, type, detail, ua FROM activity WHERE ts >= ?1 ORDER BY ts DESC LIMIT ?2').bind(since, limit).all();
+      return Response.json({ ok: true, since, count: ((r && r.results) || []).length, items: (r && r.results) || [] }, { headers: corsHeaders(origin) });
+    }
+    if (url.pathname === '/diag/newusers' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      const since = String(url.searchParams.get('since') || new Date(Date.now() - 7 * 86400000).toISOString()).slice(0, 30);
+      const r = await env.DB.prepare('SELECT id, name, email, created_at, rank, owner, demo, sub_until, vip_until FROM users WHERE created_at >= ?1 ORDER BY created_at DESC LIMIT 200').bind(since).all();
+      const items = ((r && r.results) || []).map((u) => ({ id: u.id, name: u.name, email: u.email, created_at: u.created_at, tier: tierOf(u), tierUntil: tierUntilOf(u), owner: !!u.owner, demo: !!u.demo }));
+      return Response.json({ ok: true, since, count: items.length, items }, { headers: corsHeaders(origin) });
+    }
     if (url.pathname === '/diag/tier' && url.searchParams.get('k') === 'sakr-diag-325x') {
       const tid = Math.round(+url.searchParams.get('id') || 0);
       const tier = String(url.searchParams.get('tier') || '').toLowerCase();
@@ -4460,6 +4508,14 @@ export default {
         puts.push(bumpStats(env, cairoDay(), 'pv', vid, page));
       }
       ctx.waitUntil(Promise.all(puts));
+      return Response.json({ ok: true }, { headers: corsHeaders(origin) });
+    }
+    if (url.pathname === '/log' && request.method === 'POST') {
+      let b = {};
+      try { b = (await request.json()) || {}; } catch (e) { b = {}; }
+      let uid = 0;
+      try { uid = (await readSession(env, request)) || 0; } catch (e) { uid = 0; }
+      await actLog(env, uid, String(b.type || 'other'), String(b.detail || ''), request.headers.get('user-agent') || '');
       return Response.json({ ok: true }, { headers: corsHeaders(origin) });
     }
     if (url.pathname === '/vip/seats' && request.method === 'GET') {

@@ -297,6 +297,7 @@
       if (btn) { btn.disabled = false; btn.textContent = T('حفظ الاسم', 'Save name'); }
       if (r && r.ok && r.user) {
         state.msg = T('اتحفظ ✓', 'Saved ✓');
+        try { if (window.__pfLog) window.__pfLog('profile', 'name/bio updated'); } catch (e) {}
         // read the profile back from the server so nothing stale can overwrite it
         return api('/me').then(function (m) {
           if (m && m.ok && m.user) { if (m.token) setToken(m.token); state.user = m.user; }
