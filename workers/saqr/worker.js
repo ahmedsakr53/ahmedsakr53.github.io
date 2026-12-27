@@ -203,6 +203,7 @@ async function isAdmin(request, env) {
 
 // ===== Feature flags for new sections (all OFF by default, edited from /admin/features) =====
 const FEAT_DEFAULT = {
+  cova: { pinOwner: true, openWall: true },
   lab: { on: false, ar: 'مختبر الشبكة', en: 'Network Lab', dar: 'شبكة صغيرة تجربها بنفسك: ضيف أجهزة، اربطهم بخطوط، وابعت باكيت وشوفه ماشي خطوة خطوة.', den: 'Build a small network: add devices, link them, send a packet and watch it travel hop by hop.' },
   hero: {
     line: { on: false, ar: 'أكاديمية مجانية وأدوات وألعاب — كل حاجة في مكان واحد.', en: 'A free academy, plus tools and games, all in one place.' },
@@ -276,7 +277,24 @@ async function featRaw(env) {
       };
     })(),
   };
+  out.cova = {
+    pinOwner: ((r.cova || {}).pinOwner) !== false,
+    openWall: ((r.cova || {}).openWall) !== false,
+  };
   return out;
+}
+
+// Cova switches (pinned owner post on the wall, open on the wall tab) — cached a minute
+let _covaCache = { t: 0, v: null };
+async function covaCfg(env) {
+  const now = Date.now();
+  if (_covaCache.v && now - _covaCache.t < 60000) return _covaCache.v;
+  let f = null;
+  try { f = await featRaw(env); } catch (e) { f = null; }
+  const c = (f && f.cova) || { pinOwner: true, openWall: true };
+  const v = { pinOwner: c.pinOwner !== false, openWall: c.openWall !== false };
+  _covaCache = { t: now, v };
+  return v;
 }
 
 async function kvConfig(env) {
@@ -559,6 +577,9 @@ function adminFeaturesHtml(f) {
         + row('Text (English)', 'newstrip.i' + i + '.en', it.en)
         + row('اللينك (مثال: #/cards أو #/search)', 'newstrip.i' + i + '.href', it.href, '#/cards');
     }).join('') + '</section>'
+    + '<section><h2>كوفا — الحائط والأصدقاء</h2>'
+    + chk('تثبيت بوست صاحب الموقع فوق الحائط دايماً (أول بوست)', 'cova.pinOwner', f.cova.pinOwner)
+    + chk('كوفا تفتح على الحائط أول ما حد يدخل', 'cova.openWall', f.cova.openWall) + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
     + '<script>(function(){var f=document.getElementById("f"),m=document.getElementById("msg");'
     + 'f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f),g=function(n){var v=d.get(n);return v==null?"":String(v)};'
@@ -577,6 +598,7 @@ function adminFeaturesHtml(f) {
     + 'subnet:{on:!!d.get("subnet.on"),ar:g("subnet.ar"),en:g("subnet.en"),dar:g("subnet.dar"),den:g("subnet.den")},'
     + 'mindmap:{on:!!d.get("mindmap.on"),ar:g("mindmap.ar"),en:g("mindmap.en"),dar:g("mindmap.dar"),den:g("mindmap.den")},'
     + 'challenge:{on:!!d.get("challenge.on"),ar:g("challenge.ar"),en:g("challenge.en"),dar:g("challenge.dar"),den:g("challenge.den")},'
+    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall")},'
     + 'newstrip:{on:!!d.get("newstrip.on"),items:[0,1,2].map(function(i){return {on:!!d.get("newstrip.i"+i+".on"),ar:g("newstrip.i"+i+".ar"),en:g("newstrip.i"+i+".en"),href:g("newstrip.i"+i+".href")}})}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
@@ -1488,8 +1510,13 @@ async function handleAdminApi(request, env, ctx, url) {
         };
       }),
     };
-    const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards, subnet, mindmap, challenge, newstrip };
+    const cova = {
+      pinOwner: typeof (b.cova || {}).pinOwner === 'boolean' ? b.cova.pinOwner : cur.cova.pinOwner,
+      openWall: typeof (b.cova || {}).openWall === 'boolean' ? b.cova.openWall : cur.cova.openWall,
+    };
+    const out = { lab, hero, start, gpa, plan, target, timer, today, search, cards, subnet, mindmap, challenge, newstrip, cova };
     await env.SAQR_CHATS.put('cfg:features', JSON.stringify(out));
+    _covaCache = { t: 0, v: null };
     const on = [];
     if (lab.on !== cur.lab.on) on.push(lab.on ? 'مختبر الشبكة اتفتح' : 'مختبر الشبكة اتقفل');
     if (hero.line.on !== cur.hero.line.on) on.push(hero.line.on ? 'سطر الهيرو الجديد ظهر' : 'سطر الهيرو اتشال');
@@ -3359,7 +3386,8 @@ async function handleFriends(request, env, origin, url) {
   if (url.pathname === '/friends' && request.method === 'GET') {
     await demoAcceptPending(env, uid);
     const data = await socFriendsList(env, uid);
-    return socOut(Object.assign({ ok: true, me: uid }, data), origin);
+    const cova = await covaCfg(env);
+    return socOut(Object.assign({ ok: true, me: uid, cfg: cova }, data), origin);
   }
 
   // ---- search by name or email
@@ -3546,16 +3574,32 @@ async function handleFriends(request, env, origin, url) {
   if (url.pathname === '/feed' && request.method === 'GET') {
     await wallEnsure(env);
     const before = Math.round(+url.searchParams.get('before') || 0);
+    // the owner's newest post stays pinned at the top of the first page (panel switch)
+    const cova = await covaCfg(env);
+    let pin = null;
+    if (cova.pinOwner && !before) {
+      try {
+        pin = await env.DB.prepare('SELECT p.id, p.body, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p JOIN users u ON u.id = p.author WHERE u.owner = 1 ORDER BY p.id DESC LIMIT 1').first();
+      } catch (e) { pin = null; }
+    }
+    const pinId = pin && pin.id ? pin.id : 0;
+    const conds = [];
+    const binds = [];
+    if (before) { conds.push('p.id < ?' + (binds.length + 1)); binds.push(before); }
+    if (pinId) { conds.push('p.id != ?' + (binds.length + 1)); binds.push(pinId); }
     const sql = 'SELECT p.id, p.body, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p LEFT JOIN users u ON u.id = p.author'
-      + (before ? ' WHERE p.id < ?1' : '') + ' ORDER BY p.id DESC LIMIT 11';
-    const st = before ? env.DB.prepare(sql).bind(before) : env.DB.prepare(sql);
+      + (conds.length ? ' WHERE ' + conds.join(' AND ') : '') + ' ORDER BY p.id DESC LIMIT 11';
+    let st = env.DB.prepare(sql);
+    if (binds.length) st = st.bind.apply(st, binds);
     const r = await st.all();
     const rows = (r && r.results) || [];
-    const items = rows.slice(0, 10).map((x) => ({
+    const mk = (x) => ({
       id: x.id, body: x.body, created_at: x.created_at, author: x.author, wall: x.wall,
       name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner), sub: socSub(x),
       rx: {}, likes: 0, liked: false, comments: 0, canDel: x.author === uid || x.wall === uid,
-    }));
+    });
+    const items = rows.slice(0, 10).map(mk);
+    if (pin) { const p = mk(pin); p.pinned = true; items.unshift(p); }
     const meOwn = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
     if (meOwn && meOwn.owner) for (const it of items) it.canDel = true;
     const ids = items.map((x) => x.id);

@@ -8,6 +8,9 @@
   function lang() { try { return localStorage.getItem('pf-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
   function T(ar, en) { return lang() === 'en' ? en : ar; }
   function token() { try { return localStorage.getItem('pf-acct-token') || ''; } catch (e) { return ''; } }
+  function covaCfgLocal() {
+    try { return JSON.parse(localStorage.getItem('pf-cova-cfg') || '{}') || {}; } catch (e) { return {}; }
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function api(path, opts) {
     opts = opts || {};
@@ -33,6 +36,9 @@
       .trim();
     if (!t) return '?';
     var w = t.split(' ')[0] || t;
+    // «كريم» → ك، «المصري» → م: نشيل «ال» التعريف قبل ما ناخد أول حرف
+    var bare = w.replace(/^ال/, '');
+    if (Array.from(bare).length >= 1 && bare !== w) w = bare;
     var ch = Array.from(w)[0] || '';
     return ch;
   }
@@ -297,6 +303,8 @@
     + '.pf-pg-new button{background:linear-gradient(180deg,#8B5CF6,#6d3ce0);border:0;color:#fff;border-radius:12px;padding:0 16px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}'
     + '.pf-pg-pf{display:flex;align-items:center;gap:8px;margin-top:8px}'
     + '.pf-pg-post{position:relative}'
+    + '.pf-feed-pin{display:flex;align-items:center;gap:6px;margin:0 2px 6px;color:#a78bfa;font-size:11px;font-weight:800}'
+    + '.pf-feed-pin svg{width:13px;height:13px;fill:#a78bfa;flex:0 0 13px}'
     + '.pf-feed-new{background:#16203a;border:1px solid #22304d;border-radius:14px;padding:10px 12px 8px;margin-bottom:10px}'
     + '.pf-feed-new textarea{display:block;width:100%;height:46px;min-height:46px;max-height:140px;background:transparent;border:0;color:#e8eefc;font-family:inherit;font-size:13.5px;line-height:1.5;resize:none;outline:none;padding:2px 0}'
     + '.pf-feed-row{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-top:4px}'
@@ -514,6 +522,9 @@
     if (!token()) return;
     if (window.pfAccount && window.pfAccount.close) { try { window.pfAccount.close(); } catch (e) {} }
     style(); build(); S.open = true;
+    // كوفا تفتح على الحائط (من البانل) — ومفيش رسالة شات مفتوحة
+    S.chat = null;
+    S.tab = covaCfgLocal().openWall === false ? 'friends' : 'feed';
     render();
     load();
     lockPage(true);
@@ -534,6 +545,10 @@
       }
       var prevUnread = S.unread || 0;
       S.data = r;
+      if (r.cfg && typeof r.cfg === 'object') {
+        try { localStorage.setItem('pf-cova-cfg', JSON.stringify(r.cfg)); } catch (e) {}
+        if (r.cfg.openWall === false && S.tab === 'feed' && !S.chat) { S.tab = 'friends'; render(); }
+      }
       if (!S.chat && (r.unread || 0) > prevUnread) play('in');
       badge(r.unread + (r.incoming || []).length);
       try {
@@ -597,6 +612,7 @@
 
 
   /* ---------- request actions: two explicit buttons, drawn icons, no menus ---------- */
+  var ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2.6a1 1 0 0 1 1.4 0l5.5 5.5a1 1 0 0 1 0 1.4l-2 2a1 1 0 0 1-1 .25l-3.3 3.3.5 3.1a1 1 0 0 1-1.7.86l-3.4-3.4-4.6 4.6a1 1 0 0 1-1.4-1.4l4.6-4.6-3.4-3.4a1 1 0 0 1 .86-1.7l3.1.5 3.3-3.3a1 1 0 0 1 .25-1l2-2z"/></svg>';
   var ICON_YES = '<svg class="pf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6.6 9.7 16.9 4 11.2l1.7-1.7 4 4L18.3 4.9 20 6.6z"/></svg>';
   var ICON_NO = '<svg class="pf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3 1.4 1.4z"/></svg>';
   var ICON_CHAT = '<svg class="pf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.6l-5.6 4.4V6a2 2 0 0 1 2-2z"/></svg>';
@@ -843,7 +859,10 @@
       FEED.after = r.next || 0;
       if (!r.next) FEED.done = true;
       var meId = (S.data && S.data.me) || 0;
-      box.innerHTML = FEED.items.map(function (p) { return postCard(p, !!p.canDel || String(p.author) === String(meId)); }).join('')
+      box.innerHTML = FEED.items.map(function (p) {
+        var html = postCard(p, !!p.canDel || String(p.author) === String(meId));
+        return p.pinned ? '<div class="pf-feed-pin">' + ICON_PIN + '<span>' + esc(T('مثبّت', 'Pinned')) + '</span></div>' + html : html;
+      }).join('')
         || '<div class="pf-fr-empty">' + esc(T('مفيش بوستات لسه.', 'No posts yet.')) + '</div>';
       if (!FEED.done && FEED.items.length) {
         var more = document.createElement('button');
