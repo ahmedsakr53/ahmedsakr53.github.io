@@ -68,7 +68,9 @@
     + '.pf-fr-nrow svg{width:20px;height:20px;fill:#C4B5FD;flex:0 0 20px}'
     + '.pf-fr-nrow-t{flex:1;font-weight:700;font-size:14px}'
     + '.pf-fr-nrow-n{min-width:22px;height:22px;border-radius:999px;background:#e11d48;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}'
-    + '.pf-fr-nrow-g{color:#A78BFA;font-size:18px;line-height:1}'
+    + '.pf-fr-nrow-g{display:inline-flex;align-items:center;flex:0 0 18px}'
+    + '.pf-fr-nrow-g svg{width:18px;height:18px;fill:#A78BFA}'
+    + '.pf-fr-nrow:active{transform:scale(.995);background:rgba(139,92,246,.24)}'
     + '.pf-notif-toast{position:fixed;inset-inline:12px;bottom:78px;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#141a2b;color:#E9EDF7;border:1px solid rgba(139,92,246,.5);box-shadow:0 18px 44px rgba(0,0,0,.45);font:600 13.5px/1.45 Tajawal,system-ui,sans-serif;cursor:pointer;transform:translateY(16px);opacity:0;transition:transform .28s,opacity .28s;max-width:520px;margin-inline:auto}'
     + '.pf-notif-toast.on{transform:none;opacity:1}'
     + '.pf-notif-toast .pf-nt-t{flex:1;min-width:0}'
@@ -532,13 +534,14 @@
     setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 7000);
   }
   /* v343: صف الإشعارات في أول تاب الأصدقاء */
+  var ICON_GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 4.6 8 12l7.4 7.4 1.4-1.4L10.8 12l6-6z"/></svg>';
   function notifRow() {
     var n = S.unread || 0;
     if (!n) return '';
     return '<button class="pf-fr-nrow" id="pf-fr-nrow">' + BELL
       + '<span class="pf-fr-nrow-t">' + esc(T('الإشعارات', 'Notifications')) + '</span>'
       + '<span class="pf-fr-nrow-n" id="pf-fr-nrow-n">' + (n > 99 ? '99+' : n) + '</span>'
-      + '<span class="pf-fr-nrow-g">‹</span></button>';
+      + '<span class="pf-fr-nrow-g">' + ICON_GO + '</span></button>';
   }
   function bindNotifRow(scope) {
     var r = scope && scope.querySelector('#pf-fr-nrow');

@@ -3978,6 +3978,77 @@ export default {
       const q = await env.DB.prepare('SELECT n.user, u.name, COUNT(*) AS total, SUM(CASE WHEN n.read = 0 THEN 1 ELSE 0 END) AS unread FROM notifs n LEFT JOIN users u ON u.id = n.user GROUP BY n.user ORDER BY total DESC LIMIT 15').all();
       return Response.json({ ok: true, rows: q.results || [] }, { headers: corsHeaders(origin) });
     }
+    /* v343: اختبار حقيقي لخط الإشعارات كامل بحسابين تجربة — بيتشالوا في الآخر */
+    if (url.pathname === '/diag/notifs/selftest' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      await notifEnsure(env); await wallEnsure(env);
+      const now = new Date().toISOString();
+      const tag = 'diagnt-' + Date.now();
+      const out = { checks: [] };
+      const add = (check, pass, detail) => out.checks.push({ check, pass: !!pass, detail: detail === undefined ? null : detail });
+      let A = 0, B = 0;
+      try {
+        await env.DB.prepare('INSERT INTO users (sub, email, name, picture, points, streak, created_at, updated_at, last_seen, demo) VALUES (?1, ?2, ?3, ?4, 25, 0, ?5, ?5, ?5, 1)')
+          .bind(tag + '-a', tag + '-a@example.test', 'تجربة أ', '', now).run();
+        await env.DB.prepare('INSERT INTO users (sub, email, name, picture, points, streak, created_at, updated_at, last_seen, demo) VALUES (?1, ?2, ?3, ?4, 25, 0, ?5, ?5, ?5, 1)')
+          .bind(tag + '-b', tag + '-b@example.test', 'تجربة ب', '', now).run();
+        const ra = await env.DB.prepare('SELECT id FROM users WHERE sub = ?1').bind(tag + '-a').first();
+        const rb = await env.DB.prepare('SELECT id FROM users WHERE sub = ?1').bind(tag + '-b').first();
+        A = (ra && ra.id) || 0; B = (rb && rb.id) || 0;
+        add('حسابين تجربة اتخلقوا', A > 0 && B > 0, { A: A, B: B });
+        // B يكتب بوست
+        const ins = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(B, B, 'بوست تجربة إشعارات', now).run();
+        const pid = (ins && ins.meta && ins.meta.last_row_id) || 0;
+        // A يتفاعل + يعلّق + يبعت طلب صداقة (نفس اللي الراوتس بتعمله)
+        await env.DB.prepare('INSERT OR IGNORE INTO wall_rx (post, user, kind, created_at) VALUES (?1, ?2, ?3, ?4)').bind(pid, A, 'like', now).run();
+        await notify(env, B, A, 'react', pid, 0);
+        const cins = await env.DB.prepare('INSERT INTO wall_comments (post, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(pid, A, 'تعليق تجربة', now).run();
+        await notify(env, B, A, 'comment', pid, (cins && cins.meta && cins.meta.last_row_id) || 0);
+        await notify(env, B, A, 'friend_req', 0, 0);
+        const g1 = await env.DB.prepare('SELECT kind FROM notifs WHERE user = ?1 ORDER BY id').bind(B).all();
+        const k1 = (g1.results || []).map((x) => x.kind);
+        add('التفاعل + التعليق + طلب الصداقة وصلوا ٣ إشعارات', k1.length === 3 && k1.join(',') === 'react,comment,friend_req', k1);
+        // تكرار نفس التفاعل مايعملش صف جديد
+        await notify(env, B, A, 'react', pid, 0);
+        const g2 = await env.DB.prepare('SELECT COUNT(*) AS n FROM notifs WHERE user = ?1').bind(B).first();
+        add('مفيش تكرار لنفس الإشعار', ((g2 && g2.n) || 0) === 3, (g2 && g2.n) || 0);
+        // صاحب البوست مايتشعرش بنفسه
+        await notify(env, B, B, 'react', pid, 0);
+        const g3 = await env.DB.prepare('SELECT COUNT(*) AS n FROM notifs WHERE user = ?1').bind(B).first();
+        add('مفيش إشعار لنفس الشخص على فعله', ((g3 && g3.n) || 0) === 3, (g3 && g3.n) || 0);
+        // صداقة مقبولة + بوست جديد من A → B يوصله إشعار بوست
+        await env.DB.prepare("INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, 'accepted', ?3, ?3)").bind(A, B, now).run();
+        const fr = await env.DB.prepare("SELECT CASE WHEN a = ?1 THEN b ELSE a END AS f FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1) LIMIT 400").bind(A).all();
+        const ins2 = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(A, A, 'بوست جديد تجربة', now).run();
+        const pid2 = (ins2 && ins2.meta && ins2.meta.last_row_id) || 0;
+        for (const x of ((fr && fr.results) || [])) { await notify(env, x.f, A, 'post', pid2, 0); }
+        const g4 = await env.DB.prepare('SELECT kind FROM notifs WHERE user = ?1 ORDER BY id').bind(B).all();
+        const k4 = (g4.results || []).map((x) => x.kind);
+        add('البوست الجديد وصل صاحبك', k4.indexOf('post') > -1, k4);
+        // العدّاد اللي الواجهة بتقراه
+        const g5 = await env.DB.prepare('SELECT COUNT(*) AS n FROM notifs WHERE user = ?1 AND read = 0').bind(B).first();
+        add('العدّاد بيرجّع غير المقروء', ((g5 && g5.n) || 0) === 4, (g5 && g5.n) || 0);
+        out.unreadB = (g5 && g5.n) || 0;
+        out.kindsB = k4;
+      } catch (e) {
+        add('الاختبار نفسه', false, String(e && e.message || e));
+      } finally {
+        try {
+          for (const u of [A, B]) {
+            if (!u) continue;
+            await env.DB.prepare('DELETE FROM notifs WHERE user = ?1 OR actor = ?1').bind(u).run();
+            await env.DB.prepare('DELETE FROM wall_rx WHERE user = ?1').bind(u).run();
+            await env.DB.prepare('DELETE FROM wall_comments WHERE author = ?1').bind(u).run();
+            await env.DB.prepare('DELETE FROM wall_posts WHERE author = ?1').bind(u).run();
+            await env.DB.prepare('DELETE FROM friends WHERE a = ?1 OR b = ?1').bind(u).run();
+            await env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(u).run();
+          }
+          const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE sub LIKE ?1').bind(tag + '%').first();
+          add('حسابات التجربة اتشالت', ((left && left.n) || 0) === 0, (left && left.n) || 0);
+        } catch (e) { add('تنظيف حسابات التجربة', false, String(e && e.message || e)); }
+      }
+      out.ok = out.checks.every((c) => c.pass);
+      return Response.json(out, { headers: corsHeaders(origin) });
+    }
     if (url.pathname === '/diag/wall' && url.searchParams.get('k') === 'sakr-diag-325x') {
       await wallSeedDemo(env);
       const q = await env.DB.prepare("SELECT p.id, p.author, u.name, substr(p.body,1,40) AS body, p.created_at, (SELECT COUNT(*) FROM wall_rx r WHERE r.post = p.id) AS rx, (SELECT COUNT(*) FROM wall_comments c WHERE c.post = p.id) AS cm FROM wall_posts p LEFT JOIN users u ON u.id = p.author ORDER BY p.id DESC LIMIT 8").all();
