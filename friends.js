@@ -135,7 +135,14 @@
     + '.pf-sug-row::-webkit-scrollbar{display:none}'
     + '.pf-sug{min-width:138px;max-width:138px;background:linear-gradient(180deg,rgba(27,39,64,.92),rgba(19,29,51,.92));border:1px solid rgba(96,126,186,.18);border-radius:18px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;text-align:center}'
     + '.pf-sug .pf-sug-av img,.pf-sug .pf-sug-av > span{box-shadow:0 0 0 2px rgba(62,166,255,.22),0 8px 18px rgba(0,0,0,.28)}'
-    + '.pf-sug b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px;display:flex;align-items:center;gap:3px}'
+    + '.pf-sug b{font-size:13px;font-weight:800;max-width:118px;display:flex;align-items:center;gap:4px;justify-content:center}'
+    + '.pf-sug-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}'
+    + '.pf-sug .pf-own-mark{flex:0 0 auto;display:inline-flex}'
+    + '.pf-sug .pf-own-svg{width:15px;height:15px}'
+    + '.pf-sug-own{background:linear-gradient(180deg,rgba(46,38,20,.95),rgba(28,24,14,.95));border-color:rgba(247,201,72,.45);box-shadow:0 10px 26px rgba(247,201,72,.14)}'
+    + '.pf-sug-own .pf-sug-x{border-color:rgba(247,201,72,.35);color:#e7cf8a}'
+    + '.pf-sug-own > span{color:#c9b071}'
+    + '.pf-sug-own .pf-sug-av img,.pf-sug-own .pf-sug-av > span{box-shadow:0 0 0 2px rgba(247,201,72,.45),0 8px 18px rgba(0,0,0,.3)}'
     + '.pf-sug > span{font-size:10.5px;color:#8fa0c0}'
     + '.pf-sug .pf-fr-mini{padding:6px 12px;font-size:11.5px}'
     + '.pf-sug-x{position:absolute;top:6px;inset-inline-end:6px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(96,126,186,.22);background:rgba(12,20,36,.85);color:#93a3c0;font-size:13px;line-height:1;cursor:pointer}'
@@ -315,9 +322,9 @@
       sec.innerHTML = '<div class="pf-sug-h">' + esc(T('ناس تعرفهم', 'People you may know')) + '</div>'
         + '<div class="pf-sug-row">' + items.map(function (u) {
           S.people[u.id] = u;
-          return '<div class="pf-sug"><button class="pf-sug-x" data-x="' + u.id + '" aria-label="dismiss">×</button>'
+          return '<div class="pf-sug' + (u.owner ? ' pf-sug-own' : '') + '"><button class="pf-sug-x" data-x="' + u.id + '" aria-label="dismiss">×</button>'
             + '<div class="pf-sug-av" data-pick="' + u.id + '">' + av(u.picture, u.name, 56) + '</div>'
-            + '<b data-pick="' + u.id + '">' + esc(u.name) + (u.owner ? ownerMark(false) : '') + '</b>'
+            + '<b data-pick="' + u.id + '"><span class="pf-sug-nm">' + esc(u.name) + '</span>' + (u.owner ? ownerMark(false) : '') + '</b>'
             + '<span>' + esc(T('في عالم صقر', 'On Sakr World')) + '</span>'
             + '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('طلب صداقة', 'Add friend')) + '</button></div>';
         }).join('') + '</div>';
