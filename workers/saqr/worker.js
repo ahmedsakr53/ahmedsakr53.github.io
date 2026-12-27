@@ -3957,41 +3957,6 @@ export default {
       const q = await env.DB.prepare('SELECT n.user, u.name, COUNT(*) AS total, SUM(CASE WHEN n.read = 0 THEN 1 ELSE 0 END) AS unread FROM notifs n LEFT JOIN users u ON u.id = n.user GROUP BY n.user ORDER BY total DESC LIMIT 15').all();
       return Response.json({ ok: true, rows: q.results || [] }, { headers: corsHeaders(origin) });
     }
-    if (url.pathname === '/diag/ahmed' && url.searchParams.get('k') === 'sakr-diag-325x') {
-      const rows = await env.DB.prepare('SELECT id, name, email, owner, demo, created_at FROM users ORDER BY id').all();
-      const users = ((rows && rows.results) || []).map((u) => ({ id: u.id, name: u.name, email: String(u.email || '').replace(/^(.).*@/, '$1***@'), owner: !!u.owner, demo: !!u.demo }));
-      if (url.searchParams.get('do') !== '1') return Response.json({ ok: true, users }, { headers: corsHeaders(origin) });
-      const to = Math.round(+url.searchParams.get('to') || 0);
-      const from = Math.round(+url.searchParams.get('from') || 0);
-      const nm = String(url.searchParams.get('name') || '').trim().slice(0, 60);
-      if (!to || !from || to === from) return Response.json({ ok: false, err: 'bad' }, { headers: corsHeaders(origin) });
-      const log = [];
-      const run = async (sql, args) => {
-        try { const r = await env.DB.prepare(sql).bind(...args).run(); log.push(sql.replace(/\s+/g, ' ').slice(0, 48) + ' => ' + ((r && r.meta && r.meta.changes) || 0)); }
-        catch (e) { log.push('ERR ' + sql.slice(0, 34) + ' :: ' + String(e).slice(0, 70)); }
-      };
-      await run('UPDATE wall_posts SET author = ?1 WHERE author = ?2', [to, from]);
-      await run('UPDATE wall_posts SET wall = ?1 WHERE wall = ?2', [to, from]);
-      await run('UPDATE wall_comments SET author = ?1 WHERE author = ?2', [to, from]);
-      await run('DELETE FROM wall_rx WHERE user = ?2 AND post IN (SELECT post FROM wall_rx WHERE user = ?1)', [to, from]);
-      await run('UPDATE wall_rx SET user = ?1 WHERE user = ?2', [to, from]);
-      await run('DELETE FROM wall_likes WHERE user = ?2 AND post IN (SELECT post FROM wall_likes WHERE user = ?1)', [to, from]);
-      await run('UPDATE wall_likes SET user = ?1 WHERE user = ?2', [to, from]);
-      await run('DELETE FROM comment_rx WHERE user = ?2 AND comment IN (SELECT comment FROM comment_rx WHERE user = ?1)', [to, from]);
-      await run('UPDATE comment_rx SET user = ?1 WHERE user = ?2', [to, from]);
-      await run('UPDATE notifs SET user = ?1 WHERE user = ?2', [to, from]);
-      await run('UPDATE notifs SET actor = ?1 WHERE actor = ?2', [to, from]);
-      await run('INSERT OR IGNORE INTO friends (a, b, status, created_at) SELECT CASE WHEN a = ?2 THEN ?1 ELSE a END, CASE WHEN b = ?2 THEN ?1 ELSE b END, status, created_at FROM friends WHERE a = ?2 OR b = ?2', [to, from]);
-      await run('DELETE FROM friends WHERE a = ?2 OR b = ?2', [to, from]);
-      await run('DELETE FROM friends WHERE a = b', []);
-      await run('UPDATE messages SET sender = ?1 WHERE sender = ?2', [to, from]);
-      await run('UPDATE messages SET recipient = ?1 WHERE recipient = ?2', [to, from]);
-      await run('INSERT OR IGNORE INTO user_days (user_id, day) SELECT ?1, day FROM user_days WHERE user_id = ?2', [to, from]);
-      await run('DELETE FROM user_days WHERE user_id = ?2', [to, from]);
-      if (nm) await run('UPDATE users SET name = ?1 WHERE id = ?2', [nm, to]);
-      await run('UPDATE users SET demo = 1, name = ?1 WHERE id = ?2', ['حساب تجربة', from]);
-      return Response.json({ ok: true, log, users }, { headers: corsHeaders(origin) });
-    }
     if (url.pathname === '/diag/wall' && url.searchParams.get('k') === 'sakr-diag-325x') {
       await wallSeedDemo(env);
       const q = await env.DB.prepare("SELECT p.id, p.author, u.name, substr(p.body,1,40) AS body, p.created_at, (SELECT COUNT(*) FROM wall_rx r WHERE r.post = p.id) AS rx, (SELECT COUNT(*) FROM wall_comments c WHERE c.post = p.id) AS cm FROM wall_posts p LEFT JOIN users u ON u.id = p.author ORDER BY p.id DESC LIMIT 8").all();
