@@ -408,7 +408,12 @@
           friends: (r.friends || []).length, unread: r.unread || 0, incoming: (r.incoming || []).length,
         } }));
       } catch (e) {}
-      if (!S.chat && !(quiet && S.tab === 'feed')) render();
+      var sig = '';
+      try { sig = JSON.stringify((r.friends || []).map(function (f) { return [f.id, f.unread || 0, f.last && f.last.created_at, f.last && f.last.body]; })) + '|' + (r.unread || 0) + '|' + ((r.incoming || []).length); } catch (e) { sig = ''; }
+      var changed = sig !== (S.sig || '');
+      S.sig = sig;
+      // v328: البولينج مبيعملش re-render إلا لو الداتا اتغيرت فعلاً — كان بيعيد بناء الصفوف وكروت المقترحات كل ٧ ثواني = رفرفة
+      if (!S.chat && !(quiet && S.tab === 'feed') && (!quiet || changed)) render();
     }).catch(function () {});
   }
 
@@ -552,14 +557,18 @@
   function paintSuggestions() {
     var box = S.el && (S.el.querySelector('#pf-sug-slot') || S.el.querySelector('#pf-fr-body'));
     if (!box || S.chat) return;
-    var wrap = box.querySelector('#pf-sug-wrap');
-    if (wrap) wrap.remove();
     api('/friends/suggest').then(function (r) {
       var skip = dismissed();
       var items = ((r && r.items) || []).filter(function (u) { return skip.indexOf(u.id) < 0 && !u.rel; }).slice(0, 10);
       if (!items.length) return;
+      var sig2 = items.map(function (u) { return u.id; }).join(',') + '|' + skip.join(',');
+      var have = box.querySelector('#pf-sug-wrap');
+      // v328: نفس الكروت = منعملش إعادة بناء (كانت بتترسم من جديد كل بولينج = وميض في الصور)
+      if (have && have.getAttribute('data-sig') === sig2) return;
+      if (have) have.remove();
       var sec = document.createElement('div');
       sec.id = 'pf-sug-wrap';
+      sec.setAttribute('data-sig', sig2);
       sec.innerHTML = '<div class="pf-sug-h"><span>' + esc(T('حسابات مقترحة', 'Suggested accounts')) + '</span>'
         + '<button class="pf-sug-all" id="pf-sug-all">' + esc(T('شوف الكل', 'See all')) + '</button></div>'
         + '<div class="pf-sug-row">' + items.map(function (u) {

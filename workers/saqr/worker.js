@@ -3255,6 +3255,54 @@ function socFresh(created, demo, owner) {
   const age = Date.now() - t;
   return age >= 0 && age < 48 * 3600 * 1000;
 }
+/* v328: تعبئة تجريبية للحائط — ٥ بوستات على ٥ حوائط مختلفة، تفاعلات و كومنتات من حسابات تانية.
+   بتتنفذ مرة واحدة بس (KV flag) وبتحترم قاعدة إن كل بوست على حائط صاحبه. */
+async function wallSeedDemo(env) {
+  try {
+    const done = await env.SAQR_CHATS.get('wallseed:1');
+    if (done) return;
+    await wallEnsure(env);
+    const du = await env.DB.prepare('SELECT id, name FROM users WHERE demo = 1 ORDER BY id').all();
+    const all = (du && du.results) || [];
+    if (all.length < 10) return;
+    const idOf = (n) => { const u = all.filter((x) => x.name === n)[0]; return u ? u.id : 0; };
+    let authors = ['كريم عبد الله', 'مريم حسن', 'يوسف الشريف', 'نور محمود', 'سلمى فتحي'].map(idOf).filter(Boolean);
+    for (const u of all) { if (authors.length >= 5) break; if (authors.indexOf(u.id) < 0) authors.push(u.id); }
+    const others = all.map((u) => u.id).filter((id) => authors.indexOf(id) < 0);
+    if (authors.length < 5 || others.length < 8) return;
+    const ago = (h) => new Date(Date.now() - Math.round(h * 3600000)).toISOString();
+    const posts = [
+      { a: 0, h: 6.2, body: 'مذاكرة الفاينل بقت حرب… حد عنده طريقة تخلّي الدماغ شغّال بعد المغرب؟', rx: [['like', 9], ['love', 3], ['wow', 1]], cm: ['قهوة و٢٠ دقيقة نوم. مش بضحك والله', 'أنا بذاكر بليل وبنام الفجر، مش حل برضه'] },
+      { a: 1, h: 4.7, body: 'أول مرة أطبّق اللي خدناه في السكشن على مشروع حقيقي. إحساس مختلف خالص.', rx: [['like', 12], ['love', 5], ['haha', 1]], cm: ['مبروك يا هندسة، عقبال الشغل', 'وريني المشروع لما تخلصه'] },
+      { a: 2, h: 3.1, body: 'سؤال جد: مين جرّب يذاكر بـ٢٥ دقيقة شغل و٥ راحة؟ عندي إحساس إنه مش مناسب لكل الناس.', rx: [['like', 6], ['sad', 2], ['wow', 4]], cm: ['جرّبته شهر وزهقت، الأربعين أنسب ليّ', 'المهم تقفل الموبايل مش المهم الأرقام', 'أنا بستخدمه وبينفع معايا في المراجعة بس'] },
+      { a: 3, h: 1.9, body: 'دخلت المطبخ أعمل عشا، طلعت بحاجة اسمها «بيض بالطماطم المحروق». مش هصورها احترامًا لمشاعركم.', rx: [['haha', 14], ['like', 6], ['love', 2]], cm: ['دي أعظم حاجة في الحائط لحد دلوقتي', 'الطبخ مش للجميع وده طبيعي'] },
+      { a: 4, h: 0.8, body: 'عالم صقر بقى فيه حائط وحسابات وشارات… جربوا الحائط وقولولي رأيكم بصراحة.', rx: [['like', 18], ['love', 4], ['wow', 3], ['haha', 1]], cm: ['التطبيق شكله بقى حلو بجد', 'ناقص بس إشعارات، والباقي تمام'] }
+    ];
+    let ri = 0;
+    for (const p of posts) {
+      const author = authors[p.a];
+      const r = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(author, author, p.body, ago(p.h)).run();
+      const pid = (r && r.meta && r.meta.last_row_id) || 0;
+      if (!pid) continue;
+      const pool = others.slice();
+      let k = 0;
+      for (const spec of p.rx) {
+        for (let i = 0; i < spec[1]; i++) {
+          const uid = pool[(ri + k) % pool.length]; k++;
+          if (uid === author) continue;
+          try { await env.DB.prepare('INSERT OR IGNORE INTO wall_rx (post, user, kind, created_at) VALUES (?1, ?2, ?3, ?4)').bind(pid, uid, spec[0], ago(p.h - 0.2)).run(); } catch (e) {}
+        }
+      }
+      ri += 5;
+      for (let c = 0; c < p.cm.length; c++) {
+        const cu = pool[(ri + c * 3) % pool.length];
+        try { await env.DB.prepare('INSERT INTO wall_comments (post, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(pid, cu, p.cm[c], ago(p.h - 0.3 - c * 0.1)).run(); } catch (e) {}
+      }
+    }
+    await env.SAQR_CHATS.put('wallseed:1', 'done');
+  } catch (e) { }
+}
+
 function socRankOf(r, owner) {
   const v = String(r || '').toLowerCase();
   if (owner) return 'owner';
@@ -3779,6 +3827,11 @@ export default {
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+    if (url.pathname === '/diag/wall' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      await wallSeedDemo(env);
+      const q = await env.DB.prepare("SELECT p.id, p.author, u.name, substr(p.body,1,40) AS body, p.created_at, (SELECT COUNT(*) FROM wall_rx r WHERE r.post = p.id) AS rx, (SELECT COUNT(*) FROM wall_comments c WHERE c.post = p.id) AS cm FROM wall_posts p LEFT JOIN users u ON u.id = p.author ORDER BY p.id DESC LIMIT 8").all();
+      return Response.json({ ok: true, rows: q.results || [] }, { headers: corsHeaders(origin) });
     }
     if (url.pathname === '/diag/ranks' && url.searchParams.get('k') === 'sakr-diag-325x') {
       await socEnsureRank(env);
