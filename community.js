@@ -34,6 +34,7 @@
     + '.pf-com-t span{font-size:11.5px;color:#8fa0c0}'
     + '.pf-com-ico{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center}'
     + '.pf-com-ico svg{width:22px;height:22px;fill:#fff;color:#fff}'
+    + '.pf-com-ico img{width:26px;height:26px;display:block}'
     + '.pf-com-b{flex:1;overflow-y:auto;padding:14px 12px 20px;max-width:560px;width:100%;margin:0 auto;background-image:radial-gradient(120% 80% at 85% 0%,rgba(139,92,246,.30),rgba(75,45,224,.10) 45%,transparent 70%),linear-gradient(180deg,#120C2C,#1B1440);background-size:cover;background-position:center}'
     + '.pf-gate{background:rgba(27,20,64,.72);border:1px solid rgba(139,92,246,.35);border-radius:18px;padding:22px 18px;text-align:center;margin-top:8vh;backdrop-filter:blur(6px)}'
     + '.pf-gate h3{margin:0 0 8px;font-size:17px;color:#F4F2FF}'
@@ -48,7 +49,8 @@
     + '#pf-hero3{display:flex;justify-content:center;align-items:stretch;gap:10px;width:100%;margin:16px 0 6px;flex-wrap:nowrap}'
     + '.pf-sq{flex:1 1 0;max-width:118px;min-width:0;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:22px;color:#fff;text-decoration:none;font-weight:800;font-size:12.5px;line-height:1.25;text-align:center;padding:8px 6px;border:1px solid rgba(255,255,255,.18)}'
     + '.pf-sq svg{width:26px;height:26px;fill:#fff;flex:0 0 26px}'
-    + '@media (max-width:380px){.pf-sq{border-radius:18px;font-size:11.5px;gap:5px}.pf-sq svg{width:22px;height:22px;flex:0 0 22px}}'
+    + '.pf-sq img{width:30px;height:30px;display:block;flex:0 0 30px}'
+    + '@media (max-width:380px){.pf-sq{border-radius:18px;font-size:11.5px;gap:5px}.pf-sq svg{width:22px;height:22px;flex:0 0 22px}.pf-sq img{width:26px;height:26px;flex:0 0 26px}}'
     + '.pf-hero-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:112px;height:112px;padding:12px;border-radius:24px;text-decoration:none;font-weight:800;font-size:14px;line-height:1.2;color:#fff;background:linear-gradient(150deg,#6c4cf1,#9b6bff);box-shadow:0 14px 34px rgba(108,76,241,.38),inset 0 1px 0 rgba(255,255,255,.25);flex:0 0 auto;border:1px solid rgba(255,255,255,.16)}'
     + '.pf-hero-btn svg{width:26px;height:26px}'
     + '@media (max-width:430px){.pf-hero-btn{min-width:96px;height:96px;font-size:13px;border-radius:22px}.pf-hero-btn svg{width:24px;height:24px}}'
@@ -61,11 +63,9 @@
 
   var MAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.2 4.2 1.4-1.4-4.2-4.2A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/></svg>';
   /* لوجو كوفا شات: فقاعة كلام وفيها حرف C — مش أيقونة شخص عامة */
-  var ICON = '<svg viewBox="0 0 32 32" aria-hidden="true">'
-    + '<path d="M13.3 3.6c-5.4 0-9.8 3.7-9.8 8.3 0 2.5 1.3 4.7 3.4 6.2v4.2l4.1-2.3c.7.1 1.5.2 2.3.2 5.4 0 9.8-3.7 9.8-8.3S18.7 3.6 13.3 3.6z" fill="currentColor" opacity=".5"/>'
-    + '<path d="M18.9 9.6c5.2 0 9.4 3.6 9.4 8 0 2.4-1.2 4.5-3.2 6v4l-4-2.2c-.7.1-1.4.2-2.2.2-5.2 0-9.4-3.6-9.4-8s4.2-8 9.4-8z" fill="currentColor"/>'
-    + '<circle cx="16" cy="17.8" r="1.15" fill="#fff" opacity=".95"/><circle cx="19.2" cy="17.8" r="1.15" fill="#fff" opacity=".95"/><circle cx="22.4" cy="17.8" r="1.15" fill="#fff" opacity=".95"/>'
-    + '</svg>';
+  /* لوجو Cova Chat كونسبت B: فقاعتين متداخلتين بنقط — ملف واحد مستخدم في كل مكان */
+  var LOGO_SRC = 'photos/cova-logo.svg?v=288';
+  var ICON = '<img class="pf-com-logo" src="' + LOGO_SRC + '" alt="" width="22" height="22">';
 
   function page() {
     if (S.page) return S.page;
