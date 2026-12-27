@@ -1386,8 +1386,8 @@
     box.innerHTML = S.msgs.map(function (m) {
       var mine = m.mine === true || (S.me && m.sender === S.me) || m.sender !== S.chat.id;
       var tk = mine ? '<span class="pf-tk' + (m.seen ? ' seen' : '') + '" aria-label="' + (m.seen ? esc(T('اتقرت', 'Seen')) : esc(T('اتبعتت', 'Sent'))) + '">' + (m.seen ? '\u2713\u2713' : '\u2713') + '</span>' : '';
+      // v345: الاسم في الهيدر مرة واحدة بس — من غير تكرار فوق كل رسالة
       var head = '';
-      if (!mine && (!prev || prev.sender !== m.sender)) head = '<div class="pf-fr-mn">' + esc(S.chat.name || '') + rkSm(S.chat.rank, S.chat.sub) + '</div>';
       prev = m;
       return '<div class="pf-fr-m ' + (mine ? 'me' : 'them') + '">' + head + esc(m.body)
         + '<div class="pf-fr-t">' + esc(timeOf(m.created_at || '')) + tk + '</div></div>';
