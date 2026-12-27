@@ -297,6 +297,30 @@
     + '.pf-rank.r-new{color:#04222a;background:linear-gradient(180deg,#7ee7f5,#25c6dd);border-color:#1aa8bd}'
     + '.pf-rank.sm{font-size:9.5px;padding:1px 6px;gap:3px;margin-inline-start:5px;vertical-align:middle;line-height:1.5;white-space:nowrap}'
     + '.pf-rank.sm .pf-crown{width:10px;height:10px}'
+    + '.pf-rank.r-vip{position:relative;overflow:hidden;box-shadow:0 0 10px rgba(247,215,116,.5),inset 0 0 0 1px rgba(255,255,255,.35)}'
+    + '.pf-rank.r-vip::after{content:"";position:absolute;top:-60%;left:-130%;width:55%;height:220%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);transform:rotate(14deg);animation:pf-vip-shine 3.4s ease-in-out infinite}'
+    + '@keyframes pf-vip-shine{0%{left:-130%}55%{left:140%}100%{left:140%}}'
+    + '.pf-rank.r-vip.sm::after{animation-duration:4.2s}'
+    + '.pf-vc-gold{color:#f7d774!important;text-shadow:0 0 8px rgba(247,215,116,.5)}'
+    + '.pf-vc-teal{color:#6ef0c8!important;text-shadow:0 0 8px rgba(110,240,200,.45)}'
+    + '.pf-vc-violet{color:#b79cff!important;text-shadow:0 0 8px rgba(139,92,246,.5)}'
+    + '.pf-vc-rose{color:#ff9ec4!important;text-shadow:0 0 8px rgba(255,158,196,.45)}'
+    + '.pf-vc-ice{color:#9fe8ff!important;text-shadow:0 0 8px rgba(159,232,255,.45)}'
+    + '.pf-vc-lime{color:#c9f77a!important;text-shadow:0 0 8px rgba(201,247,122,.45)}'
+    + '.pf-vf-gold{border-radius:50%!important;box-shadow:0 0 0 2px #f7d774,0 0 12px rgba(247,215,116,.55)!important}'
+    + '.pf-vf-aurora{border-radius:50%!important;box-shadow:0 0 0 2px #6ef0c8,0 0 14px rgba(139,92,246,.6)!important}'
+    + '.pf-vf-holo{border-radius:50%!important;background:conic-gradient(from 0deg,#f7d774,#6ef0c8,#8b5cf6,#ff9ec4,#f7d774);padding:2px}'
+    + '.pf-pg-pin{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#f7d774;margin-inline-start:6px}'
+    + '.pf-pg-pin svg{width:11px;height:11px}'
+    + '.pf-pin-btn{background:transparent;border:1px solid rgba(247,215,116,.5);color:#f7d774;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;margin-inline-start:6px}'
+    + '.pf-vip-set{margin-top:10px;border:1px solid rgba(247,215,116,.35);background:rgba(247,215,116,.07);border-radius:12px;padding:10px}'
+    + '.pf-vip-set>b{display:block;font-size:12px;color:#f7d774;margin-bottom:7px}'
+    + '.pf-vip-sw{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}'
+    + '.pf-vip-sw button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}'
+    + '.pf-vip-sw button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}'
+    + '.pf-vip-fr{display:flex;gap:6px;flex-wrap:wrap}'
+    + '.pf-vip-fr button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#dfe7f7;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit}'
+    + '.pf-vip-fr button.on{background:#f7d774;color:#1b1206;border-color:#f7d774}'
     + '.pf-fr-mn{display:flex;align-items:center;flex-wrap:wrap;font-size:10.5px;font-weight:800;opacity:.9;margin-bottom:4px}'
     + '.pf-fr-mn .pf-rank.sm{font-size:9px;padding:0 5px;margin-inline-start:4px}'
     + '.pf-fr-nm .pf-rank.sm,.pf-chat-who .pf-rank.sm{display:inline-flex;align-items:center;margin-top:0;width:auto;vertical-align:middle}'
@@ -660,6 +684,7 @@
 
   function load(quiet) {
     api('/friends').then(function (r) {
+      if (r && r.ok) S.vip = !!r.vip;
       if (!r || !r.ok) {
         if (!quiet && r && r.err === 'off') body('<div class="pf-fr-empty">' + esc(T('الأصدقاء متوقفين مؤقتًا.', 'Friends is turned off right now.')) + '</div>');
         return;
@@ -993,7 +1018,7 @@
       var last = f.last ? ((f.last.mine ? T('إنت: ', 'You: ') : '') + f.last.body) : T('ابدأ الكلام', 'Say hello');
       var t = f.last ? timeOf(f.last.created_at) : '';
       return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 56)
-        + '<div class="pf-fr-nm"><b>' + esc(f.name) + rkSm(f.rank, f.sub) + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
+        + '<div class="pf-fr-nm"><b><span class="pf-vc-wrap' + vcCls(f.vcolor) + '">' + esc(f.name) + '</span>' + rkSm(f.rank, f.sub) + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
         + '<div class="pf-fr-meta">' + (t ? '<i>' + esc(t) + '</i>' : '') + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '') + '</div>'
         + '</div>';
     }).join(''));
@@ -1184,7 +1209,7 @@
       else if (u.rel === 'out') right = '';
       else right = '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('أضِف', 'Add')) + '</button>';
       return '<div class="pf-fr-row" data-pick="' + u.id + '" data-rel="' + (u.rel || '') + '">' + av(u.picture, u.name, 34)
-        + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank, u.sub) + (u.owner ? ownerMark(false) : '') + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
+        + '<div class="pf-fr-nm"><b><span class="pf-vc-wrap' + vcCls(u.vcolor) + '">' + esc(u.name) + '</span>' + rkSm(u.rank, u.sub) + (u.owner ? ownerMark(false) : '') + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
         + right + '</div>';
     }
     function bind(scope) {
@@ -1279,7 +1304,7 @@
     if (S.el) S.el.querySelector('.pf-fr-tabs').style.display = 'none';
     var b = S.el.querySelector('#pf-fr-body');
     b.innerHTML = '<div class="pf-chat-h"><button class="pf-chat-back" id="pf-fr-back" aria-label="back">‹</button>'
-      + av(f.picture, f.name, 34) + '<div class="pf-chat-who"><b>' + esc(f.name) + rkSm(f.rank, f.sub) + (f.owner ? ownerMark(false) : '') + '</b>'
+      + av(f.picture, f.name, 34) + '<div class="pf-chat-who"><b><span class="pf-vc-wrap' + vcCls(f.vcolor) + '">' + esc(f.name) + '</span>' + rkSm(f.rank, f.sub) + (f.owner ? ownerMark(false) : '') + '</b>'
       + '<span>' + esc(T('متصل غالبًا', 'usually replies')) + '</span></div>'
       + '<button class="pf-chat-mute" id="pf-chat-mute" aria-label="' + esc(T('كتم صوت المحادثة', 'Mute sounds')) + '">' + ICON_SND + '</button></div>'
       + '<div class="pf-fr-msgs" id="pf-fr-msgs"></div>'
@@ -1601,8 +1626,8 @@
     for (var k in (c.rx || {})) total += c.rx[k];
     if (c.mine) my = ' on';
     return '<div class="pf-cm" data-cid="' + c.id + '">'
-      + '<span class="pf-cm-who" data-uid="' + (c.author || 0) + '">' + av(c.picture, c.name, 28) + '</span>'
-      + '<div class="pf-cm-b"><div class="pf-cm-h"><b><span class="pf-cm-nm" data-uid="' + (c.author || 0) + '">' + esc(c.name) + '</span>' + rkSm(c.rank, c.sub) + '</b>'
+      + '<span class="pf-cm-who' + vfCls(c.vframe) + '" data-uid="' + (c.author || 0) + '">' + av(c.picture, c.name, 28) + '</span>'
+      + '<div class="pf-cm-b"><div class="pf-cm-h"><b><span class="pf-cm-nm' + vcCls(c.vcolor) + '" data-uid="' + (c.author || 0) + '">' + esc(c.name) + '</span>' + rkSm(c.rank, c.sub) + '</b>'
       + '<i><bdi dir="ltr">' + esc(ago(c.created_at)) + '</bdi></i>' + del + '</div>'
       + '<div class="pf-cm-t">' + esc(c.body) + '</div>'
       + '<button class="pf-cm-like' + my + '" data-creact="' + c.id + '">' + rxIcon('love') + '<span>' + esc(T('لايك', 'Like')) + '</span>' + (total ? '<b>' + total + '</b>' : '') + '</button>'
@@ -1711,10 +1736,12 @@
 
   function postCard(p, canDel) {
     var del = canDel ? '<button class="pf-pg-del" data-del="' + p.id + '">' + esc(T('حذف', 'Delete')) + '</button>' : '';
+    var pinBtn = (p.mine && S.vip) ? '<button class="pf-pin-btn" data-pin="' + p.id + '" data-pinon="' + (p.pinned ? 1 : 0) + '">' + esc(p.pinned ? T('إلغاء التثبيت', 'Unpin') : T('تثبيت', 'Pin')) + '</button>' : '';
+    var pinTag = p.pinned ? '<span class="pf-pg-pin">' + PIN_ICON + esc(T('مثبّت', 'Pinned')) + '</span>' : '';
     return '<div class="pf-pg-post" data-post="' + p.id + '" data-rx="' + esc(JSON.stringify(p.rx || {})) + '" data-count="' + (p.likes || 0) + '"><div class="pf-pg-ph">'
-      + '<span class="pf-pg-who" data-uid="' + (p.author || 0) + '">' + av(p.picture, p.name, 32) + '</span>'
-      + '<b><span class="pf-pg-nm" data-uid="' + (p.author || 0) + '">' + esc(p.name || '') + '</span>' + rkSm(p.rank, p.sub) + '</b>'
-      + '<span><bdi dir="ltr">' + esc(postWhenAny(p.created_at)) + '</bdi></span>' + del + '</div>'
+      + '<span class="pf-pg-who' + vfCls(p.vframe) + '" data-uid="' + (p.author || 0) + '">' + av(p.picture, p.name, 32) + '</span>'
+      + '<b><span class="pf-pg-nm' + vcCls(p.vcolor) + '" data-uid="' + (p.author || 0) + '">' + esc(p.name || '') + '</span>' + rkSm(p.rank, p.sub) + pinTag + '</b>'
+      + '<span><bdi dir="ltr">' + esc(postWhenAny(p.created_at)) + '</bdi></span>' + pinBtn + del + '</div>'
       + '<div class="pf-pg-pb">' + esc(p.body) + '</div>'
       + '<div class="pf-pg-sum" data-who="' + p.id + '">' + rxSummary(p.rx) + '</div>'
       + '<div class="pf-pg-pf"><button class="pf-like' + (p.mine ? ' on' : '') + '" data-react="' + p.id + '">'
@@ -1725,6 +1752,16 @@
   }
   function bindPosts(box, onDelete) {
     bindWho(box);
+    Array.prototype.forEach.call(box.querySelectorAll('[data-pin]'), function (b) {
+      b.onclick = function () {
+        var pid = +b.getAttribute('data-pin');
+        var on = b.getAttribute('data-pinon') === '1';
+        b.disabled = true;
+        api('/wall/pin', { method: 'POST', body: { id: on ? 0 : pid } }).then(function (r) {
+          if (r && r.ok) { if (onDelete) onDelete(); } else b.disabled = false;
+        }).catch(function () { b.disabled = false; });
+      };
+    });
     Array.prototype.forEach.call(box.querySelectorAll('[data-del]'), function (b) {
       b.onclick = function () {
         var pid = +b.getAttribute('data-del');
@@ -1771,6 +1808,9 @@
     if (fresh) out += '<span class="pf-rank r-new">' + esc(T('جديد', 'New')) + '</span>';
     return out ? '<div class="pf-pg-rank">' + out + '</div>' : '';
   }
+  var PIN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.5 2.5 21.5 9.5l-2.1 2.1-1.1-.4-3.6 3.6.3 3.4-2 2-3.1-3.1-4.2 4.2-1.4-1.4 4.2-4.2-3.1-3.1 2-2 3.4.3 3.6-3.6-.4-1.1z"/></svg>';
+  function vcCls(c) { return c ? ' pf-vc-' + c : ''; }
+  function vfCls(c) { return c && c !== 'none' ? ' pf-vf-' + c : ''; }
   function rkSm(rank, sub) {
     var out = '';
     if (rank && rank !== 'normal') {
@@ -1793,6 +1833,7 @@
       + '<div class="pf-pg-nm" id="pf-pg-nm">' + esc(f.name || '…') + '</div>'
       + '<div class="pf-pg-sub" id="pf-pg-sub"></div>'
       + '<div id="pf-pg-rank"></div>'
+      + '<div id="pf-pg-vip"></div>'
       + '<div class="pf-pg-info" id="pf-pg-info"></div></div>'
       + '<div class="pf-pg-cnt" id="pf-pg-cnt"></div>'
       + '<div class="pf-pg-acts" id="pf-pg-acts"></div>'
@@ -1868,10 +1909,12 @@
       if (!document.body.contains(o)) return;
       cur = u;
       var rel = u.relRaw || u.rel || '';
+      q('#pf-pg-nm').className = 'pf-pg-nm' + vcCls(u.vcolor);
       q('#pf-pg-nm').innerHTML = esc(u.name) + (u.owner ? ' ' + ownerMark(false) : '');
       q('#pf-pg-sub').textContent = u.bio || '';
       q('#pf-pg-rank').innerHTML = rankBadge(u.rank, u.fresh);
       var avb = q('#pf-pg-av');
+      avb.className = 'pf-pg-av' + vfCls(u.vframe);
       avb.innerHTML = u.picture ? '<img src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + esc(initial(u.name) || '?') + '</span>';
       avb.onclick = function () { if (u.picture) zoom(u.picture); };
       var nf = fmtN;
@@ -1890,6 +1933,38 @@
         } catch (e) {}
       }
       q('#pf-pg-info').innerHTML = bits.join('');
+      var vipBox = q('#pf-pg-vip');
+      if (vipBox) {
+        var selfId0 = (S.data && S.data.me) || S.me || me || 0;
+        var myMine = !!selfId0 && String(selfId0) === String(id);
+        if (myMine && (u.rank === 'vip' || u.rank === 'vvip')) {
+          var CLR = [['gold', '#f7d774'], ['teal', '#6ef0c8'], ['violet', '#b79cff'], ['rose', '#ff9ec4'], ['ice', '#9fe8ff'], ['lime', '#c9f77a']];
+          var FRM = [['none', T('من غير إطار', 'No frame')], ['gold', T('دهبي', 'Gold')], ['aurora', T('أورورا', 'Aurora')], ['holo', T('هولو', 'Holo')]];
+          vipBox.innerHTML = '<div class="pf-vip-set"><b>' + esc(T('تخصيص VIP', 'VIP customisation')) + '</b>'
+            + '<div class="pf-vip-sw">' + CLR.map(function (c) {
+              return '<button data-vc="' + c[0] + '" title="' + c[0] + '" style="background:' + c[1] + '"' + ((u.vcolor || '') === c[0] ? ' class="on"' : '') + '></button>';
+            }).join('') + '</div>'
+            + '<div class="pf-vip-fr">' + FRM.map(function (f) {
+              return '<button data-vf="' + f[0] + '"' + (((u.vframe || 'none') === f[0]) ? ' class="on"' : '') + '>' + esc(f[1]) + '</button>';
+            }).join('') + '</div></div>';
+          Array.prototype.forEach.call(vipBox.querySelectorAll('[data-vc]'), function (b) {
+            b.onclick = function () {
+              var c = b.getAttribute('data-vc');
+              api('/profile/style', { method: 'POST', body: { color: c, frame: cur.vframe || 'none' } }).then(function (r) {
+                if (r && r.ok) { cur.vcolor = r.color; cur.vframe = r.frame; paint(cur); }
+              }).catch(function () {});
+            };
+          });
+          Array.prototype.forEach.call(vipBox.querySelectorAll('[data-vf]'), function (b) {
+            b.onclick = function () {
+              var f = b.getAttribute('data-vf');
+              api('/profile/style', { method: 'POST', body: { color: cur.vcolor || '', frame: f } }).then(function (r) {
+                if (r && r.ok) { cur.vcolor = r.color; cur.vframe = r.frame; paint(cur); }
+              }).catch(function () {});
+            };
+          });
+        } else vipBox.innerHTML = '';
+      }
       var acts = q('#pf-pg-acts');
       var selfId = (S.data && S.data.me) || S.me || me || 0;
       var mine = !!selfId && String(selfId) === String(id);

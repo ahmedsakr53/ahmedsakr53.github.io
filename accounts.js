@@ -8,7 +8,7 @@
   var CLIENT_ID = '1067455892861-s763onpn6qms6tsdq39k7f3h6lqgfrg0.apps.googleusercontent.com';
   var TOKEN_KEY = 'pf-acct-token';
   var DAYS_KEY = 'pf-acad-att';
-  var state = { user: null, busy: false, open: false, msg: '' };
+  var state = { user: null, busy: false, open: false, msg: '', seats: null };
 
   function lang() { try { return localStorage.getItem('pf-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } }
   function T(ar, en) { return lang() === 'en' ? en : ar; }
@@ -68,6 +68,10 @@
     + '.pf-acct-link{display:block;text-align:center;margin-top:10px;font-size:12px;color:#a7b4d0;text-decoration:none}'
     + '.pf-acct-link:hover{color:#3ea6ff}'
     + '.pf-acct-note{font-size:11.5px;color:#a7b4d0;margin-top:8px;line-height:1.7}'
+    + '.pf-acct-vip{display:flex;align-items:flex-start;gap:7px;margin-top:10px;padding:8px 10px;border-radius:10px;background:linear-gradient(180deg,rgba(247,215,116,.16),rgba(224,179,42,.08));border:1px solid rgba(224,179,42,.45);font-size:11.5px;line-height:1.6;color:#f4e2a8;font-weight:700}'
+    + '.pf-acct-vip.done{background:rgba(255,255,255,.04);border-color:#2b3d61;color:#a7b4d0}'
+    + '.pf-acct-vip svg{width:15px;height:15px;flex:0 0 15px;margin-top:1px}'
+    + '.pf-acct-vip b{color:#ffe9a8}'
     + '.pf-acct-foot{display:block;text-align:center;padding:18px 10px 26px;font-size:12px;color:#a7b4d0}'
     + '.pf-acct-foot a{color:inherit;text-decoration:underline}';
 
@@ -151,11 +155,39 @@
     if (panelEl) { panelEl.remove(); panelEl = null; }
   }
 
+  function vipCrown() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f7c948" d="M3 8.2l4 3.1 5-5.6 5 5.6 4-3.1-1.9 10.3H4.9L3 8.2z"/><path fill="#b8860b" d="M4.9 18.5h14.2l.5 2.5H4.4l.5-2.5z"/></svg>';
+  }
+
+  function loadSeats() {
+    if (state.seats !== null) return;
+    fetch(API + '/vip/seats').then(function (r) { return r.json(); }).then(function (r) {
+      if (r && r.ok && typeof r.left === 'number') { state.seats = r; render(); }
+    }).catch(function () {});
+  }
+
+  function vipLine() {
+    var s = state.seats;
+    if (!s) return '';
+    if (s.left > 0) {
+      return '<div class="pf-acct-vip">' + vipCrown() + '<span>' + esc(T('عرض الإطلاق: أول ' + s.total + ' حساب ياخدوا شارة VIP مجانًا لمدة شهر — فاضل ', 'Launch offer: the first ' + s.total + ' accounts get a free VIP badge for a month — ')) + '<b>' + s.left + '</b>' + esc(T(' مقاعد', ' seats left')) + '</span></div>';
+    }
+    return '<div class="pf-acct-vip done">' + vipCrown() + '<span>' + esc(T('عرض الإطلاق خلص — الـ' + s.total + ' مقاعد VIP اتاخدوا', 'Launch offer is over — all ' + s.total + ' VIP seats are taken')) + '</span></div>';
+  }
+
+  function vipDay(iso) {
+    var t = Date.parse(String(iso || ''));
+    if (!t) return '';
+    var d = new Date(t);
+    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+  }
+
   function signInPanel() {
     return '<div class="pf-acct-panel">'
       + '<div style="display:flex;align-items:center;gap:8px"><h4 style="flex:1">' + esc(T('حسابك في عالم صقر', 'Your Sakr World account')) + '</h4>'
       + '<button type="button" class="pf-acct-x" id="pf-acct-close" aria-label="close">×</button></div>'
       + '<div class="pf-acct-note">' + esc(T('سجّل بجوجل عشان النقط والسلسلة يفضلوا معاك على أي جهاز. الاسم وصورة البروفايل بس اللي بيوصلنا.', 'Sign in with Google so your points and streak follow you across devices. We only receive your name and profile photo.')) + '</div>'
+      + vipLine()
       + '<div id="pf-acct-gsi" style="margin-top:10px;display:flex;justify-content:center"></div>'
       + '<div class="pf-acct-msg' + (state.msg ? ' err' : '') + '">' + esc(state.msg || '') + '</div>'
       + '<a class="pf-acct-link" href="privacy.html">' + esc(T('سياسة الخصوصية', 'Privacy policy')) + '</a>'
@@ -168,6 +200,7 @@
       + '<button type="button" class="pf-acct-x" id="pf-acct-close" aria-label="close">×</button></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('النقط', 'Points')) + '</span><b>' + (u.points || 0) + '</b></div>'
       + '<div class="pf-acct-row"><span>' + esc(T('سلسلة الأيام', 'Streak')) + '</span><b>' + (u.streak || 0) + '</b></div>'
+      + (u.rank === 'vip' && u.vip_until ? '<div class="pf-acct-row"><span>VIP</span><b>' + esc(vipDay(u.vip_until)) + '</b></div>' : '')
       + (u.bio ? '<div class="pf-acct-note" style="color:#cfd9ee">' + esc(u.bio) + '</div>' : '')
       + '<div class="pf-acct-msg' + (state.msg === T('اتحفظ ✓', 'Saved ✓') ? ' ok' : (state.msg ? ' err' : '')) + '" id="pf-acct-msg">' + esc(state.msg || '') + '</div>'
       + '<div class="pf-acct-acts">'
@@ -191,7 +224,7 @@
     state.msg = '';
     if (state.open && window.pfFriends && window.pfFriends.close) { try { window.pfFriends.close(); } catch (e) {} }
     render();
-    if (state.open && !state.user) mountGoogle();
+    if (state.open && !state.user) { loadSeats(); mountGoogle(); }
     if (state.open && state.user) {
       api('/me').then(function (r) {
         if (r && r.ok && r.user) { if (r.token) setToken(r.token); state.user = r.user; render(); }
@@ -230,6 +263,10 @@
           state.user = r.user;
           state.open = false;
           state.msg = r.gift ? T('🎁 ' + r.gift + ' نقطة هدية على أول تسجيل', '🎁 ' + r.gift + ' welcome points for your first sign-in') : '';
+          if (r.vip && r.vip.granted) {
+            state.seats = null;
+            state.msg = T('مبروك! خدت شارة VIP مجانًا لمدة ٣٠ يوم — هتلاقيها على بروفايلك وبوستاتك.', 'Congrats! You got a free VIP badge for 30 days — it shows on your profile and posts.');
+          }
           render();
           sync();
         } else {

@@ -3019,7 +3019,8 @@ async function acctDays(env, uid) {
   return ((r && r.results) || []).map((x) => x.day);
 }
 async function acctUser(env, uid) {
-  const r = await env.DB.prepare('SELECT id, email, name, picture, points, streak, created_at, owner FROM users WHERE id = ?1').bind(uid).first();
+  const r = await env.DB.prepare('SELECT id, email, name, picture, points, streak, created_at, owner, rank, demo, vip_until FROM users WHERE id = ?1').bind(uid).first();
+  if (r) { r.rank = socRankOf(r.rank, r.owner); r.demo = r.demo ? 1 : 0; r.vip_until = r.vip_until || ''; }
   return r || null;
 }
 function acctJson(obj, origin, status) {
@@ -3052,12 +3053,20 @@ async function handleGoogleAuth(request, env, origin) {
       .bind(row.id, email, now, pic).run();
   }
   if (!row) return acctJson({ ok: false, err: 'db' }, origin, 503);
+  let vipGrant = null;
+  if (!existed) {
+    await vipEnsure(env);
+    const g = await vipClaim(env, row.id);
+    if (g && g.granted) vipGrant = { granted: true, until: g.until };
+  }
+  await vipTick(env);
   row.existed = existed;
   const user = await acctUser(env, row.id);
   const days = await acctDays(env, row.id);
   const token = await issueSession(env, row.id);
   const out = { ok: true, token, user: Object.assign({}, user, { days }) };
   if (!row.existed) out.gift = 25;
+  if (vipGrant) out.vip = vipGrant;
   return acctJson(out, origin);
 }
 
@@ -3065,6 +3074,8 @@ async function handleMe(request, env, origin, url) {
   if (!env.DB) return acctJson({ ok: false, err: 'db' }, origin, 503);
   const uid = await readSession(env, request);
   if (!uid) return acctJson({ ok: false, err: 'auth' }, origin, 401);
+  await vipEnsure(env);
+  await vipTick(env);
 
   if (url.pathname === '/me' && request.method === 'GET') {
     const user = await acctUser(env, uid);
@@ -3158,14 +3169,15 @@ function socBody(s) { return String(s || '').replace(/\u0000/g, '').trim().slice
 
 async function socFriendsList(env, uid) {
   const r = await env.DB.prepare(
-    'SELECT f.a, f.b, f.status, f.created_at, u.id AS oid, u.name AS oname, u.picture AS opic, u.owner AS oowner, u.rank AS orank, u.gender AS ogender, u.sub_until AS osub FROM friends f ' +
+    'SELECT f.a, f.b, f.status, f.created_at, u.id AS oid, u.name AS oname, u.picture AS opic, u.owner AS oowner, u.rank AS orank, u.gender AS ogender, u.sub_until AS osub, u.vip_color AS ovc, u.vip_frame AS ovf FROM friends f ' +
     'JOIN users u ON u.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END ' +
     'WHERE f.a = ?1 OR f.b = ?1'
   ).bind(uid).all();
   const rows = (r && r.results) || [];
   const friends = [], incoming = [], outgoing = [];
   for (const x of rows) {
-    const item = { id: x.oid, name: x.oname, picture: x.opic || '', owner: !!x.oowner, rank: socRankOf(x.orank, x.oowner), gender: x.ogender || '', sub: socSub({ sub_until: x.osub }) };
+    const rk = socRankOf(x.orank, x.oowner);
+    const item = Object.assign({ id: x.oid, name: x.oname, picture: x.opic || '', owner: !!x.oowner, rank: rk, gender: x.ogender || '', sub: socSub({ sub_until: x.osub }) }, vipStyleOf(rk, x.ovc, x.ovf));
     if (x.status === 'accepted') friends.push(item);
     else if (x.b === uid) incoming.push(item);
     else outgoing.push(item);
@@ -3184,7 +3196,7 @@ async function socFriendsList(env, uid) {
   let total = 0;
   for (const u of (un && un.results) || []) { counts[u.sender] = u.n; total += u.n; }
   friends.forEach((f) => { f.unread = counts[f.id] || 0; f.last = lastBy[f.id] || null; });
-  friends.sort((a, b) => (b.unread - a.unread) || String(a.name).localeCompare(String(b.name)));
+  friends.sort((a, b) => (vipIs(b.rank) - vipIs(a.rank)) || (b.unread - a.unread) || String(a.name).localeCompare(String(b.name)));
   return { friends, incoming, outgoing, unread: total };
 }
 
@@ -3385,6 +3397,59 @@ async function notify(env, user, actor, kind, post, comment) {
   } catch (e) { }
 }
 
+/* v355: عرض الإطلاق — أول ١٠ حسابات حقيقية تاخد شارة VIP مجانًا لمدة شهر.
+   vip_promo=1 يعني الشارة جاية من العرض (مش هدية يدوية)، vip_until تاريخ الانتهاء. */
+const VIP_TOTAL = 10;
+const VIP_DAYS = 30;
+const VIP_COLORS = ['gold', 'teal', 'violet', 'rose', 'ice', 'lime'];
+const VIP_FRAMES = ['none', 'gold', 'aurora', 'holo'];
+function vipIs(rk) { return rk === 'vip' || rk === 'vvip'; }
+function vipStyleOf(rank, color, frame) {
+  if (!vipIs(rank)) return { vcolor: '', vframe: '' };
+  const c = VIP_COLORS.indexOf(String(color || '').toLowerCase()) > -1 ? String(color).toLowerCase() : '';
+  const f = VIP_FRAMES.indexOf(String(frame || '').toLowerCase()) > -1 ? String(frame).toLowerCase() : 'none';
+  return { vcolor: c, vframe: f };
+}
+async function vipEnsure(env) {
+  try { if (await env.SAQR_CHATS.get('vipmig:2')) return; } catch (e) { return; }
+  for (const q of [
+    "ALTER TABLE users ADD COLUMN vip_until TEXT DEFAULT ''",
+    'ALTER TABLE users ADD COLUMN vip_promo INTEGER DEFAULT 0',
+    "ALTER TABLE users ADD COLUMN vip_color TEXT DEFAULT ''",
+    "ALTER TABLE users ADD COLUMN vip_frame TEXT DEFAULT ''",
+    "ALTER TABLE wall_posts ADD COLUMN pinned_until TEXT DEFAULT ''",
+  ]) {
+    try { await env.DB.prepare(q).run(); } catch (e) {}
+  }
+  try { await env.SAQR_CHATS.put('vipmig:2', '1'); } catch (e) {}
+}
+async function vipSeats(env) {
+  let n = 0;
+  try { const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE vip_promo = 1').first(); n = Number((r && r.n) || 0) || 0; } catch (e) { n = 0; }
+  if (n > VIP_TOTAL) n = VIP_TOTAL;
+  return { total: VIP_TOTAL, used: n, left: Math.max(0, VIP_TOTAL - n) };
+}
+async function vipTick(env) {
+  // الشارة بتتشال لوحدها بعد ٣٠ يوم — الفحص مرة كل ٥ دقايق على الأكثر
+  const now = Date.now();
+  if (globalThis.__vipTick && now - globalThis.__vipTick < 300000) return;
+  globalThis.__vipTick = now;
+  try {
+    await env.DB.prepare("UPDATE users SET rank = 'normal' WHERE vip_promo = 1 AND rank = 'vip' AND vip_until <> '' AND vip_until < ?1").bind(new Date(now).toISOString()).run();
+  } catch (e) {}
+}
+async function vipClaim(env, uid) {
+  // منحة واحدة بس لكل حساب + سقف ١٠ + الديمو والمالك مالهمش — كل ده في نفس الجملة عشان مايحصلش سباق
+  const until = new Date(Date.now() + VIP_DAYS * 86400000).toISOString();
+  try {
+    const r = await env.DB.prepare(
+      "UPDATE users SET rank = 'vip', vip_promo = 1, vip_until = ?2 WHERE id = ?1 AND (demo IS NULL OR demo = 0) AND (owner IS NULL OR owner = 0) AND (vip_promo IS NULL OR vip_promo = 0) AND (SELECT COUNT(*) FROM users WHERE vip_promo = 1) < ?3"
+    ).bind(uid, until, VIP_TOTAL).run();
+    const ch = (r && r.meta && typeof r.meta.changes === 'number') ? r.meta.changes : (r && typeof r.changes === 'number' ? r.changes : 0);
+    return { granted: ch > 0, until: ch > 0 ? until : '' };
+  } catch (e) { return { granted: false, until: '', err: String((e && e.message) || e).slice(0, 90) }; }
+}
+
 function socRankOf(r, owner) {
   const v = String(r || '').toLowerCase();
   if (owner) return 'owner';
@@ -3400,6 +3465,7 @@ function socCanPost(rel) { return rel === 'friend' || rel === 'in' || rel === 'o
 
 async function handleFriends(request, env, origin, url) {
   if (!env.DB) return socOut({ ok: false, err: 'db' }, origin, 503);
+  await vipTick(env);
   const uid = await readSession(env, request);
   if (!uid) return socOut({ ok: false, err: 'auth' }, origin, 401);
   const cfg = await socCfg(env);
@@ -3411,7 +3477,9 @@ async function handleFriends(request, env, origin, url) {
     await demoAcceptPending(env, uid);
     const data = await socFriendsList(env, uid);
     const cova = await covaCfg(env);
-    return socOut(Object.assign({ ok: true, me: uid, cfg: cova }, data), origin);
+    const mu = await env.DB.prepare('SELECT rank, owner FROM users WHERE id = ?1').bind(uid).first();
+    const isVip = vipIs(socRankOf(mu && mu.rank, mu && mu.owner));
+    return socOut(Object.assign({ ok: true, me: uid, cfg: cova, vip: isVip }, data), origin);
   }
 
   // ---- search by name or email
@@ -3422,7 +3490,7 @@ async function handleFriends(request, env, origin, url) {
     const like = '%' + q.toLowerCase() + '%';
     // an empty query lists everybody: no tap-to-reveal step
     const r = q.length < 1
-      ? await env.DB.prepare('SELECT id, name, picture, owner, rank, gender, sub_until FROM users WHERE id != ?1' + demoWhere + ' ORDER BY id DESC LIMIT 40').bind(uid).all()
+      ? await env.DB.prepare('SELECT id, name, picture, owner, rank, gender, sub_until, vip_color, vip_frame FROM users WHERE id != ?1' + demoWhere + ' ORDER BY CASE WHEN rank IN (\'vip\',\'vvip\') THEN 0 ELSE 1 END, id DESC LIMIT 40').bind(uid).all()
       : await env.DB.prepare(
         'SELECT id, name, picture, owner, rank, gender, sub_until FROM users WHERE id != ?1' + demoWhere + ' AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY (lower(name) LIKE ?3) DESC, id DESC LIMIT 30'
       ).bind(uid, like, q.toLowerCase() + '%').all();
@@ -3432,10 +3500,13 @@ async function handleFriends(request, env, origin, url) {
       const other = x.a === uid ? x.b : x.a;
       state[other] = x.status === 'accepted' ? 'friend' : (x.b === uid ? 'in' : 'out');
     }
-    const items = ((r && r.results) || []).slice(0, 60).map((u) => ({
-      id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rel: state[u.id] || '',
-      rank: socRankOf(u.rank, u.owner), gender: u.gender || '', sub: socSub(u), sub: socSub(u)
-    }));
+    const items = ((r && r.results) || []).slice(0, 60).map((u) => {
+      const rk = socRankOf(u.rank, u.owner);
+      return Object.assign({
+        id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rel: state[u.id] || '',
+        rank: rk, gender: u.gender || '', sub: socSub(u)
+      }, vipStyleOf(rk, u.vip_color, u.vip_frame));
+    });
     return socOut({ ok: true, items }, origin);
   }
 
@@ -3443,7 +3514,7 @@ async function handleFriends(request, env, origin, url) {
   if (url.pathname === '/profile' && request.method === 'GET') {
     const id = Math.round(+url.searchParams.get('id'));
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const u = await env.DB.prepare('SELECT id, name, picture, points, streak, owner, created_at, rank, gender, demo, sub_until FROM users WHERE id = ?1').bind(id).first();
+    const u = await env.DB.prepare('SELECT id, name, picture, points, streak, owner, created_at, rank, gender, demo, sub_until, vip_color, vip_frame FROM users WHERE id = ?1').bind(id).first();
     if (!u) return socOut({ ok: false, err: 'none' }, origin, 404);
     const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(id).first();
     let rel = '';
@@ -3454,15 +3525,55 @@ async function handleFriends(request, env, origin, url) {
     const ex = await profExtra(env, id);
     const cnt = await socCounts(env, id);
     const relOut = rel === 'out' ? 'follow' : rel; // طلب مرسل ومعلق = متابعة
-    return socOut({ ok: true, user: {
+    const rkP = socRankOf(u.rank, u.owner);
+    return socOut({ ok: true, user: Object.assign({
       id: u.id, name: u.name, picture: (ex && ex.picture) || u.picture || '', owner: !!u.owner,
       bio: (ex && ex.bio) || '', education: (ex && ex.education) || '', city: (ex && ex.city) || '', age: (ex && ex.age) || 0,
       points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
       followers: cnt.followers, following: cnt.following,
       joined: u.created_at || '', rel: relOut, relRaw: rel, canPost: id === uid,
-      rank: socRankOf(u.rank, u.owner), gender: u.gender || '',
+      rank: rkP, gender: u.gender || '',
       fresh: socFresh(u.created_at, u.demo, u.owner),
-    } }, origin);
+    }, vipStyleOf(rkP, u.vip_color, u.vip_frame)) }, origin);
+  }
+
+  // ---- v356: VIP يختار لون اسمه وإطار بروفايله (٤–٦ ألوان جاهزة + إطار)
+  if (url.pathname === '/profile/style' && request.method === 'POST') {
+    await vipEnsure(env);
+    await vipTick(env);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const me = await env.DB.prepare('SELECT id, rank, owner FROM users WHERE id = ?1').bind(uid).first();
+    const rk = socRankOf(me && me.rank, me && me.owner);
+    if (!vipIs(rk)) return socOut({ ok: false, err: 'vip' }, origin, 403);
+    const color = String((b && b.color) || '').toLowerCase();
+    const frame = String((b && b.frame) || 'none').toLowerCase();
+    if (color !== '' && VIP_COLORS.indexOf(color) < 0) return socOut({ ok: false, err: 'color' }, origin, 400);
+    if (VIP_FRAMES.indexOf(frame) < 0) return socOut({ ok: false, err: 'frame' }, origin, 400);
+    await env.DB.prepare('UPDATE users SET vip_color = ?2, vip_frame = ?3 WHERE id = ?1').bind(uid, color, frame).run();
+    return socOut({ ok: true, color, frame, colors: VIP_COLORS, frames: VIP_FRAMES }, origin);
+  }
+
+  // ---- v356: تثبيت بوست واحد أسبوع (VIP بس)
+  if (url.pathname === '/wall/pin' && request.method === 'POST') {
+    await wallEnsure(env);
+    await vipEnsure(env);
+    await vipTick(env);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const pid = Math.round(+(b && b.id) || 0);
+    const me = await env.DB.prepare('SELECT id, rank, owner FROM users WHERE id = ?1').bind(uid).first();
+    const rk = socRankOf(me && me.rank, me && me.owner);
+    if (!vipIs(rk)) return socOut({ ok: false, err: 'vip' }, origin, 403);
+    if (!pid) {
+      await env.DB.prepare("UPDATE wall_posts SET pinned_until = '' WHERE author = ?1").bind(uid).run();
+      return socOut({ ok: true, pinned: 0 }, origin);
+    }
+    const p = await env.DB.prepare('SELECT id, author FROM wall_posts WHERE id = ?1').bind(pid).first();
+    if (!p) return socOut({ ok: false, err: 'nopost' }, origin, 404);
+    if (p.author !== uid) return socOut({ ok: false, err: 'notyours' }, origin, 403);
+    const until = new Date(Date.now() + 7 * 86400000).toISOString();
+    await env.DB.prepare("UPDATE wall_posts SET pinned_until = '' WHERE author = ?1").bind(uid).run();
+    await env.DB.prepare('UPDATE wall_posts SET pinned_until = ?2 WHERE id = ?1').bind(pid, until).run();
+    return socOut({ ok: true, pinned: pid, until }, origin);
   }
 
   // ---- friends of one person, 10 at a time
@@ -3479,19 +3590,30 @@ async function handleFriends(request, env, origin, url) {
   // ---- wall: newest first, 10 at a time
   if (url.pathname === '/wall' && request.method === 'GET') {
     await wallEnsure(env);
+    await vipEnsure(env);
     const id = Math.round(+url.searchParams.get('id'));
     const before = Math.round(+url.searchParams.get('before') || 0);
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const sql = 'SELECT p.id, p.body, p.created_at, p.author, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1'
-      + (before ? ' AND p.id < ?2' : '') + ' ORDER BY p.id DESC LIMIT 11';
-    const st = before ? env.DB.prepare(sql).bind(id, before) : env.DB.prepare(sql).bind(id);
+    const nowIso = new Date().toISOString();
+    const cols = 'SELECT p.id, p.body, p.created_at, p.author, p.pinned_until, u.name, u.picture, u.owner, u.rank, u.sub_until, u.vip_color, u.vip_frame FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1';
+    const st = before ? env.DB.prepare(cols + ' AND p.id < ?2 ORDER BY p.id DESC LIMIT 11').bind(id, before) : env.DB.prepare(cols + ' ORDER BY p.id DESC LIMIT 11').bind(id);
     const r = await st.all();
     const rows = (r && r.results) || [];
-    const items = rows.slice(0, 10).map((x) => ({
-      id: x.id, body: x.body, created_at: x.created_at, author: x.author,
-      name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner), sub: socSub(x),
-      likes: 0, liked: false, canDel: x.author === uid || x.wall === uid,
-    }));
+    const mk = (x) => {
+      const rk = socRankOf(x.rank, x.owner);
+      return Object.assign({
+        id: x.id, body: x.body, created_at: x.created_at, author: x.author,
+        name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: rk, sub: socSub(x),
+        pinned: !!(x.pinned_until && x.pinned_until > nowIso), pinUntil: x.pinned_until || '',
+        likes: 0, liked: false, canDel: x.author === uid || x.wall === uid,
+      }, vipStyleOf(rk, x.vip_color, x.vip_frame));
+    };
+    let items = rows.slice(0, 10).map(mk);
+    if (!before) {
+      // v356: البوست المثبّت (VIP) يطلع فوق بوستات الحائط
+      const pr = await env.DB.prepare(cols + ' AND p.pinned_until > ?2 ORDER BY p.pinned_until DESC LIMIT 1').bind(id, nowIso).first();
+      if (pr) { const pin = mk(pr); if (!items.some((x) => x.id === pin.id)) items = [pin].concat(items).slice(0, 10); }
+    }
     const meOwn = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
     if (meOwn && meOwn.owner) for (const it of items) it.canDel = true;
     const ids = items.map((x) => x.id);
@@ -3694,7 +3816,7 @@ async function handleFriends(request, env, origin, url) {
     const pid = Math.round(+url.searchParams.get('id'));
     const before = Math.round(+url.searchParams.get('before') || 0);
     if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const sql = 'SELECT c.id, c.post, c.author, c.body, c.created_at, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_comments c LEFT JOIN users u ON u.id = c.author WHERE c.post = ?1'
+    const sql = 'SELECT c.id, c.post, c.author, c.body, c.created_at, u.name, u.picture, u.owner, u.rank, u.sub_until, u.vip_color, u.vip_frame FROM wall_comments c LEFT JOIN users u ON u.id = c.author WHERE c.post = ?1'
       + (before ? ' AND c.id < ?2' : '') + ' ORDER BY c.id DESC LIMIT 21';
     const st = before ? env.DB.prepare(sql).bind(pid, before) : env.DB.prepare(sql).bind(pid);
     const r = await st.all();
@@ -3712,12 +3834,15 @@ async function handleFriends(request, env, origin, url) {
         for (const row of (my && my.results) || []) { rxOut['m' + row.comment] = row.kind; }
       } catch (e) {}
     }
-    const items = rows.slice(0, 20).map((x) => ({
-      id: x.id, body: x.body, created_at: x.created_at, author: x.author,
-      name: x.name || '', picture: x.picture || '', owner: !!x.owner, rank: socRankOf(x.rank, x.owner), sub: socSub(x),
-      rx: rxOut[x.id] || {}, mine: rxOut['m' + x.id] || '',
-      canDel: x.author === uid || wallOwner === uid,
-    }));
+    const items = rows.slice(0, 20).map((x) => {
+      const rkC = socRankOf(x.rank, x.owner);
+      return Object.assign({
+        id: x.id, body: x.body, created_at: x.created_at, author: x.author,
+        name: x.name || '', picture: x.picture || '', owner: !!x.owner, rank: rkC, sub: socSub(x),
+        rx: rxOut[x.id] || {}, mine: rxOut['m' + x.id] || '',
+        canDel: x.author === uid || wallOwner === uid,
+      }, vipStyleOf(rkC, x.vip_color, x.vip_frame));
+    });
     return socOut({ ok: true, items, next: rows.length > 20 && items.length ? items[items.length - 1].id : 0, me: uid }, origin);
   }
 
@@ -4086,6 +4211,38 @@ export default {
       const token = await issueSession(env, u.id);
       return socOut({ ok: true, id: u.id, name: u.name, token: token }, origin);
     }
+    if (url.pathname === '/diag/viptest' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      await vipEnsure(env);
+      const steps = {};
+      const sub = 'viptest-' + Date.now();
+      try {
+        const nowIso = new Date().toISOString();
+        await env.DB.prepare('INSERT INTO users (sub, email, name, picture, points, streak, created_at, updated_at, last_seen) VALUES (?1, ?2, ?3, \'\', 0, 0, ?4, ?4, ?4)').bind(sub, 'viptest@sakr.test', 'VIP Test', nowIso).run();
+        const t = await env.DB.prepare('SELECT id, demo, owner, rank, vip_promo, vip_until FROM users WHERE sub = ?1').bind(sub).first();
+        steps.created = t || null;
+        if (t) {
+          steps.seatsBefore = await vipSeats(env);
+          steps.claim1 = await vipClaim(env, t.id);
+          steps.rowAfterClaim = (await env.DB.prepare('SELECT id, rank, vip_promo, vip_until FROM users WHERE id = ?1').bind(t.id).first()) || null;
+          steps.claim2 = await vipClaim(env, t.id);
+          steps.seatsAfter = await vipSeats(env);
+          const d = await env.DB.prepare('SELECT id, rank, vip_promo FROM users WHERE demo = 1 ORDER BY id LIMIT 1').first();
+          if (d) {
+            steps.demoClaim = await vipClaim(env, d.id);
+            steps.demoRowAfter = (await env.DB.prepare('SELECT id, rank, vip_promo, vip_until FROM users WHERE id = ?1').bind(d.id).first()) || null;
+          }
+          const o = await env.DB.prepare('SELECT id, rank FROM users WHERE owner = 1 ORDER BY id LIMIT 1').first();
+          if (o) steps.ownerClaim = await vipClaim(env, o.id);
+          await env.DB.prepare('DELETE FROM users WHERE id = ?1').bind(t.id).run();
+          steps.cleaned = true;
+          steps.seatsAfterCleanup = await vipSeats(env);
+        }
+      } catch (e) {
+        steps.err = String((e && e.message) || e).slice(0, 160);
+        try { await env.DB.prepare('DELETE FROM users WHERE sub = ?1').bind(sub).run(); } catch (e2) {}
+      }
+      return Response.json({ ok: true, steps }, { headers: corsHeaders(origin) });
+    }
     if (url.pathname === '/diag/users' && url.searchParams.get('k') === 'sakr-diag-325x') {
       const r = await env.DB.prepare('SELECT id, name, email, owner, points, created_at FROM users ORDER BY id').all();
       return socOut({ ok: true, rows: (r && r.results) || [] }, origin);
@@ -4204,6 +4361,13 @@ export default {
       }
       ctx.waitUntil(Promise.all(puts));
       return Response.json({ ok: true }, { headers: corsHeaders(origin) });
+    }
+    if (url.pathname === '/vip/seats' && request.method === 'GET') {
+      if (!env.DB) return Response.json({ ok: false }, { status: 503, headers: corsHeaders(origin) });
+      await vipEnsure(env);
+      await vipTick(env);
+      const s = await vipSeats(env);
+      return Response.json({ ok: true, total: s.total, used: s.used, left: s.left }, { headers: corsHeaders(origin) });
     }
     if (url.pathname === '/admin') return handleAdminPage(request, env, url);
     if (url.pathname === '/admin/features') return handleAdminFeatures(request, env);
