@@ -2009,6 +2009,8 @@ async function handleAcademyPublic(env, origin) {
 }
 
 async function handleStatus(env, origin) {
+  // تشغيل خفيف لترحيلات الرتب/الاشتراك (بتشتغل مرة واحدة بس)
+  try { if (env.DB) await socEnsureRank(env); } catch (e) {}
   const cfg = await kvConfig(env);
   return Response.json(
     { saqr: cfg.saqr, checkup: cfg.checkup, banner: cfg.banner, palette: cfg.palette, appearance: cfg.appearance, name_ar: cfg.name_ar, name_en: cfg.name_en, saqr_name: cfg.saqr_name, academy: (await academyRaw(env)).enabled, features: await featRaw(env) },
