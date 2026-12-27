@@ -3311,6 +3311,19 @@ async function notifEnsure(env) {
     await env.DB.prepare("CREATE INDEX IF NOT EXISTS notifs_user ON notifs (user, id)").run();
   } catch (e) { }
 }
+/* v334: حساب ديمو مابيردش فورًا — بيقبل بعد ٥ دقايق على الأقل، والقبول بيحصل عند أول تحديث للقايمة */
+async function demoAcceptPending(env, uid) {
+  try {
+    const r = await env.DB.prepare("SELECT f.a, f.b, f.created_at FROM friends f JOIN users u ON u.id = f.b WHERE f.a = ?1 AND f.status = 'pending' AND u.demo = 1").bind(uid).all();
+    for (const x of ((r && r.results) || [])) {
+      const t = Date.parse(x.created_at || '') || 0;
+      if (!t || Date.now() - t < 5 * 60 * 1000) continue;
+      await env.DB.prepare("UPDATE friends SET status = 'accepted', updated_at = ?3 WHERE a = ?1 AND b = ?2 AND status = 'pending'").bind(x.a, x.b, new Date().toISOString()).run();
+      try { await notify(env, x.a, x.b, 'friend_acc', 0, 0); } catch (e) { }
+    }
+  } catch (e) { }
+}
+
 async function notify(env, user, actor, kind, post, comment) {
   try {
     user = Math.round(+user); actor = Math.round(+actor);
@@ -3344,6 +3357,7 @@ async function handleFriends(request, env, origin, url) {
 
   // ---- list
   if (url.pathname === '/friends' && request.method === 'GET') {
+    await demoAcceptPending(env, uid);
     const data = await socFriendsList(env, uid);
     return socOut(Object.assign({ ok: true, me: uid }, data), origin);
   }
@@ -3762,13 +3776,7 @@ async function handleFriends(request, env, origin, url) {
     }
     const mine = await env.DB.prepare('SELECT status FROM friends WHERE a = ?1 AND b = ?2').bind(uid, to).first();
     if (mine) return socOut({ ok: true, already: true }, origin);
-    if (target.demo) {
-      // a demo account accepts at once: the flow works end to end, but they never act on their own
-      await env.DB.prepare('INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)')
-        .bind(uid, to, 'accepted', now).run();
-      try { await notify(env, uid, to, 'friend_acc', 0, 0); } catch (e) {}
-      return socOut({ ok: true, accepted: true }, origin);
-    }
+    // v334: مفيش قبول تلقائي — الطلب بيفضل معلّق لحد ما الطرف التاني يقبله (حتى لو حساب ديمو)
     await env.DB.prepare('INSERT INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?4)')
       .bind(uid, to, 'pending', now).run();
     try { await notify(env, to, uid, 'friend_req', 0, 0); } catch (e) {}
@@ -3875,6 +3883,11 @@ export default {
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    }
+    if (url.pathname === '/diag/friends' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      const q = await env.DB.prepare("SELECT f.status, COUNT(*) AS n FROM friends f GROUP BY f.status").all();
+      const p2 = await env.DB.prepare("SELECT f.a, f.b, f.status, f.created_at, u.name AS bname, u.demo FROM friends f LEFT JOIN users u ON u.id = f.b WHERE f.status = 'pending' ORDER BY f.created_at DESC LIMIT 10").all();
+      return Response.json({ ok: true, byStatus: q.results || [], pending: p2.results || [] }, { headers: corsHeaders(origin) });
     }
     if (url.pathname === '/diag/notifs' && url.searchParams.get('k') === 'sakr-diag-325x') {
       await notifEnsure(env);

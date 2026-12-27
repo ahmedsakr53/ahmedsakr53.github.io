@@ -51,12 +51,17 @@
   var css = ''
     + '.pf-fr-ov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(4,8,18,.62);z-index:9500;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px);overscroll-behavior:contain;touch-action:pan-y}'
     + '.pf-fr{width:100%;max-width:520px;height:100%;background:#0f1728;color:#e8eefc;border:1px solid #22304d;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;font-family:inherit}'
-    + '@media (max-width:600px){'
-    + '.pf-fr-row{gap:12px;padding:13px 8px;min-height:76px}'
-    + '.pf-fr-nm b{font-size:15.5px;line-height:1.35}'
-    + '.pf-fr-nm span{font-size:13px;line-height:1.45;margin-top:3px;color:#b6c3dc}'
-    + '.pf-fr-meta i{font-size:11.5px}'
-    + '.pf-fr-conv{padding:13px 4px}'
+    + '@media (max-width:900px){'
+    + '.pf-fr-row{gap:14px;padding:16px 10px;min-height:88px}'
+    + '.pf-fr-nm b{font-size:17.5px;line-height:1.35}'
+    + '.pf-fr-nm span{font-size:14px;line-height:1.5;margin-top:4px;color:#b6c3dc}'
+    + '.pf-fr-meta i{font-size:12px}'
+    + '.pf-fr-conv{padding:16px 6px}'
+    + '.pf-sug-h{margin-top:28px;padding-top:18px}'
+    + '.pf-sug-row{padding-top:8px}'
+    + '}'
+    + '@media (min-width:901px){'
+    + '.pf-sug-h{margin-top:30px;padding-top:20px}'
     + '}'
     + '@media(min-width:600px){.pf-fr-ov{align-items:center}.pf-fr{height:80vh;max-height:760px;border-radius:20px}}'
     + '@media(min-width:900px){.pf-fr{max-width:1040px;height:88vh;max-height:860px}}'
@@ -740,7 +745,7 @@
     body(d.friends.map(function (f) {
       var last = f.last ? ((f.last.mine ? T('إنت: ', 'You: ') : '') + f.last.body) : T('ابدأ الكلام', 'Say hello');
       var t = f.last ? timeOf(f.last.created_at) : '';
-      return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 52)
+      return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 56)
         + '<div class="pf-fr-nm"><b>' + esc(f.name) + rkSm(f.rank, f.sub) + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
         + '<div class="pf-fr-meta">' + (t ? '<i>' + esc(t) + '</i>' : '') + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '') + '</div>'
         + '</div>';
