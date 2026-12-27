@@ -1123,7 +1123,7 @@
     return '<div class="pf-pg-post" data-post="' + p.id + '"><div class="pf-pg-ph">'
       + av(p.picture, p.name, 32)
       + '<b>' + esc(p.name || '') + rkSm(p.rank) + '</b>'
-      + '<span>' + esc(postWhenAny(p.created_at)) + '</span>' + del + '</div>'
+      + '<span><bdi dir="ltr">' + esc(postWhenAny(p.created_at)) + '</bdi></span>' + del + '</div>'
       + '<div class="pf-pg-pb">' + esc(p.body) + '</div>'
       + '<div class="pf-pg-sum" data-who="' + p.id + '">' + rxSummary(p.rx) + '</div>'
       + '<div class="pf-pg-pf"><button class="pf-like' + (p.mine ? ' on' : '') + '" data-react="' + p.id + '">'
