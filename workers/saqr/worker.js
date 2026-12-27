@@ -203,7 +203,7 @@ async function isAdmin(request, env) {
 
 // ===== Feature flags for new sections (all OFF by default, edited from /admin/features) =====
 const FEAT_DEFAULT = {
-  cova: { pinOwner: true, openWall: true, inColor: '#2A3444', outColor: '#2C6BED', inviteOn: true, inviteText: 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: {link}' },
+  cova: { pinOwner: true, openWall: true, inColor: '#3B4657', outColor: '#2C6BED', inviteOn: true, inviteText: 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: {link}' },
   lab: { on: false, ar: 'مختبر الشبكة', en: 'Network Lab', dar: 'شبكة صغيرة تجربها بنفسك: ضيف أجهزة، اربطهم بخطوط، وابعت باكيت وشوفه ماشي خطوة خطوة.', den: 'Build a small network: add devices, link them, send a packet and watch it travel hop by hop.' },
   hero: {
     line: { on: false, ar: 'أكاديمية مجانية وأدوات وألعاب — كل حاجة في مكان واحد.', en: 'A free academy, plus tools and games, all in one place.' },
@@ -281,13 +281,16 @@ async function featRaw(env) {
   out.cova = {
     pinOwner: ((r.cova || {}).pinOwner) !== false,
     openWall: ((r.cova || {}).openWall) !== false,
-    inColor: featHex((r.cova || {}).inColor, d.cova.inColor),
+    inColor: covaIn(featHex((r.cova || {}).inColor, d.cova.inColor)),
     outColor: featHex((r.cova || {}).outColor, d.cova.outColor),
     inviteOn: ((r.cova || {}).inviteOn) !== false,
     inviteText: featStr((r.cova || {}).inviteText, 260) || d.cova.inviteText,
   };
   return out;
 }
+
+// v340: الوارد بقى رمادي أفتح وأوضح (#3B4657) — القيمة القديمة #2A3444 بتتحول لوحدها
+function covaIn(hex) { return (String(hex).toUpperCase() === '#2A3444') ? '#3B4657' : hex; }
 
 // Cova switches (pinned owner post on the wall, open on the wall tab) — cached a minute
 let _covaCache = { t: 0, v: null };
@@ -296,11 +299,11 @@ async function covaCfg(env) {
   if (_covaCache.v && now - _covaCache.t < 60000) return _covaCache.v;
   let f = null;
   try { f = await featRaw(env); } catch (e) { f = null; }
-  const c = (f && f.cova) || { pinOwner: true, openWall: true, inColor: '#2A3444', outColor: '#2C6BED' };
+  const c = (f && f.cova) || { pinOwner: true, openWall: true, inColor: '#3B4657', outColor: '#2C6BED' };
   const v = {
     pinOwner: c.pinOwner !== false,
     openWall: c.openWall !== false,
-    inColor: featHex(c.inColor, '#2A3444'),
+    inColor: covaIn(featHex(c.inColor, '#3B4657')),
     outColor: featHex(c.outColor, '#2C6BED'),
     inviteOn: c.inviteOn !== false,
     inviteText: featStr(c.inviteText, 260) || 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: {link}',
@@ -3599,9 +3602,12 @@ async function handleFriends(request, env, origin, url) {
     const cova = await covaCfg(env);
     let pin = null;
     if (cova.pinOwner && !before) {
+      const cols = 'SELECT p.id, p.body, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p JOIN users u ON u.id = p.author WHERE u.owner = 1';
       try {
-        pin = await env.DB.prepare('SELECT p.id, p.body, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p JOIN users u ON u.id = p.author WHERE u.owner = 1 ORDER BY p.id DESC LIMIT 1').first();
+        // بوست الترحيب بتاع المالك هو المثبت (بكامل تفاعلاته وتعليقاته)، ولو مش موجود نرجع لآخر بوست للمالك
+        pin = await env.DB.prepare(cols + " AND (p.body LIKE '%وسهلا%' OR p.body LIKE '%أهلا%' OR p.body LIKE '%اهلا%') ORDER BY p.id ASC LIMIT 1").first();
       } catch (e) { pin = null; }
+      if (!pin) { try { pin = await env.DB.prepare(cols + ' ORDER BY p.id DESC LIMIT 1').first(); } catch (e) { pin = null; } }
     }
     const pinId = pin && pin.id ? pin.id : 0;
     const conds = [];

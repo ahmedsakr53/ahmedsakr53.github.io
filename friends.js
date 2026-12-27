@@ -402,7 +402,7 @@
     + 'html[data-theme="light"] .pf-prof-i{background:#F7F5FF;border-color:#E4E0FB;color:#5a4f86}'
     + 'html[data-theme="light"] .pf-prof-i svg{fill:#8a7fc0}'
     /* v338: ألوان الشات — الوارد رمادي والصادر أزرق، والهيدر والخلفية رمادي/أزرق هادي */
-    + '.pf-fr{--cova-in:#2A3444;--cova-out:#2C6BED}'
+    + '.pf-fr{--cova-in:#3B4657;--cova-out:#2C6BED}'
     + '.pf-fr-msgs{background:linear-gradient(180deg,#101722,#131b27 60%,#151d2a)}'
     + '.pf-chat-h{background:linear-gradient(135deg,#1C2637,#243349);border-bottom:1px solid rgba(140,165,205,.18)}'
     + '.pf-chat-h b{color:#fff}'
@@ -416,7 +416,7 @@
     + '.pf-chat-bar{background:#1a2333;border:1px solid rgba(140,165,205,.2)}'
     + '.pf-chat-send{background:var(--cova-out);color:#fff;box-shadow:0 4px 12px rgba(44,107,237,.35)}'
     + '.pf-fr-mn{color:#9fb3cf}'
-    + 'html[data-theme="light"] .pf-fr{--cova-in:#E9EDF3;--cova-out:#2C6BED}'
+    + 'html[data-theme="light"] .pf-fr{--cova-in:#EEF1F5;--cova-out:#2C6BED}'
     + 'html[data-theme="light"] .pf-fr-msgs{background:#F4F6FA}'
     + 'html[data-theme="light"] .pf-chat-h{background:linear-gradient(135deg,#33425C,#3E5170)}'
     + 'html[data-theme="light"] .pf-chat-who b{color:#fff}'
@@ -426,7 +426,15 @@
     + 'html[data-theme="light"] .pf-chat-comp{background:#fff;border-top:1px solid #E2E8F1}'
     + 'html[data-theme="light"] .pf-chat-bar{background:#F3F5F9;border:1px solid #DEE4EE}'
     + 'html[data-theme="light"] .pf-chat-bar input{color:#16202E}'
-    + 'html[data-theme="light"] .pf-fr-mn{color:#5B6B84}';
+    + 'html[data-theme="light"] .pf-fr-mn{color:#5B6B84}'
+    /* v340: طبقة أخيرة تضمن ألوان الفقاعات (الوارد رمادي/الصادر أزرق) مهما كان ترتيب القواعد القديمة */
+    + '.pf-fr .pf-fr-m.me{background:var(--cova-out) !important;background-image:none !important;color:#fff !important}'
+    + '.pf-fr .pf-fr-m.them{background:var(--cova-in) !important;background-image:none !important;color:#E7ECF3 !important}'
+    + '.pf-fr .pf-fr-m.me .pf-fr-t{color:rgba(255,255,255,.72) !important}'
+    + '.pf-fr .pf-fr-m.them .pf-fr-t{color:rgba(214,225,240,.62) !important}'
+    + 'html[data-theme="light"] .pf-fr .pf-fr-m.me{color:#fff !important}'
+    + 'html[data-theme="light"] .pf-fr .pf-fr-m.them{color:#1B2434 !important}'
+    + 'html[data-theme="light"] .pf-fr .pf-fr-m.them .pf-fr-t{color:rgba(30,42,60,.55) !important}';
 
 
   function style() {
