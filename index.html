@@ -33,7 +33,7 @@
 <link rel="preload" as="image" href="photos/about-studio-540.webp" type="image/webp" fetchpriority="high">
 <link rel="preconnect" href="https://saqr-ahmed.ahmedsakr5326.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://saqr-ahmed.ahmedsakr5326.workers.dev">
-<meta name="pf-build" content="2026-12-23-247">
+<meta name="pf-build" content="2026-12-27-325">
 <link rel="preload" as="script" href="app.min.js?v=2026-12-27-325" fetchpriority="high">
 <style>/* v210: ستايل كارت التحميل inline عشان أول رسم يبان فورًا على النت البطيء */
 html{background:#f6f7f9}html[data-theme="dark"]{background:#0b0f17}
@@ -174,12 +174,22 @@ html[data-theme="dark"] .pf-boot-btn{color:#e8ebf3}
       try {
         if (sessionStorage.getItem('pf-rl') === j.v) { showUpdate(null); return; }
         sessionStorage.setItem('pf-rl', j.v);
-        setTimeout(goReload, 900);
+        /* v325: منعملش reload تلقائي أكتر من مرة كل ١٠ دقايق — الرفرفة كانت من تكرار الـreload */
+        if (canAutoReload()) { setTimeout(goReload, 900); return; }
+        showUpdate(null);
         return;
       } catch (e) { showUpdate(null); return; }
     }).catch(function(){});
   }
   var reloading = false;
+  function canAutoReload(){
+    try {
+      var t = +localStorage.getItem('pf-auto-rl') || 0;
+      if (Date.now() - t < 10 * 60 * 1000) return false;
+      localStorage.setItem('pf-auto-rl', String(Date.now()));
+      return true;
+    } catch (e) { return false; }
+  }
   function goReload(){ if (reloading) return; reloading = true; try { location.reload(); } catch (e) { location.href = location.pathname; } }
   function hardRefresh(){
     // Always ends in a reload: every step is time-boxed so a stuck cache/SW call can never hang the button.
@@ -251,7 +261,7 @@ html[data-theme="dark"] .pf-boot-btn{color:#e8ebf3}
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js?v=2026-12-27-325', { updateViaCache: 'none' }).then(function(reg){
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){
         reg.update().catch(function(){});
         setInterval(function(){ reg.update().catch(function(){}); }, 60 * 60 * 1000);
         document.addEventListener('visibilitychange', function(){ if (!document.hidden) reg.update().catch(function(){}); });
@@ -268,7 +278,8 @@ html[data-theme="dark"] .pf-boot-btn{color:#e8ebf3}
       navigator.serviceWorker.addEventListener('controllerchange', function(){
         if (refreshing) return;
         refreshing = true;
-        goReload();
+        /* v325: بنعمل reload مرة واحدة بس كل ١٠ دقايق، عشان مايحصلش حلقة رفرفة بين نسختين */
+        if (canAutoReload()) goReload();
       });
     });
   }
