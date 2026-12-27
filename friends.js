@@ -826,10 +826,20 @@
   var ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h9a2 2 0 0 1 2 2v9h-2V5H9V3zm-4 4h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/></svg>';
   function invCount() { try { return Math.max(0, parseInt(localStorage.getItem('pf-inv-n') || '0', 10) || 0); } catch (e) { return 0; } }
   function invBump() { try { localStorage.setItem('pf-inv-n', String(invCount() + 1)); } catch (e) {} }
+  var INVITE_TEXT = 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: ' + INVITE_LINK;
   function invMsg() {
     var c = covaCfgLocal();
-    var t = String(c.inviteText || '').trim() || T('جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا:', 'Try Cova on Sakr World: wall, friends and chat in one place. Sign in with Google and start here:');
-    return t.indexOf('{link}') > -1 ? t.replace('{link}', INVITE_LINK) : (t + ' ' + INVITE_LINK);
+    var t = String(c.inviteText || '').trim() || INVITE_TEXT;
+    var full = t.indexOf('{link}') > -1 ? t.replace('{link}', INVITE_LINK) : (t.indexOf(INVITE_LINK) > -1 ? t : (t + ' ' + INVITE_LINK));
+    // لو النص بقى طويل على واتساب: نقصّر الكلام بس، واللينك يفضل كامل في الآخر
+    var MAX = 900;
+    if (full.length > MAX) {
+      var room = MAX - INVITE_LINK.length - 2;
+      var head = full.split(INVITE_LINK)[0].replace(/\s+$/, '');
+      if (room > 60 && head.length > room) head = head.slice(0, room).replace(/\s+\S*$/, '') + '…';
+      full = head + ' ' + INVITE_LINK;
+    }
+    return full;
   }
   function invBar() {
     var c = covaCfgLocal();
