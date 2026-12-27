@@ -989,7 +989,7 @@
     setInterval(function () { if (token() && !S.open) load(true); }, 60000);
     if (token()) setTimeout(function () { load(true); }, 3000);
     window.pfFriends = {
-    open: open, close: close, refresh: function () { load(); }, zoom: zoom, search: searchPeople,
+    open: open, close: close, refresh: function () { load(); }, zoom: zoom, search: searchPeople, profile: openProfile,
     attach: function (host) {
       style(); S.el = host; S.open = true; S.chat = null; render(); load();
       clearInterval(S.timer);
