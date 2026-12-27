@@ -290,11 +290,13 @@
   }
 
   /* ---------- people you may know (horizontal cards) ---------- */
+  /* dismissal lasts for this visit only: a reload brings the cards back */
   function dismissed() {
-    try { return JSON.parse(localStorage.getItem('pf-sug-x') || '[]') || []; } catch (e) { return []; }
+    return Object.keys(S.sugX || {}).map(Number);
   }
   function dismiss(id) {
-    try { var d = dismissed(); if (d.indexOf(id) < 0) d.push(id); localStorage.setItem('pf-sug-x', JSON.stringify(d.slice(-200))); } catch (e) {}
+    S.sugX = S.sugX || {};
+    S.sugX[id] = 1;
   }
   function paintSuggestions() {
     var box = S.el && S.el.querySelector('#pf-fr-body');
