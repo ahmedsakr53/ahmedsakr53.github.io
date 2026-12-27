@@ -34,7 +34,7 @@ window.PF_TEXT_EN = {
         ['Sakr Academy', 'Free video courses in several tracks. Each episode unlocks after you watch the previous one, with a final exam graded on the server, a completion certificate you can verify, badges, and an optional leaderboard.'],
         ['Saqr understands photos', 'Send Saqr a photo and it explains it, on top of text and voice chat.'],
         ['Check yourself', 'A free personal security checkup that runs entirely on your device.'],
-        ['Games and memes', 'A Games & fun corner: light neon games with optional leaderboards and a meme maker, each loaded only when you open it.'],
+        ['Games and memes', 'A Tools & fun corner: light neon games with optional leaderboards and a meme maker, each loaded only when you open it.'],
         ['Visitor map and control panel', 'A live visitor map, and a private control panel for the owner to manage content, the academy and games.']
       ],
       aboutTitle: 'Who is he?',
