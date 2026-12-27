@@ -2847,3 +2847,35 @@ html[data-theme="dark"] .pf-tg-ico { color: #22d3ee; }
   max-width: calc(100vw - 24px);
   justify-content: center;
 }
+
+/* ===== Cova Chat — الهوية المختارة (A: تركواز غامق + فقاعة بحرف C) ===== */
+:root{--cv-1:#0E7C86;--cv-2:#12A0A8;--cv-3:#06343A;--cv-4:#F2FBFC}
+.pf-com-h,.pf-fr-h{background:linear-gradient(135deg,var(--cv-1),var(--cv-2));border-bottom:1px solid rgba(255,255,255,.14)}
+.pf-com-h .pf-com-t b,.pf-fr-h b{color:#fff}
+.pf-com-h .pf-com-t span{color:rgba(242,251,252,.82)}
+.pf-com-ico{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.pf-com-back,.pf-fr-x{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.18)}
+.pf-com-b,.pf-fr-body{background-image:linear-gradient(rgba(5,18,22,.86),rgba(5,18,22,.92)),url("photos/cova-bg.webp");background-size:cover;background-position:center;background-repeat:no-repeat}
+.pf-fr-tab.on{background:var(--cv-2);border-color:var(--cv-2);color:#04191c}
+.pf-fr-mini.pri{background:var(--cv-1);border-color:var(--cv-1);color:#fff}
+.pf-fr-mini.pri:hover{background:var(--cv-2);border-color:var(--cv-2)}
+.pf-fr-m.me{background:var(--cv-1);color:#fff}
+.pf-chat-send{background:var(--cv-2);color:#04191c}
+.pf-fr-dot{background:#ff5b6e}
+.pf-fr-row:hover{background:rgba(18,160,168,.12)}
+.pf-fr-row{border-bottom-color:rgba(242,251,252,.09)}
+.pf-sug{border-color:rgba(18,160,168,.35)}
+html[data-theme="light"] .pf-com-b,html[data-theme="light"] .pf-fr-body{background-image:linear-gradient(rgba(242,251,252,.92),rgba(242,251,252,.96)),url("photos/cova-bg.webp");color:#06343A}
+html[data-theme="light"] .pf-fr-row{border-bottom-color:rgba(6,52,58,.12)}
+html[data-theme="light"] .pf-fr-row:hover{background:rgba(14,124,134,.08)}
+html[data-theme="light"] .pf-fr-nm b{color:#06343A}
+html[data-theme="light"] .pf-fr-nm span{color:#3d6b72}
+html[data-theme="light"] .pf-fr-mini{background:#fff;border-color:rgba(6,52,58,.18);color:#06343A}
+html[data-theme="light"] .pf-fr-mini.pri{background:var(--cv-1);border-color:var(--cv-1);color:#fff}
+html[data-theme="light"] .pf-fr-m.them{background:#e4eef0;color:#06343A}
+html[data-theme="light"] .pf-fr-empty{color:#3d6b72}
+/* حركة خفيفة عند الفتح ونزول الرسايل */
+@keyframes pfCvIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pf-com,.pf-fr{animation:pfCvIn .18s ease-out both}
+.pf-fr-m{animation:pfCvIn .16s ease-out both}
+@media (prefers-reduced-motion:reduce){.pf-com,.pf-fr,.pf-fr-m{animation:none}}
