@@ -2934,6 +2934,25 @@ async function handleFriends(request, env, origin, url) {
     return socOut({ ok: true, items }, origin);
   }
 
+  // ---- one public profile: name, photo, badge, points, streak, friends, joined (never email)
+  if (url.pathname === '/profile' && request.method === 'GET') {
+    const id = Math.round(+url.searchParams.get('id'));
+    if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const u = await env.DB.prepare('SELECT id, name, picture, points, streak, owner, created_at FROM users WHERE id = ?1').bind(id).first();
+    if (!u) return socOut({ ok: false, err: 'none' }, origin, 404);
+    const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(id).first();
+    let rel = '';
+    if (id !== uid) {
+      const f = await env.DB.prepare('SELECT a, status FROM friends WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)').bind(uid, id).first();
+      if (f) rel = f.status === 'accepted' ? 'friend' : (f.a === uid ? 'out' : 'in');
+    }
+    return socOut({ ok: true, user: {
+      id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner,
+      points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
+      joined: u.created_at || '', rel: rel,
+    } }, origin);
+  }
+
   // ---- people to add (not friends, no pending request), newest first
   if (url.pathname === '/friends/suggest' && request.method === 'GET') {
     const rel = await env.DB.prepare('SELECT a, b FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
@@ -3054,7 +3073,7 @@ export default {
     }
     if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
     if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);
-    if ((url.pathname === '/friends' || url.pathname === '/friends/search' || url.pathname === '/friends/suggest') && request.method === 'GET') return handleFriends(request, env, origin, url);
+    if ((url.pathname === '/friends' || url.pathname === '/friends/search' || url.pathname === '/friends/suggest' || url.pathname === '/profile') && request.method === 'GET') return handleFriends(request, env, origin, url);
     if ((url.pathname === '/friends/request' || url.pathname === '/friends/respond' || url.pathname === '/friends/remove') && request.method === 'POST') return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat' && (request.method === 'GET' || request.method === 'POST')) return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat/status') return handleStatus(env, origin);

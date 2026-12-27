@@ -84,6 +84,10 @@
     + '.pf-prof-pic{display:flex;justify-content:center;cursor:zoom-in}'
     + '.pf-prof-nm{margin-top:12px;font-size:17px;font-weight:800}'
     + '.pf-own{font-size:11px;font-weight:800;background:#3ea6ff;color:#04121f;border-radius:999px;padding:2px 8px;vertical-align:middle}'
+    + '.pf-prof-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 2px}'
+    + '.pf-prof-st{background:#131d33;border:1px solid #22304d;border-radius:14px;padding:8px 12px;min-width:74px;text-align:center}'
+    + '.pf-prof-st b{display:block;font-size:15px}'
+    + '.pf-prof-st span{font-size:10.5px;color:#8fa0c0}'
     + '.pf-prof-acts{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}'
     + '.pf-fr-dot{position:absolute;top:-3px;inset-inline-end:-3px;min-width:16px;height:16px;border-radius:999px;background:#ff4d5e;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}';
 
@@ -482,8 +486,26 @@
     var html = '<div class="pf-prof"><button class="pf-acct-x" id="pf-prof-x" style="position:absolute;top:10px;inset-inline-end:10px">×</button>'
       + '<div class="pf-prof-pic" id="pf-prof-pic">' + av(f.picture, f.name || '…', 120) + '</div>'
       + '<div class="pf-prof-nm">' + esc(f.name || '') + (f.owner ? ' ' + ownerMark(true) : '') + '</div>'
+      + '<div class="pf-prof-stats" id="pf-prof-stats"></div>'
       + '<div class="pf-prof-acts">' + acts + '</div></div>';
     var o = overlay(html);
+    var stBox = o.querySelector('#pf-prof-stats');
+    if (stBox) stBox.innerHTML = '<div class="pf-prof-st"><b>…</b><span></span></div>';
+    api('/profile?id=' + id).then(function (r) {
+      var u = r && r.user;
+      if (!u || !stBox || !document.body.contains(stBox)) return;
+      function when(d) {
+        try { var x = new Date(d); if (isNaN(x)) return ''; return x.toLocaleDateString(lang() === 'en' ? 'en-GB' : 'ar-EG', { year: 'numeric', month: 'short' }); } catch (e) { return ''; }
+      }
+      var nf = function (n) { try { return Number(n || 0).toLocaleString(lang() === 'en' ? 'en-GB' : 'ar-EG'); } catch (e) { return String(n || 0); } };
+      stBox.innerHTML = '<div class="pf-prof-st"><b>' + esc(nf(u.points)) + '</b><span>' + esc(T('نقطة', 'Points')) + '</span></div>'
+        + '<div class="pf-prof-st"><b>' + esc(nf(u.streak)) + '</b><span>' + esc(T('سلسلة', 'Streak')) + '</span></div>'
+        + '<div class="pf-prof-st"><b>' + esc(nf(u.friends)) + '</b><span>' + esc(T('أصدقاء', 'Friends')) + '</span></div>'
+        + (u.joined ? '<div class="pf-prof-st"><b>' + esc(when(u.joined)) + '</b><span>' + esc(T('عضو من', 'Member since')) + '</span></div>' : '');
+      if (u.name && !f.name) { var nm = o.querySelector('.pf-prof-nm'); if (nm) nm.innerHTML = esc(u.name) + (u.owner ? ' ' + ownerMark(true) : ''); }
+      if (u.owner && !o.querySelector('.pf-own-mark')) { var nm2 = o.querySelector('.pf-prof-nm'); if (nm2) nm2.innerHTML = esc(u.name || f.name || '') + ' ' + ownerMark(true); }
+      if (u.rel && u.rel !== rel && u.rel === 'friend' && !o.querySelector('#pf-prof-msg')) { load(); }
+    }).catch(function () {});
     o.querySelector('#pf-prof-x').onclick = function () { o.remove(); };
     o.querySelector('#pf-prof-pic').onclick = function () { if (f.picture) zoom(f.picture); };
     var m = o.querySelector('#pf-prof-msg');
