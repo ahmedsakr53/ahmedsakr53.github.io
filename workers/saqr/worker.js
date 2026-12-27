@@ -1204,7 +1204,44 @@ const DEMO_PEOPLE = [
   { n: 'منة الله عادل', g: 'f', bio: 'ثانوي علمي، ببدأ أتعلم شبكات من الأول.', edu: 'ثانوي عام - علمي', city: 'المنشاة', age: 18, pts: 120, streak: 3, days: 33, seen: 9 },
   { n: 'رحمة صابر', g: 'f', bio: 'تمريض، بحب المساعدة وبذاكر في وقت الشيفت.', edu: 'كلية التمريض - سوهاج', city: 'سوهاج', age: 24, pts: 410, streak: 7, days: 101, seen: 4 },
   { n: 'شيماء فؤاد', g: 'f', bio: 'طالبة تجارة، بحب الأرقام والتحليل.', edu: 'جامعة سوهاج - تجارة', city: 'أخميم', age: 21, pts: 230, streak: 5, days: 55, seen: 12 },
+  { n: 'مروة أحمد', g: 'f', bio: 'طالبة تجارة، بحب المحاسبة وبذاكر بليل.', edu: 'جامعة سوهاج - تجارة', city: 'سوهاج', age: 21, pts: 260, streak: 4, days: 61, seen: 17 },
+  { n: 'أسماء جابر', g: 'f', bio: 'طالبة علوم، بدأت في الأمن السيبراني من شهرين.', edu: 'كلية العلوم - سوهاج', city: 'جرجا', age: 19, pts: 150, streak: 2, days: 38, seen: 25 },
+  { n: 'هدير مصطفى', g: 'f', bio: 'تربية، بحب الشرح وبساعد صحابي في المذاكرة.', edu: 'كلية التربية - سوهاج', city: 'سوهاج', age: 23, pts: 330, streak: 6, days: 84, seen: 9 },
+  { n: 'شروق إبراهيم', g: 'f', bio: 'آداب، بقرأ كتير وبتعلم شبكات على قد وقتي.', edu: 'كلية الآداب - سوهاج', city: 'طما', age: 20, pts: 205, streak: 3, days: 49, seen: 21 },
+  { n: 'نهى عبد الحكيم', g: 'f', bio: 'تمريض، بحب المجال وبذاكر بعد الشيفت.', edu: 'كلية التمريض - سوهاج', city: 'سوهاج', age: 25, pts: 470, streak: 9, days: 96, seen: 6 },
+  { n: 'محمود سيد', g: 'm', bio: 'هندسة، بحب الإلكترونيات وبصلح أي حاجة بايظة.', edu: 'جامعة سوهاج - هندسة', city: 'أخميم', age: 21, pts: 390, streak: 5, days: 72, seen: 13 },
+  { n: 'طارق فتحي', g: 'm', bio: 'حاسبات، بتعلم برمجة وبحب المسائل.', edu: 'جامعة سوهاج - حاسبات', city: 'جهينة', age: 19, pts: 180, streak: 2, days: 35, seen: 28 },
+  { n: 'بسمة عاطف', g: 'f', bio: 'ثانوي، بحب الرسم وبذاكر على قد ما أقدر.', edu: 'ثانوي عام - علمي', city: 'المنشاة', age: 18, pts: 110, streak: 1, days: 24, seen: 11 },
+  { n: 'رامي يوسف', g: 'm', bio: 'تجارة، مهتم بالتسويق وبيعمل مشاريع صغيرة.', edu: 'جامعة سوهاج - تجارة', city: 'سوهاج', age: 24, pts: 520, streak: 8, days: 93, seen: 4 },
+  { n: 'دنيا شعبان', g: 'f', bio: 'علوم، بحب الكيمياء وبحضر كورسات أونلاين.', edu: 'كلية العلوم - سوهاج', city: 'البلينا', age: 22, pts: 290, streak: 4, days: 57, seen: 19 },
 ];
+
+// خلط الاقتراحات: بنبدّل بين ولد وبنت بدل ما يطلعوا كلهم جنس واحد
+function demoBalance(list, n) {
+  const g = (u) => {
+    const m = /^demo(\d+)@sakr\.demo$/.exec(String(u.email || ''));
+    if (!m) return '';
+    const p = DEMO_PEOPLE[+m[1] - 1];
+    return p ? p.g : '';
+  };
+  const f = list.filter((u) => g(u) === 'f');
+  const m = list.filter((u) => g(u) === 'm');
+  const o = list.filter((u) => !g(u));
+  const out = [];
+  // 60% بنات / 40% شباب: 3 بنات ثم ولدين
+  const pat = ['f', 'f', 'f', 'm', 'm'];
+  let i = 0;
+  while (out.length < n && (f.length || m.length || o.length)) {
+    const want = pat[i % pat.length];
+    i++;
+    if (want === 'f' && f.length) out.push(f.shift());
+    else if (want === 'm' && m.length) out.push(m.shift());
+    else if (o.length) out.push(o.shift());
+    else if (f.length) out.push(f.shift());
+    else if (m.length) out.push(m.shift());
+  }
+  return out;
+}
 
 async function demoEnsureColumn(env) {
   try { await env.DB.prepare('ALTER TABLE users ADD COLUMN demo INTEGER DEFAULT 0').run(); } catch (e) {}
@@ -3073,8 +3110,9 @@ async function handleFriends(request, env, origin, url) {
     const skip = new Set();
     for (const x of (rel && rel.results) || []) skip.add(x.a === uid ? x.b : x.a);
     const demoOn2 = await demoVisible(env);
-    const r = await env.DB.prepare('SELECT id, name, picture, owner FROM users WHERE id != ?1' + (demoOn2 ? '' : ' AND (demo IS NULL OR demo = 0)') + ' ORDER BY id DESC LIMIT 40').bind(uid).all();
-    const items = ((r && r.results) || []).filter((u) => !skip.has(u.id)).slice(0, 10)
+    const r = await env.DB.prepare('SELECT id, name, picture, owner, email FROM users WHERE id != ?1' + (demoOn2 ? '' : ' AND (demo IS NULL OR demo = 0)') + ' ORDER BY id DESC LIMIT 60').bind(uid).all();
+    const pool = ((r && r.results) || []).filter((u) => !skip.has(u.id));
+    const items = demoBalance(pool, 10)
       .map((u) => ({ id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner }));
     return socOut({ ok: true, items }, origin);
   }
