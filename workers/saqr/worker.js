@@ -3105,14 +3105,14 @@ function socBody(s) { return String(s || '').replace(/\u0000/g, '').trim().slice
 
 async function socFriendsList(env, uid) {
   const r = await env.DB.prepare(
-    'SELECT f.a, f.b, f.status, f.created_at, u.id AS oid, u.name AS oname, u.picture AS opic, u.owner AS oowner, u.rank AS orank, u.gender AS ogender FROM friends f ' +
+    'SELECT f.a, f.b, f.status, f.created_at, u.id AS oid, u.name AS oname, u.picture AS opic, u.owner AS oowner, u.rank AS orank, u.gender AS ogender, u.sub_until AS osub FROM friends f ' +
     'JOIN users u ON u.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END ' +
     'WHERE f.a = ?1 OR f.b = ?1'
   ).bind(uid).all();
   const rows = (r && r.results) || [];
   const friends = [], incoming = [], outgoing = [];
   for (const x of rows) {
-    const item = { id: x.oid, name: x.oname, picture: x.opic || '', owner: !!x.oowner, rank: socRankOf(x.orank, x.oowner), gender: x.ogender || '' };
+    const item = { id: x.oid, name: x.oname, picture: x.opic || '', owner: !!x.oowner, rank: socRankOf(x.orank, x.oowner), gender: x.ogender || '', sub: socSub({ sub_until: x.osub }) };
     if (x.status === 'accepted') friends.push(item);
     else if (x.b === uid) incoming.push(item);
     else outgoing.push(item);
@@ -3209,10 +3209,23 @@ async function wallCommentCounts(env, ids) {
   return out;
 }
 async function socEnsureRank(env) {
-  for (const q of ["ALTER TABLE users ADD COLUMN rank TEXT DEFAULT 'normal'", "ALTER TABLE users ADD COLUMN gender TEXT DEFAULT ''"]) {
+  for (const q of ["ALTER TABLE users ADD COLUMN rank TEXT DEFAULT 'normal'", "ALTER TABLE users ADD COLUMN gender TEXT DEFAULT ''", "ALTER TABLE users ADD COLUMN sub_until TEXT DEFAULT ''"]) {
     try { await env.DB.prepare(q).run(); } catch (e) {}
   }
   try { await env.DB.prepare("UPDATE users SET rank = 'owner' WHERE owner = 1 AND (rank IS NULL OR rank = '' OR rank = 'normal')").run(); } catch (e) {}
+  // هدية ترتيب لمرة واحدة: حساب ظاهر VIP وحساب تاني VVIP عشان التنوع يبان (ما بتتكررش لو الرتبة اتغيرت بعدها)
+  try {
+    const seeded = await env.SAQR_CHATS.get('rankseed:1');
+    if (!seeded) {
+      await env.DB.prepare("UPDATE users SET rank = 'vip' WHERE demo = 1 AND name = 'Ahmed Mokhtar' AND (rank IS NULL OR rank = '' OR rank = 'normal')").run();
+      await env.DB.prepare("UPDATE users SET rank = 'vvip' WHERE demo = 1 AND id = (SELECT MIN(id) FROM users WHERE demo = 1 AND (rank IS NULL OR rank = '' OR rank = 'normal') AND name != 'Ahmed Mokhtar')").run();
+      await env.SAQR_CHATS.put('rankseed:1', 'done');
+    }
+  } catch (e) {}
+}
+function socSub(u) {
+  const t = Date.parse(String((u && u.sub_until) || ''));
+  return !!t && t > Date.now();
 }
 function socFresh(created, demo, owner) {
   if (demo || owner) return false;
@@ -3256,9 +3269,9 @@ async function handleFriends(request, env, origin, url) {
     const like = '%' + q.toLowerCase() + '%';
     // an empty query lists everybody: no tap-to-reveal step
     const r = q.length < 1
-      ? await env.DB.prepare('SELECT id, name, picture, owner, rank, gender FROM users WHERE id != ?1' + demoWhere + ' ORDER BY id DESC LIMIT 40').bind(uid).all()
+      ? await env.DB.prepare('SELECT id, name, picture, owner, rank, gender, sub_until FROM users WHERE id != ?1' + demoWhere + ' ORDER BY id DESC LIMIT 40').bind(uid).all()
       : await env.DB.prepare(
-        'SELECT id, name, picture, owner, rank, gender FROM users WHERE id != ?1' + demoWhere + ' AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY (lower(name) LIKE ?3) DESC, id DESC LIMIT 30'
+        'SELECT id, name, picture, owner, rank, gender, sub_until FROM users WHERE id != ?1' + demoWhere + ' AND (lower(name) LIKE ?2 OR lower(email) LIKE ?2) ORDER BY (lower(name) LIKE ?3) DESC, id DESC LIMIT 30'
       ).bind(uid, like, q.toLowerCase() + '%').all();
     const rel = await env.DB.prepare('SELECT a, b, status FROM friends WHERE a = ?1 OR b = ?1').bind(uid).all();
     const state = {};
@@ -3268,7 +3281,7 @@ async function handleFriends(request, env, origin, url) {
     }
     const items = ((r && r.results) || []).slice(0, 60).map((u) => ({
       id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rel: state[u.id] || '',
-      rank: socRankOf(u.rank, u.owner), gender: u.gender || ''
+      rank: socRankOf(u.rank, u.owner), gender: u.gender || '', sub: socSub(u), sub: socSub(u)
     }));
     return socOut({ ok: true, items }, origin);
   }
@@ -3277,7 +3290,7 @@ async function handleFriends(request, env, origin, url) {
   if (url.pathname === '/profile' && request.method === 'GET') {
     const id = Math.round(+url.searchParams.get('id'));
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const u = await env.DB.prepare('SELECT id, name, picture, points, streak, owner, created_at, rank, gender, demo FROM users WHERE id = ?1').bind(id).first();
+    const u = await env.DB.prepare('SELECT id, name, picture, points, streak, owner, created_at, rank, gender, demo, sub_until FROM users WHERE id = ?1').bind(id).first();
     if (!u) return socOut({ ok: false, err: 'none' }, origin, 404);
     const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(id).first();
     let rel = '';
@@ -3316,14 +3329,14 @@ async function handleFriends(request, env, origin, url) {
     const id = Math.round(+url.searchParams.get('id'));
     const before = Math.round(+url.searchParams.get('before') || 0);
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const sql = 'SELECT p.id, p.body, p.created_at, p.author, u.name, u.picture, u.owner, u.rank FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1'
+    const sql = 'SELECT p.id, p.body, p.created_at, p.author, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1'
       + (before ? ' AND p.id < ?2' : '') + ' ORDER BY p.id DESC LIMIT 11';
     const st = before ? env.DB.prepare(sql).bind(id, before) : env.DB.prepare(sql).bind(id);
     const r = await st.all();
     const rows = (r && r.results) || [];
     const items = rows.slice(0, 10).map((x) => ({
       id: x.id, body: x.body, created_at: x.created_at, author: x.author,
-      name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner),
+      name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner), sub: socSub(x),
       likes: 0, liked: false, canDel: x.author === uid || x.wall === uid,
     }));
     const meOwn = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
@@ -3409,14 +3422,14 @@ async function handleFriends(request, env, origin, url) {
   if (url.pathname === '/feed' && request.method === 'GET') {
     await wallEnsure(env);
     const before = Math.round(+url.searchParams.get('before') || 0);
-    const sql = 'SELECT p.id, p.body, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank FROM wall_posts p LEFT JOIN users u ON u.id = p.author'
+    const sql = 'SELECT p.id, p.body, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p LEFT JOIN users u ON u.id = p.author'
       + (before ? ' WHERE p.id < ?1' : '') + ' ORDER BY p.id DESC LIMIT 11';
     const st = before ? env.DB.prepare(sql).bind(before) : env.DB.prepare(sql);
     const r = await st.all();
     const rows = (r && r.results) || [];
     const items = rows.slice(0, 10).map((x) => ({
       id: x.id, body: x.body, created_at: x.created_at, author: x.author, wall: x.wall,
-      name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner),
+      name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner), sub: socSub(x),
       rx: {}, likes: 0, liked: false, comments: 0, canDel: x.author === uid || x.wall === uid,
     }));
     const meOwn = await env.DB.prepare('SELECT owner FROM users WHERE id = ?1').bind(uid).first();
@@ -3476,7 +3489,7 @@ async function handleFriends(request, env, origin, url) {
     const pid = Math.round(+url.searchParams.get('id'));
     const before = Math.round(+url.searchParams.get('before') || 0);
     if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const sql = 'SELECT c.id, c.post, c.author, c.body, c.created_at, u.name, u.picture, u.owner, u.rank FROM wall_comments c LEFT JOIN users u ON u.id = c.author WHERE c.post = ?1'
+    const sql = 'SELECT c.id, c.post, c.author, c.body, c.created_at, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_comments c LEFT JOIN users u ON u.id = c.author WHERE c.post = ?1'
       + (before ? ' AND c.id < ?2' : '') + ' ORDER BY c.id DESC LIMIT 21';
     const st = before ? env.DB.prepare(sql).bind(pid, before) : env.DB.prepare(sql).bind(pid);
     const r = await st.all();
@@ -3496,7 +3509,7 @@ async function handleFriends(request, env, origin, url) {
     }
     const items = rows.slice(0, 20).map((x) => ({
       id: x.id, body: x.body, created_at: x.created_at, author: x.author,
-      name: x.name || '', picture: x.picture || '', owner: !!x.owner, rank: socRankOf(x.rank, x.owner),
+      name: x.name || '', picture: x.picture || '', owner: !!x.owner, rank: socRankOf(x.rank, x.owner), sub: socSub(x),
       rx: rxOut[x.id] || {}, mine: rxOut['m' + x.id] || '',
       canDel: x.author === uid || wallOwner === uid,
     }));
@@ -3572,7 +3585,7 @@ async function handleFriends(request, env, origin, url) {
     const skip = new Set();
     for (const x of (rel && rel.results) || []) skip.add(x.a === uid ? x.b : x.a);
     const demoOn2 = await demoVisible(env);
-    const r = await env.DB.prepare('SELECT id, name, picture, owner FROM users WHERE id != ?1' + (demoOn2 ? '' : ' AND (demo IS NULL OR demo = 0)') + ' ORDER BY id DESC LIMIT 60').bind(uid).all();
+    const r = await env.DB.prepare('SELECT id, name, picture, owner, sub_until FROM users WHERE id != ?1' + (demoOn2 ? '' : ' AND (demo IS NULL OR demo = 0)') + ' ORDER BY id DESC LIMIT 60').bind(uid).all();
     const pool = ((r && r.results) || []).filter((u) => !skip.has(u.id));
     // أصدقاء مشتركين: نحسبها من شبكة الصداقات مرة واحدة
     const allF = await env.DB.prepare("SELECT a, b FROM friends WHERE status = 'accepted'").all();
@@ -3588,7 +3601,7 @@ async function handleFriends(request, env, origin, url) {
     const items = demoBalance(pool, 10).map((u) => {
       const theirs = adj[u.id] || [];
       const mutual = theirs.filter((id) => mineSet.has(id));
-      return { id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, verified: !!u.owner,
+      return { id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, verified: !!u.owner, sub: socSub(u),
         mutual: mutual.length,
         mutualPics: mutual.slice(0, 3).map((id) => pics[id] || ''),
         mutualNames: mutual.slice(0, 3).map((id) => names[id] || '') };

@@ -217,6 +217,7 @@
     + '.pf-rank.r-vvip{color:#fff;background:linear-gradient(180deg,#8B5CF6,#5b2ec9);border-color:#7a45e0}'
     + '.pf-rank.r-owner{color:#2a1d00;background:linear-gradient(180deg,#ffe9a8,#f2c14e);border-color:#d9a72e}'
     + '.pf-rank .pf-crown{width:13px;height:13px}'
+    + '.pf-rank.r-sub{color:#04222a;background:linear-gradient(180deg,#6ef0c8,#17b890);border-color:#12a07e}'
     + '.pf-rank.r-new{color:#04222a;background:linear-gradient(180deg,#7ee7f5,#25c6dd);border-color:#1aa8bd}'
     + '.pf-rank.sm{font-size:9.5px;padding:1px 6px;gap:3px;margin-inline-start:5px;vertical-align:middle;line-height:1.5;white-space:nowrap}'
     + '.pf-rank.sm .pf-crown{width:10px;height:10px}'
@@ -591,7 +592,7 @@
       var last = f.last ? ((f.last.mine ? T('إنت: ', 'You: ') : '') + f.last.body) : T('ابدأ الكلام', 'Say hello');
       var t = f.last ? timeOf(f.last.created_at) : '';
       return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 48)
-        + '<div class="pf-fr-nm"><b>' + esc(f.name) + rkSm(f.rank) + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
+        + '<div class="pf-fr-nm"><b>' + esc(f.name) + rkSm(f.rank, f.sub) + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
         + '<div class="pf-fr-meta">' + (t ? '<i>' + esc(t) + '</i>' : '') + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '') + '</div>'
         + '</div>';
     }).join(''));
@@ -697,7 +698,7 @@
       html += '<div class="pf-fr-nm" style="padding:8px 4px"><b style="font-size:12.5px;color:#a7b4d0">' + esc(T('طلبات جاتلك', 'Requests to you')) + '</b></div>';
       html += d.incoming.map(function (u) {
         return '<div class="pf-fr-row" data-rel="in" data-id="' + u.id + '">' + av(u.picture, u.name, 38)
-          + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank) + '</b><span>' + esc(T('بعتهالك طلب', 'Sent you a request')) + '</span></div>'
+          + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank, u.sub) + '</b><span>' + esc(T('بعتهالك طلب', 'Sent you a request')) + '</span></div>'
           + actPair(u.id) + '</div>';
       }).join('');
     }
@@ -705,7 +706,7 @@
       html += '<div class="pf-fr-nm" style="padding:14px 4px 8px"><b style="font-size:12.5px;color:#a7b4d0">' + esc(T('طلبات بعتها ولسه مستنية', 'Requests you sent')) + '</b></div>';
       html += d.outgoing.map(function (u) {
         return '<div class="pf-fr-row" data-id="' + u.id + '">' + av(u.picture, u.name, 38)
-          + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank) + '</b><span>' + esc(T('مستنية القبول', 'Waiting')) + '</span></div>'
+          + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank, u.sub) + '</b><span>' + esc(T('مستنية القبول', 'Waiting')) + '</span></div>'
           + '<button class="pf-fr-mini" data-cn="' + u.id + '">' + esc(T('إلغاء', 'Cancel')) + '</button></div>';
       }).join('');
     }
@@ -771,7 +772,7 @@
       else if (u.rel === 'out') right = '';
       else right = '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('أضِف', 'Add')) + '</button>';
       return '<div class="pf-fr-row" data-pick="' + u.id + '" data-rel="' + (u.rel || '') + '">' + av(u.picture, u.name, 34)
-        + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank) + (u.owner ? ownerMark(false) : '') + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
+        + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank, u.sub) + (u.owner ? ownerMark(false) : '') + '</b>' + (lb ? '<span>' + esc(lb) + '</span>' : '') + '</div>'
         + right + '</div>';
     }
     function bind(scope) {
@@ -863,7 +864,7 @@
     if (S.el) S.el.querySelector('.pf-fr-tabs').style.display = 'none';
     var b = S.el.querySelector('#pf-fr-body');
     b.innerHTML = '<div class="pf-chat-h"><button class="pf-chat-back" id="pf-fr-back" aria-label="back">‹</button>'
-      + av(f.picture, f.name, 34) + '<div class="pf-chat-who"><b>' + esc(f.name) + rkSm(f.rank) + (f.owner ? ownerMark(false) : '') + '</b>'
+      + av(f.picture, f.name, 34) + '<div class="pf-chat-who"><b>' + esc(f.name) + rkSm(f.rank, f.sub) + (f.owner ? ownerMark(false) : '') + '</b>'
       + '<span>' + esc(T('متصل غالبًا', 'usually replies')) + '</span></div>'
       + '<button class="pf-chat-mute" id="pf-chat-mute" aria-label="' + esc(T('كتم صوت المحادثة', 'Mute sounds')) + '">' + ICON_SND + '</button></div>'
       + '<div class="pf-fr-msgs" id="pf-fr-msgs"></div>'
@@ -971,7 +972,7 @@
       var mine = m.mine === true || (S.me && m.sender === S.me) || m.sender !== S.chat.id;
       var tk = mine ? '<span class="pf-tk' + (m.seen ? ' seen' : '') + '" aria-label="' + (m.seen ? esc(T('اتقرت', 'Seen')) : esc(T('اتبعتت', 'Sent'))) + '">' + (m.seen ? '\u2713\u2713' : '\u2713') + '</span>' : '';
       var head = '';
-      if (!mine && (!prev || prev.sender !== m.sender)) head = '<div class="pf-fr-mn">' + esc(S.chat.name || '') + rkSm(S.chat.rank) + '</div>';
+      if (!mine && (!prev || prev.sender !== m.sender)) head = '<div class="pf-fr-mn">' + esc(S.chat.name || '') + rkSm(S.chat.rank, S.chat.sub) + '</div>';
       prev = m;
       return '<div class="pf-fr-m ' + (mine ? 'me' : 'them') + '">' + head + esc(m.body)
         + '<div class="pf-fr-t">' + esc(timeOf(m.created_at || '')) + tk + '</div></div>';
@@ -1172,7 +1173,7 @@
       var items = (r && r.items) || [];
       var o2 = overlay('<div class="pf-likers"><b>' + esc(T('الناس اللي تفاعلت', 'Reactions')) + '</b>'
         + (items.length ? items.map(function (u) {
-          return '<div class="pf-pg-frrow" data-pick="' + u.id + '">' + av(u.picture, u.name, 30) + '<b>' + esc(u.name) + rkSm(u.rank) + '</b>' + rxIcon(u.kind) + '</div>';
+          return '<div class="pf-pg-frrow" data-pick="' + u.id + '">' + av(u.picture, u.name, 30) + '<b>' + esc(u.name) + rkSm(u.rank, u.sub) + '</b>' + rxIcon(u.kind) + '</div>';
         }).join('') : '<div class="pf-pg-empty">' + esc(T('مفيش تفاعلات لسه.', 'No reactions yet.')) + '</div>') + '</div>');
       Array.prototype.forEach.call(o2.querySelectorAll('[data-pick]'), function (row) {
         row.onclick = function () { o2.remove(); openProfile(+row.getAttribute('data-pick')); };
@@ -1185,7 +1186,7 @@
     for (var k in (c.rx || {})) total += c.rx[k];
     if (c.mine) my = ' on';
     return '<div class="pf-cm" data-cid="' + c.id + '">' + av(c.picture, c.name, 28)
-      + '<div class="pf-cm-b"><div class="pf-cm-h"><b>' + esc(c.name) + rkSm(c.rank) + '</b>'
+      + '<div class="pf-cm-b"><div class="pf-cm-h"><b>' + esc(c.name) + rkSm(c.rank, c.sub) + '</b>'
       + '<i><bdi dir="ltr">' + esc(ago(c.created_at)) + '</bdi></i>' + del + '</div>'
       + '<div class="pf-cm-t">' + esc(c.body) + '</div>'
       + '<button class="pf-cm-like' + my + '" data-creact="' + c.id + '">' + rxIcon('love') + '<span>' + esc(T('لايك', 'Like')) + '</span>' + (total ? '<b>' + total + '</b>' : '') + '</button>'
@@ -1284,7 +1285,7 @@
     var del = canDel ? '<button class="pf-pg-del" data-del="' + p.id + '">' + esc(T('حذف', 'Delete')) + '</button>' : '';
     return '<div class="pf-pg-post" data-post="' + p.id + '" data-rx="' + esc(JSON.stringify(p.rx || {})) + '" data-count="' + (p.likes || 0) + '"><div class="pf-pg-ph">'
       + av(p.picture, p.name, 32)
-      + '<b>' + esc(p.name || '') + rkSm(p.rank) + '</b>'
+      + '<b>' + esc(p.name || '') + rkSm(p.rank, p.sub) + '</b>'
       + '<span><bdi dir="ltr">' + esc(postWhenAny(p.created_at)) + '</bdi></span>' + del + '</div>'
       + '<div class="pf-pg-pb">' + esc(p.body) + '</div>'
       + '<div class="pf-pg-sum" data-who="' + p.id + '">' + rxSummary(p.rx) + '</div>'
@@ -1341,10 +1342,14 @@
     if (fresh) out += '<span class="pf-rank r-new">' + esc(T('جديد', 'New')) + '</span>';
     return out ? '<div class="pf-pg-rank">' + out + '</div>' : '';
   }
-  function rkSm(rank) {
-    if (!rank || rank === 'normal') return '';
-    var t = rank === 'owner' ? T('المالك', 'Owner') : String(rank).toUpperCase();
-    return '<span class="pf-rank sm r-' + esc(rank) + '">' + (rank === 'owner' ? CROWN : '') + esc(t) + '</span>';
+  function rkSm(rank, sub) {
+    var out = '';
+    if (rank && rank !== 'normal') {
+      var t = rank === 'owner' ? T('المالك', 'Owner') : String(rank).toUpperCase();
+      out += '<span class="pf-rank sm r-' + esc(rank) + '">' + (rank === 'owner' ? CROWN : '') + esc(t) + '</span>';
+    }
+    if (sub) out += '<span class="pf-rank sm r-sub">' + esc(T('مشترك', 'Member')) + '</span>';
+    return out;
   }
   function genderOf(g) { return g === 'f' ? 'f' : (g === 'm' ? 'm' : ''); }
   function saidTo(g) { return genderOf(g) === 'f' ? T('بعتتلك طلب', 'sent you a request') : T('بعتلك طلب', 'sent you a request'); }
