@@ -909,7 +909,7 @@
   function instBar() {
     if (instState().installed) return '';
     return '<button class="pf-inst-btn" id="pf-inst-cova">' + ICON_DL
-      + '<span>' + esc(T('ثبّت كوفا على شاشتك', 'Install Cova on your screen')) + '</span>'
+      + '<span>' + esc(T('ثبّت عالم صقر على شاشتك', 'Install Sakr World on your screen')) + '</span>'
       + '<b>' + esc(T('تطبيق', 'App')) + '</b></button>';
   }
   function bindInstall(root) {
@@ -1894,7 +1894,7 @@
       var selfId = (S.data && S.data.me) || S.me || me || 0;
       var mine = !!selfId && String(selfId) === String(id);
       if (mine) acts.innerHTML = '<button class="pri" id="pf-pg-edit">' + esc(T('تعديل بياناتي', 'Edit my info')) + '</button>'
-        + (instState().installed ? '' : '<button id="pf-pg-inst">' + esc(T('ثبّت التطبيق', 'Install app')) + '</button>')
+        + (instState().installed ? '' : '<button id="pf-pg-inst">' + esc(T('ثبّت عالم صقر', 'Install Sakr World')) + '</button>')
         + (u.owner ? '<div class="pf-own-tools"><button data-own="seed">' + esc(T('زرع تفاعلات الديمو', 'Seed demo engagement')) + '</button>'
           + '<button data-own="audit">' + esc(T('مراجعة الحوائط', 'Audit walls')) + '</button>'
           + '<button data-own="move">' + esc(T('نقل البوستات لحائط صاحبها', 'Move posts to own wall')) + '</button></div>' : '');

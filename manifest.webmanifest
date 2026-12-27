@@ -29,31 +29,5 @@
       "purpose": "maskable"
     }
   ],
-  "shortcuts": [
-    {
-      "name": "حائط كوفا",
-      "short_name": "الحائط",
-      "url": "./#/community",
-      "icons": [
-        {
-          "src": "photos/cova-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Cova Chat",
-      "short_name": "Cova Chat",
-      "url": "./#/community",
-      "icons": [
-        {
-          "src": "photos/cova-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    }
-  ],
   "id": "/"
 }
