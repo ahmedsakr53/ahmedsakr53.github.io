@@ -371,7 +371,7 @@
             + '<div class="pf-sug-av" data-pick="' + u.id + '">' + av(u.picture, u.name, 56) + '</div>'
             + '<b data-pick="' + u.id + '"><span class="pf-sug-nm">' + esc(u.name) + '</span>' + (u.owner ? ownerMark(false) : '') + '</b>'
             + '<span>' + esc(T('في عالم صقر', 'On Sakr World')) + '</span>'
-            + '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('طلب صداقة', 'Add friend')) + '</button></div>';
+            + '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('أضِف', 'Add')) + '</button></div>';
         }).join('') + '</div>';
       box.appendChild(sec);
       bindPersonRows(sec);
