@@ -2883,3 +2883,9 @@ html[data-theme="light"] .pf-fr-empty{color:#3d6b72}
 /* كارت Cova Chat في الرئيسية: مساحة تحت عشان شريط التنقل السفلي ما يغطيهوش */
 #pf-hero3{margin-bottom:88px}
 @media (max-width:380px){#pf-hero3{margin-bottom:92px}}
+
+/* علامات القراءة في الشات: ✓ اتبعتت و✓✓ اتقرت */
+.pf-tk{margin-inline-start:5px;font-size:11px;letter-spacing:-1px;opacity:.8}
+.pf-tk.seen{color:#7ff0e2;opacity:1;font-weight:700}
+html[data-theme="light"] .pf-tk{color:#5b7c85;opacity:1}
+html[data-theme="light"] .pf-tk.seen{color:#0E7C86}

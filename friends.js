@@ -644,8 +644,9 @@
     var me = null;
     box.innerHTML = S.msgs.map(function (m) {
       var mine = m.mine === true || (S.me && m.sender === S.me) || m.sender !== S.chat.id;
+      var tk = mine ? '<span class="pf-tk' + (m.seen ? ' seen' : '') + '" aria-label="' + (m.seen ? esc(T('اتقرت', 'Seen')) : esc(T('اتبعتت', 'Sent'))) + '">' + (m.seen ? '\u2713\u2713' : '\u2713') + '</span>' : '';
       return '<div class="pf-fr-m ' + (mine ? 'me' : 'them') + '">' + esc(m.body)
-        + '<div class="pf-fr-t">' + esc(timeOf(m.created_at || '')) + '</div></div>';
+        + '<div class="pf-fr-t">' + esc(timeOf(m.created_at || '')) + tk + '</div></div>';
     }).join('');
     box.scrollTop = box.scrollHeight;
   }

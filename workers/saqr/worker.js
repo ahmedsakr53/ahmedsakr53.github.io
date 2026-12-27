@@ -3266,14 +3266,28 @@ async function handleFriends(request, env, origin, url) {
     if (!(await socAreFriends(env, uid, other))) return socOut({ ok: false, err: 'notfriends' }, origin, 403);
     const after = Math.max(0, Math.round(+url.searchParams.get('after') || 0));
     const r = await env.DB.prepare(
-      'SELECT id, sender, body, created_at FROM messages WHERE ((sender = ?1 AND recipient = ?2) OR (sender = ?2 AND recipient = ?1)) AND id > ?3 ORDER BY id LIMIT 200'
+      'SELECT id, sender, body, created_at, read_at FROM messages WHERE ((sender = ?1 AND recipient = ?2) OR (sender = ?2 AND recipient = ?1)) AND id > ?3 ORDER BY id LIMIT 200'
     ).bind(uid, other, after).all();
-    await env.DB.prepare('UPDATE messages SET read_at = ?3 WHERE recipient = ?1 AND sender = ?2 AND read_at IS NULL')
-      .bind(uid, other, new Date().toISOString()).run();
-    return socOut({ ok: true, me: uid, items: (r && r.results) || [] }, origin);
+    // علامات القراءة: لو القارئ قافلها، مش بنسجّل إنه قرأ
+    let rrOn = true;
+    try { rrOn = (await env.SAQR_CHATS.get('rr:' + uid)) !== 'off'; } catch (e) { rrOn = true; }
+    if (rrOn) {
+      await env.DB.prepare('UPDATE messages SET read_at = ?3 WHERE recipient = ?1 AND sender = ?2 AND read_at IS NULL')
+        .bind(uid, other, new Date().toISOString()).run();
+    }
+    const items = ((r && r.results) || []).map((m) => ({ id: m.id, sender: m.sender, body: m.body, created_at: m.created_at, seen: !!m.read_at }));
+    return socOut({ ok: true, me: uid, items }, origin);
   }
 
   // ---- send a message
+  // ---- تشغيل/قفل علامات القراءة للمستخدم نفسه
+  if (url.pathname === '/me/rr' && request.method === 'POST') {
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const on = b.on !== false;
+    try { await env.SAQR_CHATS.put('rr:' + uid, on ? 'on' : 'off'); } catch (e) {}
+    return socOut({ ok: true, on }, origin);
+  }
+
   if (url.pathname === '/chat' && request.method === 'POST') {
     let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
     const to = Math.round(+b.to);
@@ -3324,7 +3338,7 @@ export default {
     if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
     if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);
     if ((url.pathname === '/friends' || url.pathname === '/friends/search' || url.pathname === '/friends/suggest' || url.pathname === '/profile' || url.pathname === '/profile/friends' || url.pathname === '/wall') && request.method === 'GET') return handleFriends(request, env, origin, url);
-    if ((url.pathname === '/friends/request' || url.pathname === '/friends/respond' || url.pathname === '/friends/remove' || url.pathname === '/wall' || url.pathname === '/wall/delete') && request.method === 'POST') return handleFriends(request, env, origin, url);
+    if ((url.pathname === '/friends/request' || url.pathname === '/friends/respond' || url.pathname === '/friends/remove' || url.pathname === '/wall' || url.pathname === '/wall/delete' || url.pathname === '/me/rr') && request.method === 'POST') return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat' && (request.method === 'GET' || request.method === 'POST')) return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat/status') return handleStatus(env, origin);
     if (url.pathname === '/exam/start' && (request.method === 'POST' || request.method === 'GET')) return handleExamStart(request, env, origin);

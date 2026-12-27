@@ -304,6 +304,9 @@
       + '<input id="pf-set-city" maxlength="60" value="' + esc(u.city || '') + '"></div></div>'
       + '<label class="pf-acct-row" style="display:block">' + esc(T('لينك الصورة', 'Photo link')) + '</label>'
       + '<input id="pf-set-pic-url" placeholder="https://…" value="' + esc(u.picture || '') + '">'
+      + '<label class="pf-acct-row" style="display:flex;align-items:center;gap:8px;margin-top:10px">'
+      + '<input type="checkbox" id="pf-set-rr" style="width:auto;margin:0" ' + ((localStorage.getItem('pf-rr') || 'on') === 'off' ? '' : 'checked') + '>'
+      + '<span>' + esc(T('علامات القراءة (✓✓) في الشات', 'Read receipts (✓✓) in chat')) + '</span></label>'
       + '<button type="button" class="pf-acct-save" id="pf-set-save">' + esc(T('حفظ', 'Save')) + '</button>'
       + '<button type="button" class="pf-acct-out" id="pf-set-reset">' + esc(T('رجّع صورة جوجل', 'Use my Google photo')) + '</button>'
       + '<div class="pf-acct-msg" id="pf-set-msg"></div>'
@@ -331,6 +334,15 @@
       send({ name: wrap.querySelector('#pf-set-name').value, bio: wrap.querySelector('#pf-set-bio').value,
         education: wrap.querySelector('#pf-set-edu').value, age: wrap.querySelector('#pf-set-age').value,
         city: wrap.querySelector('#pf-set-city').value, picture: wrap.querySelector('#pf-set-pic-url').value });
+    };
+    wrap.querySelector('#pf-set-rr').onchange = function () {
+      var on = wrap.querySelector('#pf-set-rr').checked;
+      try { localStorage.setItem('pf-rr', on ? 'on' : 'off'); } catch (e) {}
+      api('/me/rr', { method: 'POST', body: { on: on } }).then(function () {
+        var m = wrap.querySelector('#pf-set-msg');
+        m.className = 'pf-acct-msg ok';
+        m.textContent = on ? T('علامات القراءة اتفتحت', 'Read receipts on') : T('علامات القراءة اتقفلت', 'Read receipts off');
+      }).catch(function () {});
     };
     wrap.querySelector('#pf-set-reset').onclick = function () {
       wrap.querySelector('#pf-set-pic-url').value = '';
