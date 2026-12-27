@@ -191,6 +191,7 @@
     + '.pf-rank.sm .pf-crown{width:10px;height:10px}'
     + '.pf-fr-mn{display:flex;align-items:center;flex-wrap:wrap;font-size:10.5px;font-weight:800;opacity:.9;margin-bottom:4px}'
     + '.pf-fr-mn .pf-rank.sm{font-size:9px;padding:0 5px;margin-inline-start:4px}'
+    + '.pf-fr-nm .pf-rank.sm,.pf-chat-who .pf-rank.sm{display:inline-flex;align-items:center;margin-top:0;width:auto;vertical-align:middle}'
     + '.pf-pg-info{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}'
     + '.pf-prof-i{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#a9b8d4;background:#16203a;border:1px solid #22304d;border-radius:999px;padding:4px 9px}'
     + '.pf-prof-i svg{width:12px;height:12px;fill:#7f8fb0}'
@@ -402,7 +403,7 @@
     else if (u.rel === 'out') { right = ''; sub = T('طلب مرسل ومستني', 'Request sent'); }
     else right = '<button class="pf-fr-mini pri" data-add="' + u.id + '">' + esc(T('طلب صداقة', 'Add friend')) + '</button>';
     return '<div class="pf-fr-row" data-pick="' + u.id + '" data-rel="' + (u.rel || '') + '">' + av(u.picture, u.name, 46)
-      + '<div class="pf-fr-nm"><b>' + esc(u.name) + (u.owner ? ownerMark(false) : '') + '</b>'
+      + '<div class="pf-fr-nm"><b>' + esc(u.name) + '</b>'
       + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' + right + '</div>';
   }
   function bindPersonRows(scope) {
@@ -494,7 +495,7 @@
       var last = f.last ? ((f.last.mine ? T('إنت: ', 'You: ') : '') + f.last.body) : T('ابدأ الكلام', 'Say hello');
       var t = f.last ? timeOf(f.last.created_at) : '';
       return '<div class="pf-fr-row pf-fr-conv" data-id="' + f.id + '">' + av(f.picture, f.name, 48)
-        + '<div class="pf-fr-nm"><b>' + esc(f.name) + rkSm(f.rank) + (f.owner ? ownerMark(false) : '') + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
+        + '<div class="pf-fr-nm"><b>' + esc(f.name) + rkSm(f.rank) + '</b><span>' + esc(String(last).slice(0, 46)) + '</span></div>'
         + '<div class="pf-fr-meta">' + (t ? '<i>' + esc(t) + '</i>' : '') + (f.unread ? '<span class="pf-fr-bdg">' + f.unread + '</span>' : '') + '</div>'
         + '</div>';
     }).join(''));
@@ -525,7 +526,7 @@
       html += '<div class="pf-fr-nm" style="padding:8px 4px"><b style="font-size:12.5px;color:#a7b4d0">' + esc(T('طلبات جاتلك', 'Requests to you')) + '</b></div>';
       html += d.incoming.map(function (u) {
         return '<div class="pf-fr-row" data-rel="in">' + av(u.picture, u.name, 38)
-          + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank) + (u.owner ? ownerMark(false) : '') + '</b><span>' + esc(T('بعتهالك طلب', 'Sent you a request')) + '</span></div>'
+          + '<div class="pf-fr-nm"><b>' + esc(u.name) + rkSm(u.rank) + '</b><span>' + esc(T('بعتهالك طلب', 'Sent you a request')) + '</span></div>'
           + actPair(u.id) + '</div>';
       }).join('');
     }
@@ -999,7 +1000,8 @@
       }
       q('#pf-pg-info').innerHTML = bits.join('');
       var acts = q('#pf-pg-acts');
-      var mine = me && me === id;
+      var selfId = (S.data && S.data.me) || S.me || me || 0;
+      var mine = !!selfId && String(selfId) === String(id);
       if (mine) acts.innerHTML = '<button class="pri" id="pf-pg-edit">' + esc(T('تعديل بياناتي', 'Edit my info')) + '</button>';
       else if (rel === 'friend') acts.innerHTML = '<button class="pri" id="pf-pg-msg">' + esc(T('رسالة', 'Message')) + '</button>'
         + '<button id="pf-pg-rm">' + esc(T('حذف صديق', 'Remove friend')) + '</button>';
