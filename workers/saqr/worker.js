@@ -3140,7 +3140,7 @@ async function handleFriends(request, env, origin, url) {
   // ---- list
   if (url.pathname === '/friends' && request.method === 'GET') {
     const data = await socFriendsList(env, uid);
-    return socOut(Object.assign({ ok: true }, data), origin);
+    return socOut(Object.assign({ ok: true, me: uid }, data), origin);
   }
 
   // ---- search by name or email

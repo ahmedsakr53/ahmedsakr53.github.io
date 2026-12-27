@@ -327,8 +327,11 @@
     Array.prototype.forEach.call(tabs.querySelectorAll('.pf-fr-tab'), function (b) {
       b.onclick = function () {
         if (b.getAttribute('data-t') === 'me') {
-          var mid = (S.data && S.data.me) || (S.me || 0);
-          if (mid) openProfile(mid);
+          var mid = (S.data && S.data.me) || S.me || 0;
+          if (mid) { openProfile(mid); return; }
+          // مفيش جلسة: نقولها بوضوح بدل ما الزرار يبان مش شغال
+          if (window.pfAccount && window.pfAccount.open) window.pfAccount.open();
+          else body('<div class="pf-fr-empty">' + esc(T('سجّل الدخول بجوجل الأول عشان تشوف ملفك.', 'Sign in with Google first to see your page.')) + '</div>');
           return;
         }
         S.qmode = false; S.tab = b.getAttribute('data-t'); render();
