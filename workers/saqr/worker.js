@@ -3608,13 +3608,15 @@ async function handleFriends(request, env, origin, url) {
     // the owner's newest post stays pinned at the top of the first page (panel switch)
     const cova = await covaCfg(env);
     let pin = null;
+    let pinMissing = false;
     if (cova.pinOwner && !before) {
       const cols = 'SELECT p.id, p.body, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p JOIN users u ON u.id = p.author WHERE u.owner = 1';
       try {
         // بوست الترحيب بتاع المالك هو المثبت (بكامل تفاعلاته وتعليقاته)، ولو مش موجود نرجع لآخر بوست للمالك
         pin = await env.DB.prepare(cols + " AND (p.body LIKE '%وسهلا%' OR p.body LIKE '%أهلا%' OR p.body LIKE '%اهلا%') ORDER BY p.id ASC LIMIT 1").first();
       } catch (e) { pin = null; }
-      if (!pin) { try { pin = await env.DB.prepare(cols + ' ORDER BY p.id DESC LIMIT 1').first(); } catch (e) { pin = null; } }
+      // لو بوست الترحيب مش موجود: منثبتش أي حاجة بدل ما نثبت آخر بوست بالغلط — بنبلّغ بدل كده
+      if (!pin) { pinMissing = true; }
     }
     const pinId = pin && pin.id ? pin.id : 0;
     const conds = [];
@@ -3648,7 +3650,7 @@ async function handleFriends(request, env, origin, url) {
         it.likes = total; it.liked = !!m.mine;
       }
     }
-    return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0, me: uid }, origin);
+    return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0, me: uid, pinMissing: pinMissing ? 'no_welcome_post' : '' }, origin);
   }
 
   // ---- react to a post (one reaction per user per post)
