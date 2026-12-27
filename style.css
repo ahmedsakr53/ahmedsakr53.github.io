@@ -2016,7 +2016,8 @@ html[data-theme="dark"] .pf-acad-back { background: #3a2a10; color: #fcd34d; }
 .pf-fun-cd { background: linear-gradient(135deg, #7c3aed, #db2777); }
 .pf-fun-lab { background: linear-gradient(135deg, #0e8a9e, #1d4ed8); }
 .pf-fun-tguard { background: linear-gradient(135deg, #0369a1, #0891b2); }
-.pf-sheet-more .pf-sheet-grid { grid-template-columns: repeat(2, 1fr); }
+.pf-sheet-more-center .pf-sheet-grid { display: flex; justify-content: center; gap: 7px; }
+.pf-sheet-more-center .pf-sheet-grid > * { flex: 0 0 calc((100% - 14px) / 3); }
 .pf-sheet-search { display: flex; align-items: center; gap: 9px; width: 100%; margin: 2px 0 10px; padding: 0 14px; height: 46px; border-radius: 14px; border: 1px solid var(--ds-hairline); background: rgb(127 127 127 / .08); color: var(--ds-ink-2); font-family: var(--ds-font-text); font-weight: 600; font-size: 13px; cursor: pointer; text-align: start; }
 .pf-sheet-search .pf-icon { width: 17px; height: 17px; fill: currentColor; flex: 0 0 auto; }
 .pf-sheet-search span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
