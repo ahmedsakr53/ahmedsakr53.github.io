@@ -2946,9 +2946,10 @@ async function handleFriends(request, env, origin, url) {
       const f = await env.DB.prepare('SELECT a, status FROM friends WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)').bind(uid, id).first();
       if (f) rel = f.status === 'accepted' ? 'friend' : (f.a === uid ? 'out' : 'in');
     }
+    const ex = await profExtra(env, id);
     return socOut({ ok: true, user: {
-      id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner,
-      points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
+      id: u.id, name: u.name, picture: (ex && ex.picture) || u.picture || '', owner: !!u.owner,
+      bio: (ex && ex.bio) || '', points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
       joined: u.created_at || '', rel: rel,
     } }, origin);
   }

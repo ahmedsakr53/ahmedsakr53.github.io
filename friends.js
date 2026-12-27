@@ -84,6 +84,7 @@
     + '.pf-prof-pic{display:flex;justify-content:center;cursor:zoom-in}'
     + '.pf-prof-nm{margin-top:12px;font-size:17px;font-weight:800}'
     + '.pf-own{font-size:11px;font-weight:800;background:#3ea6ff;color:#04121f;border-radius:999px;padding:2px 8px;vertical-align:middle}'
+    + '.pf-prof-bio{color:#cfd9ee;font-size:12.5px;line-height:1.9;text-align:center;margin:10px 14px 0;padding:10px 12px;background:#131d33;border:1px solid #22304d;border-radius:14px}'
     + '.pf-prof-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 2px}'
     + '.pf-prof-st{background:#131d33;border:1px solid #22304d;border-radius:14px;padding:8px 12px;min-width:74px;text-align:center}'
     + '.pf-prof-st b{display:block;font-size:15px}'
@@ -486,6 +487,7 @@
     var html = '<div class="pf-prof"><button class="pf-acct-x" id="pf-prof-x" style="position:absolute;top:10px;inset-inline-end:10px">×</button>'
       + '<div class="pf-prof-pic" id="pf-prof-pic">' + av(f.picture, f.name || '…', 120) + '</div>'
       + '<div class="pf-prof-nm">' + esc(f.name || '') + (f.owner ? ' ' + ownerMark(true) : '') + '</div>'
+      + '<div class="pf-prof-bio" id="pf-prof-bio" style="display:none"></div>'
       + '<div class="pf-prof-stats" id="pf-prof-stats"></div>'
       + '<div class="pf-prof-acts">' + acts + '</div></div>';
     var o = overlay(html);
@@ -502,6 +504,8 @@
         + '<div class="pf-prof-st"><b>' + esc(nf(u.streak)) + '</b><span>' + esc(T('سلسلة', 'Streak')) + '</span></div>'
         + '<div class="pf-prof-st"><b>' + esc(nf(u.friends)) + '</b><span>' + esc(T('أصدقاء', 'Friends')) + '</span></div>'
         + (u.joined ? '<div class="pf-prof-st"><b>' + esc(when(u.joined)) + '</b><span>' + esc(T('عضو من', 'Member since')) + '</span></div>' : '');
+      var bioEl = o.querySelector('#pf-prof-bio');
+      if (bioEl && u.bio) { bioEl.textContent = u.bio; bioEl.style.display = ''; }
       if (u.name && !f.name) { var nm = o.querySelector('.pf-prof-nm'); if (nm) nm.innerHTML = esc(u.name) + (u.owner ? ' ' + ownerMark(true) : ''); }
       if (u.owner && !o.querySelector('.pf-own-mark')) { var nm2 = o.querySelector('.pf-prof-nm'); if (nm2) nm2.innerHTML = esc(u.name || f.name || '') + ' ' + ownerMark(true); }
       if (u.rel && u.rel !== rel && u.rel === 'friend' && !o.querySelector('#pf-prof-msg')) { load(); }
