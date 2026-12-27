@@ -3587,8 +3587,8 @@ async function handleFriends(request, env, origin, url) {
     const items = demoBalance(pool, 10).map((u) => {
       const theirs = adj[u.id] || [];
       const mutual = theirs.filter((id) => mineSet.has(id));
-      return { id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner,
-        mutual: mutual.length, mutualPics: mutual.slice(0, 2).map((id) => pics[id] || '') };
+      return { id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, verified: !!u.owner,
+        mutual: mutual.length, mutualPics: mutual.slice(0, 3).map((id) => pics[id] || '') };
     });
     return socOut({ ok: true, items }, origin);
   }
