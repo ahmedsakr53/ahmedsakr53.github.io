@@ -51,6 +51,7 @@
     + '.pf-sq svg{width:26px;height:26px;fill:#fff;flex:0 0 26px}'
     + '.pf-sq img{width:30px;height:30px;display:block;flex:0 0 30px}'
     + '@media (max-width:380px){.pf-sq{border-radius:18px;font-size:11.5px;gap:5px}.pf-sq svg{width:22px;height:22px;flex:0 0 22px}.pf-sq img{width:26px;height:26px;flex:0 0 26px}}'
+    + '@media (min-width:900px){.pf-com-b{max-width:100%;padding:22px 32px 28px}.pf-com-in,.pf-gate{max-width:980px;margin-inline:auto}}'
     + '.pf-hero-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:112px;height:112px;padding:12px;border-radius:24px;text-decoration:none;font-weight:800;font-size:14px;line-height:1.2;color:#fff;background:linear-gradient(150deg,#6c4cf1,#9b6bff);box-shadow:0 14px 34px rgba(108,76,241,.38),inset 0 1px 0 rgba(255,255,255,.25);flex:0 0 auto;border:1px solid rgba(255,255,255,.16)}'
     + '.pf-hero-btn svg{width:26px;height:26px}'
     + '@media (max-width:430px){.pf-hero-btn{min-width:96px;height:96px;font-size:13px;border-radius:22px}.pf-hero-btn svg{width:24px;height:24px}}'
