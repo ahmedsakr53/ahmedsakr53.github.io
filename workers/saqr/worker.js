@@ -3064,7 +3064,7 @@ async function socFriendsList(env, uid) {
   const rows = (r && r.results) || [];
   const friends = [], incoming = [], outgoing = [];
   for (const x of rows) {
-    const item = { id: x.oid, name: x.oname, picture: x.opic || '', owner: !!x.oowner };
+    const item = { id: x.oid, name: x.oname, picture: x.opic || '', owner: !!x.oowner, rank: socRankOf(x.orank, x.oowner), gender: x.ogender || '' };
     if (x.status === 'accepted') friends.push(item);
     else if (x.b === uid) incoming.push(item);
     else outgoing.push(item);
@@ -3162,7 +3162,8 @@ async function handleFriends(request, env, origin, url) {
       state[other] = x.status === 'accepted' ? 'friend' : (x.b === uid ? 'in' : 'out');
     }
     const items = ((r && r.results) || []).slice(0, 60).map((u) => ({
-      id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rel: state[u.id] || ''
+      id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rel: state[u.id] || '',
+      rank: socRankOf(u.rank, u.owner), gender: u.gender || ''
     }));
     return socOut({ ok: true, items }, origin);
   }
