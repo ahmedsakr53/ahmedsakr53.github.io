@@ -1,0 +1,33 @@
+{
+  "id": "/#/community",
+  "name": "Cova Chat",
+  "short_name": "Cova",
+  "description": "شات وحائط وأصدقاء — كوفا على عالم صقر.",
+  "start_url": "./#/community",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#140f2e",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "photos/cova-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "photos/cova-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "photos/cova-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

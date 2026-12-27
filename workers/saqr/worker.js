@@ -4051,6 +4051,54 @@ export default {
       out.ok = out.checks.every((c) => c.pass);
       return Response.json(out, { headers: corsHeaders(origin) });
     }
+    if (url.pathname === '/diag/seedchat' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      // محادثات ديمو بين حسابات تجربة بس (المالك ممنوع) — عشان الصور تبان حيّة
+      const me = Math.round(+url.searchParams.get('me') || 0);
+      if (!me) return socOut({ ok: false, err: 'bad' }, origin, 400);
+      const meRow = await env.DB.prepare('SELECT id, demo, owner FROM users WHERE id = ?1').bind(me).first();
+      if (!meRow || meRow.owner || meRow.demo !== 1) return socOut({ ok: false, err: 'not_demo' }, origin, 403);
+      const pairs = [
+        [9, 'السلام عليكم يا هندسة، شفت الحائط الجديد؟', 52],
+        [13, 'تمام يا صاحبي، هتطلعك التفاصيل', 47],
+        [8, 'جرب الإشعارات كمان، بنجيبها لك أول بأول', 36],
+        [10, 'والرتب في البروفايل VIP و VVIP', 22],
+      ];
+      let made = 0;
+      for (const pr of pairs) {
+        const other = pr[0], body = pr[1], mins = pr[2];
+        const o = await env.DB.prepare('SELECT id, demo, owner FROM users WHERE id = ?1').bind(other).first();
+        if (!o || o.owner || o.demo !== 1) continue;
+        await env.DB.prepare("INSERT OR IGNORE INTO friends (a, b, status, created_at, updated_at) VALUES (?1, ?2, 'accepted', ?3, ?3)").bind(me, other, new Date().toISOString()).run();
+        await env.DB.prepare("UPDATE friends SET status = 'accepted', updated_at = ?3 WHERE (a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1)").bind(me, other, new Date().toISOString()).run();
+        const at = new Date(Date.now() - mins * 60000).toISOString();
+        const had = await env.DB.prepare('SELECT id FROM messages WHERE sender = ?1 AND recipient = ?2 AND body = ?3').bind(other, me, body).first();
+        if (!had) { await env.DB.prepare('INSERT INTO messages (sender, recipient, body, created_at, read_at) VALUES (?1, ?2, ?3, ?4, NULL)').bind(other, me, body, at).run(); made++; }
+      }
+      return socOut({ ok: true, me: me, made: made }, origin);
+    }
+    if (url.pathname === '/diag/demologin' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      // توكن لحساب ديمو بس — المالك والحسابات الحقيقية ممنوعين تمامًا (للصور والاختبار)
+      const id = Math.round(+url.searchParams.get('id') || 0);
+      if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
+      const u = await env.DB.prepare('SELECT id, name, demo, owner FROM users WHERE id = ?1').bind(id).first();
+      if (!u) return socOut({ ok: false, err: 'nouser' }, origin, 404);
+      if (u.owner || u.demo !== 1) return socOut({ ok: false, err: 'not_demo' }, origin, 403);
+      const token = await issueSession(env, u.id);
+      return socOut({ ok: true, id: u.id, name: u.name, token: token }, origin);
+    }
+    if (url.pathname === '/diag/users' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      const r = await env.DB.prepare('SELECT id, name, email, owner, points, created_at FROM users ORDER BY id').all();
+      return socOut({ ok: true, rows: (r && r.results) || [] }, origin);
+    }
+    if (url.pathname === '/diag/rename' && url.searchParams.get('k') === 'sakr-diag-325x') {
+      const id = Math.round(+url.searchParams.get('id') || 0);
+      const name = String(url.searchParams.get('name') || '').slice(0, 60).trim();
+      if (!id || !name) return socOut({ ok: false, err: 'bad' }, origin, 400);
+      const u = await env.DB.prepare('SELECT id, name, owner FROM users WHERE id = ?1').bind(id).first();
+      if (!u) return socOut({ ok: false, err: 'nouser' }, origin, 404);
+      await env.DB.prepare('UPDATE users SET name = ?2, updated_at = ?3 WHERE id = ?1').bind(id, name, new Date().toISOString()).run();
+      return socOut({ ok: true, id: id, was: u.name || '', now: name, owner: !!u.owner }, origin);
+    }
     if (url.pathname === '/diag/wall' && url.searchParams.get('k') === 'sakr-diag-325x') {
       await wallSeedDemo(env);
       const q = await env.DB.prepare("SELECT p.id, p.author, u.name, substr(p.body,1,40) AS body, p.created_at, (SELECT COUNT(*) FROM wall_rx r WHERE r.post = p.id) AS rx, (SELECT COUNT(*) FROM wall_comments c WHERE c.post = p.id) AS cm FROM wall_posts p LEFT JOIN users u ON u.id = p.author ORDER BY p.id DESC LIMIT 8").all();

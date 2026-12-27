@@ -2,7 +2,7 @@
   "name": "عالم صقر | Sakr World",
   "short_name": "عالم صقر",
   "description": "الموقع الشخصي لأحمد صقر (Ahmed Sakr) — مشاريع وشهادات وخدمات.",
-  "start_url": "./#/community",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "dir": "rtl",
@@ -54,5 +54,6 @@
         }
       ]
     }
-  ]
+  ],
+  "id": "/"
 }
