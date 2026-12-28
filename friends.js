@@ -390,6 +390,26 @@
     + '.pf-feed-pin{display:flex;align-items:center;gap:6px;margin:0 2px 6px;color:#a78bfa;font-size:11px;font-weight:800}'
     + '.pf-feed-pin svg{width:13px;height:13px;fill:#a78bfa;flex:0 0 13px}'
     + '.pf-feed-new{background:#16203a;border:1px solid #22304d;border-radius:14px;padding:10px 12px 8px;margin-bottom:10px}'
+    + '.pf-post-img{display:block;width:100%;max-height:430px;object-fit:cover;border-radius:14px;margin:8px 0 2px;background:#0d1524;border:1px solid #22304d;cursor:zoom-in}'
+    + '.pf-share-box{border:1px solid #2b3f63;border-radius:14px;padding:10px 12px;margin-top:8px;background:#101a2e}'
+    + '.pf-share-box .pf-share-h{display:flex;align-items:center;gap:7px;font-size:12px;color:#9fb0d0;margin-bottom:6px}'
+    + '.pf-share-box .pf-share-b{font-size:13px;color:#dfe8f8;line-height:1.8;white-space:pre-wrap;word-break:break-word}'
+    + '.pf-share-box .pf-share-img{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:10px;margin-top:8px}'
+    + '.pf-new-prev{position:relative;margin-top:8px}'
+    + '.pf-new-prev img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid #22304d}'
+    + '.pf-new-prev>button{position:absolute;top:6px;inset-inline-end:6px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(9,12,26,.78);color:#fff;font-size:16px;line-height:1;cursor:pointer;padding:0}'
+    + '.pf-attach{display:inline-flex;align-items:center;gap:6px;border:1px solid #2b3f63;background:#131f36;color:#cfe0fb;border-radius:12px;padding:8px 11px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}'
+    + '.pf-attach svg{width:16px;height:16px;fill:#7fb0ff}'
+    + '.pf-share-sheet{background:#111c2e;border:1px solid #26374f;border-radius:20px;padding:16px;width:min(360px,92vw);color:#e8eefc}'
+    + '.pf-share-sheet h4{margin:0 0 8px;font-size:15px;font-weight:800}'
+    + '.pf-share-sheet textarea{width:100%;min-height:72px;resize:none;background:#0d1524;border:1px solid #24344c;border-radius:12px;padding:10px;color:#e8eefc;font-family:inherit;font-size:13px}'
+    + '.pf-share-sheet .pf-ss-acts{display:flex;gap:8px;margin-top:10px}'
+    + '.pf-share-sheet button{flex:1;border:0;border-radius:13px;padding:11px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;background:#1b2a41;color:#e8eefc}'
+    + '.pf-share-sheet button.pri{background:linear-gradient(180deg,#8B5CF6,#6d3ce0);color:#fff}'
+    + 'html[data-theme="light"] .pf-share-box{background:#F4F6FA;border-color:#DDE4EF}'
+    + 'html[data-theme="light"] .pf-share-box .pf-share-b{color:#1c2b40}'
+    + 'html[data-theme="light"] .pf-share-sheet{background:#fff;border-color:#E1E6F0;color:#16202E}'
+    + 'html[data-theme="light"] .pf-share-sheet textarea{background:#F4F6FA;border-color:#E1E6F0;color:#16202E}'
     + '.pf-feed-new textarea{display:block;width:100%;height:46px;min-height:46px;max-height:140px;background:transparent;border:0;color:#e8eefc;font-family:inherit;font-size:13.5px;line-height:1.5;resize:none;outline:none;padding:2px 0}'
     + '.pf-feed-row{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-top:4px}'
     + '.pf-feed-row span{font-size:11px;color:#7f8fb0;margin-inline-start:auto}'
@@ -495,6 +515,8 @@
     + 'html[data-theme="light"] .pf-fr .pf-fr-m.them .pf-fr-t{color:rgba(30,42,60,.55) !important}';
 
 
+  var ICON_IMG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 13h14l-4.2-5.6-3.1 4-2.2-2.6L5 17zm3.2-6.4a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8z"/></svg>';
+  var ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9V5.2c0-.6.7-.9 1.1-.5l7 6.4c.3.3.3.8 0 1l-7 6.4c-.4.4-1.1.1-1.1-.5V14c-5 0-8.2 1.6-10.4 4.6-.3.4-.9.2-.9-.3C2.7 12.7 6.6 9.3 14 9z"/></svg>';
   var CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7.6 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.6L15 4H9zm3 5.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6z"/></svg>';
   function covaFlag(k) { var c = (S.data && S.data.cfg) || {}; return c[k] !== false; }
   function pickImage(maxW, maxH, cb) {
@@ -676,6 +698,7 @@
     if (k === 'friend_acc') return T('قبل طلب الصداقة', 'accepted your friend request');
     if (k === 'follow') return T('بدأ يتابعك', 'started following you');
     if (k === 'post') return T('نشر بوست جديد على الحائط', 'posted on the wall');
+    if (k === 'share') return T('شارك بوستك', 'shared your post');
     return T('أهلاً بيك في عالم صقر — دي أول إشعاراتك.', 'Welcome to Sakr World — these are your first notifications.');
   }
   function notifGo(it) {
@@ -1150,25 +1173,9 @@
   function renderFeed() {
     var d = S.data || {};
     var meObj = (d.friends || []).filter(function (x) { return x.id === d.me; })[0] || {};
-    body('<div class="pf-feed-new"><textarea id="pf-feed-txt" maxlength="600" placeholder="' + esc(T('اكتب حاجة على الحائط…', 'Write something on the wall…')) + '"></textarea>'
-      + '<div class="pf-feed-row"><span>' + esc(T('بتكتب باسمك انت', 'Posting as you')) + '</span><button id="pf-feed-send">' + esc(T('انشر', 'Post')) + '</button></div></div>'
-      + '<div id="pf-feed-list"><div class="pf-fr-empty">…</div></div>');
+    body(composerHtml('pf-feed') + '<div id="pf-feed-list"><div class="pf-fr-empty">…</div></div>');
     var b = S.el.querySelector('#pf-fr-body');
-    var send = b.querySelector('#pf-feed-send');
-    var txt = b.querySelector('#pf-feed-txt');
-    send.onclick = function () {
-      var v = (txt.value || '').trim();
-      if (!v) return;
-      if (!d.me) { txt.value = v; send.textContent = T('سجّل دخول الأول', 'Sign in first'); return; }
-      send.disabled = true;
-      api('/wall', { method: 'POST', body: { id: d.me, body: v } }).then(function (r) {
-        send.disabled = false;
-        if (!r || !r.ok) { send.textContent = T('مش راضي ينشر — جرّب تاني', 'Could not post — try again'); return; }
-        txt.value = '';
-        FEED = { items: [], after: 0, done: false };
-        loadFeed(true);
-      }).catch(function () { send.disabled = false; });
-    };
+    bindComposer(b, 'pf-feed', d.me, function () { FEED = { items: [], after: 0, done: false }; loadFeed(true); });
     loadFeed(true);
     if (!renderFeed.timer) {
       renderFeed.timer = setInterval(function () {
@@ -1830,6 +1837,67 @@
   }
 
 
+  function composerHtml(idp) {
+    return '<div class="pf-feed-new" id="' + idp + '-wrap">'
+      + '<textarea id="' + idp + '-txt" maxlength="600" placeholder="' + esc(T('اكتب حاجة على الحائط…', 'Write something on the wall…')) + '"></textarea>'
+      + '<div class="pf-new-prev" id="' + idp + '-prev" style="display:none"><img alt=""><button type="button" id="' + idp + '-rm" aria-label="' + esc(T('شيل الصورة', 'Remove photo')) + '">×</button></div>'
+      + '<div class="pf-feed-row"><button type="button" class="pf-attach" id="' + idp + '-img">' + ICON_IMG + esc(T('صورة', 'Photo')) + '</button>'
+      + '<button type="button" id="' + idp + '-send">' + esc(T('انشر', 'Post')) + '</button></div></div>';
+  }
+  function bindComposer(scope, idp, wallId, after) {
+    var txt = scope.querySelector('#' + idp + '-txt');
+    var send = scope.querySelector('#' + idp + '-send');
+    var prev = scope.querySelector('#' + idp + '-prev');
+    var btn = scope.querySelector('#' + idp + '-img');
+    var rm = scope.querySelector('#' + idp + '-rm');
+    var pic = { b64: '', mime: '' };
+    if (!txt || !send || !prev) return;
+    if (btn) {
+      if (!covaFlag('postImage')) btn.style.display = 'none';
+      else btn.onclick = function () {
+        pickImage(1280, 1280, function (b64, mime) {
+          if (!b64) return;
+          pic.b64 = b64; pic.mime = mime;
+          prev.querySelector('img').src = 'data:' + mime + ';base64,' + b64;
+          prev.style.display = 'block';
+        });
+      };
+    }
+    if (rm) rm.onclick = function () { pic.b64 = ''; pic.mime = ''; prev.style.display = 'none'; prev.querySelector('img').src = ''; };
+    send.onclick = function () {
+      var v = (txt.value || '').trim();
+      if (!v && !pic.b64) return;
+      if (!wallId) { send.textContent = T('سجّل دخول الأول', 'Sign in first'); return; }
+      send.disabled = true;
+      var payload = { id: wallId, body: v };
+      if (pic.b64) { payload.image = pic.b64; payload.mime = pic.mime; }
+      api('/wall', { method: 'POST', body: payload }).then(function (r) {
+        send.disabled = false;
+        if (!r || !r.ok) { send.textContent = T('مش راضي ينشر — جرّب تاني', 'Could not post — try again'); return; }
+        txt.value = ''; pic.b64 = ''; pic.mime = '';
+        prev.style.display = 'none'; prev.querySelector('img').src = '';
+        send.textContent = T('انشر', 'Post');
+        if (after) after();
+      }).catch(function () { send.disabled = false; send.textContent = T('مشكلة في الاتصال', 'Connection problem'); });
+    };
+  }
+  function openShareSheet(pid, after) {
+    var o = overlay('<div class="pf-share-sheet"><h4>' + esc(T('مشاركة البوست', 'Share this post')) + '</h4>'
+      + '<textarea id="pf-ss-txt" maxlength="300" placeholder="' + esc(T('اكتب حاجة مع المشاركة (اختياري)', 'Say something with it (optional)')) + '"></textarea>'
+      + '<div class="pf-ss-acts"><button type="button" id="pf-ss-cancel">' + esc(T('إلغاء', 'Cancel')) + '</button>'
+      + '<button type="button" class="pri" id="pf-ss-go">' + esc(T('انشر على حوائطي', 'Share to my wall')) + '</button></div></div>');
+    o.querySelector('#pf-ss-cancel').onclick = function () { o.remove(); };
+    o.querySelector('#pf-ss-go').onclick = function () {
+      var b = o.querySelector('#pf-ss-go');
+      var t = o.querySelector('#pf-ss-txt');
+      b.disabled = true;
+      api('/wall/share', { method: 'POST', body: { id: pid, body: (t.value || '').trim() } }).then(function (r) {
+        if (r && r.ok) { o.remove(); if (after) after(); }
+        else { b.disabled = false; b.textContent = T('مش متاح دلوقتي', 'Not available now'); }
+      }).catch(function () { b.disabled = false; b.textContent = T('مشكلة في الاتصال', 'Connection problem'); });
+    };
+    return o;
+  }
   function postCard(p, canDel) {
     var del = canDel ? '<button class="pf-pg-del" data-del="' + p.id + '">' + esc(T('حذف', 'Delete')) + '</button>' : '';
     var pinBtn = (p.own && S.vip) ? '<button class="pf-pin-btn" data-pin="' + p.id + '" data-pinon="' + (p.pinned ? 1 : 0) + '">' + esc(p.pinned ? T('إلغاء التثبيت', 'Unpin') : T('تثبيت', 'Pin')) + '</button>' : '';
@@ -1838,16 +1906,33 @@
       + '<span class="pf-pg-who' + vfCls(p.vframe) + '" data-uid="' + (p.author || 0) + '">' + av(p.picture, p.name, 32) + '</span>'
       + '<b><span class="pf-pg-nm' + vcCls(p.vcolor) + '" data-uid="' + (p.author || 0) + '">' + esc(p.name || '') + '</span>' + rkSm(p.rank, p.sub) + pinTag + '</b>'
       + '<span><bdi dir="ltr">' + esc(postWhenAny(p.created_at)) + '</bdi></span>' + pinBtn + del + '</div>'
-      + '<div class="pf-pg-pb">' + esc(p.body) + '</div>'
+      + (p.body ? '<div class="pf-pg-pb">' + esc(p.body) + '</div>' : '')
+      + (p.media ? '<img class="pf-post-img" src="' + esc(p.media) + '" alt="" loading="lazy" decoding="async" data-zimg="' + esc(p.media) + '">' : '')
+      + (p.orig ? '<div class="pf-share-box"><div class="pf-share-h">' + av(p.orig.picture, p.orig.name, 22) + '<b>' + esc(p.orig.name || '') + '</b><span>· ' + esc(T('بوست مشترك', 'Shared post')) + '</span></div>'
+        + (p.orig.body ? '<div class="pf-share-b">' + esc(p.orig.body) + '</div>' : '')
+        + (p.orig.media ? '<img class="pf-share-img" src="' + esc(p.orig.media) + '" alt="" loading="lazy" decoding="async" data-zimg="' + esc(p.orig.media) + '">' : '') + '</div>' : '')
       + '<div class="pf-pg-sum" data-who="' + p.id + '">' + rxSummary(p.rx) + '</div>'
       + '<div class="pf-pg-pf"><button class="pf-like' + (p.mine ? ' on' : '') + '" data-react="' + p.id + '">'
       + rxIcon(p.mine || 'like') + '<span>' + esc(RX_TXT[p.mine || 'like']) + '</span></button>'
       + '<span class="pf-like-n" data-who="' + p.id + '">' + ((p.likes || 0) ? String(p.likes) : esc(T('أول واحد', 'Be the first'))) + '</span>'
-      + '<button class="pf-cmt-tog" data-cmt="' + p.id + '">' + ICON_CMT + '<span>' + esc(T('تعليق', 'Comment')) + (p.comments ? ' ' + p.comments : '') + '</span></button></div>'
+      + '<button class="pf-cmt-tog" data-cmt="' + p.id + '">' + ICON_CMT + '<span>' + esc(T('تعليق', 'Comment')) + (p.comments ? ' ' + p.comments : '') + '</span></button>'
+      + (covaFlag('share') ? '<button class="pf-cmt-tog" data-share="' + p.id + '">' + ICON_SHARE + '<span>' + esc(T('مشاركة', 'Share')) + '</span></button>' : '') + '</div>'
       + '<div class="pf-pg-cm" id="pf-cm-' + p.id + '"></div></div>';
   }
   function bindPosts(box, onDelete) {
     bindWho(box);
+    Array.prototype.forEach.call(box.querySelectorAll('[data-share]'), function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        openShareSheet(+b.getAttribute('data-share'), function () {
+          if (S.pgReload) S.pgReload();
+          if (S.el && S.el.querySelector('#pf-feed-list')) loadFeed(true);
+        });
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-zimg]'), function (im) {
+      im.onclick = function (e) { e.stopPropagation(); zoom(im.getAttribute('data-zimg')); };
+    });
     Array.prototype.forEach.call(box.querySelectorAll('[data-pin]'), function (b) {
       b.onclick = function () {
         var pid = +b.getAttribute('data-pin');
@@ -2182,16 +2267,9 @@
       var nw = q('#pf-pg-new');
       if (nw) {
         if (u.canPost) {
-          nw.innerHTML = '<div class="pf-pg-new"><textarea id="pf-pg-txt" maxlength="600" placeholder="' + esc(T('اكتب حاجة على الحائط…', 'Write something on the wall…')) + '"></textarea><button id="pf-pg-send">' + esc(T('انشر', 'Post')) + '</button></div>';
-          q('#pf-pg-send').onclick = function () {
-            var t = q('#pf-pg-txt'); var v = (t.value || '').trim();
-            if (!v) return;
-            var b = q('#pf-pg-send'); b.disabled = true;
-            api('/wall', { method: 'POST', body: { id: id, body: v } }).then(function (r) {
-              b.disabled = false;
-              if (r && r.ok) { t.value = ''; loadWall(true); } else b.textContent = T('مش متاح', 'Not allowed');
-            }).catch(function () { b.disabled = false; });
-          };
+          nw.innerHTML = composerHtml('pf-pgc');
+          bindComposer(nw, 'pf-pgc', id, function () { loadWall(true); });
+          S.pgReload = function () { loadWall(true); };
         } else nw.innerHTML = '';
       }
     }

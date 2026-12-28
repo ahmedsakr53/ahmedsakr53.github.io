@@ -204,7 +204,7 @@ async function isAdmin(request, env) {
 // ===== Feature flags for new sections (all OFF by default, edited from /admin/features) =====
 const FEAT_DEFAULT = {
   vip: { on: true },
-  cova: { pinOwner: true, openWall: true, cover: true, avatar: true, followers: true, inColor: '#3B4657', outColor: '#2C6BED', inviteOn: true, inviteText: 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: https://ahmedsakr53.github.io/#/community' },
+  cova: { pinOwner: true, openWall: true, cover: true, avatar: true, followers: true, postImage: true, share: true, inColor: '#3B4657', outColor: '#2C6BED', inviteOn: true, inviteText: 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: https://ahmedsakr53.github.io/#/community' },
   lab: { on: false, ar: 'مختبر الشبكة', en: 'Network Lab', dar: 'شبكة صغيرة تجربها بنفسك: ضيف أجهزة، اربطهم بخطوط، وابعت باكيت وشوفه ماشي خطوة خطوة.', den: 'Build a small network: add devices, link them, send a packet and watch it travel hop by hop.' },
   hero: {
     line: { on: false, ar: 'أكاديمية مجانية وأدوات وألعاب — كل حاجة في مكان واحد.', en: 'A free academy, plus tools and games, all in one place.' },
@@ -286,6 +286,8 @@ async function featRaw(env) {
     cover: ((r.cova || {}).cover) !== false,
     avatar: ((r.cova || {}).avatar) !== false,
     followers: ((r.cova || {}).followers) !== false,
+    postImage: ((r.cova || {}).postImage) !== false,
+    share: ((r.cova || {}).share) !== false,
     inColor: covaIn(featHex((r.cova || {}).inColor, d.cova.inColor)),
     outColor: featHex((r.cova || {}).outColor, d.cova.outColor),
     inviteOn: ((r.cova || {}).inviteOn) !== false,
@@ -311,6 +313,8 @@ async function covaCfg(env) {
     cover: c.cover !== false,
     avatar: c.avatar !== false,
     followers: c.followers !== false,
+    postImage: c.postImage !== false,
+    share: c.share !== false,
     inColor: covaIn(featHex(c.inColor, '#3B4657')),
     outColor: featHex(c.outColor, '#2C6BED'),
     inviteOn: c.inviteOn !== false,
@@ -649,6 +653,8 @@ function adminFeaturesHtml(f) {
     + chk('رفع صورة غلاف للبروفايل', 'cova.cover', f.cova.cover)
     + chk('تغيير صورة البروفايل (رفع من الجهاز)', 'cova.avatar', f.cova.avatar)
     + chk('إظهار المتابعين والمتابَعين وأرقامهم', 'cova.followers', f.cova.followers)
+    + chk('بوست بصورة (رفع صورة مع البوست)', 'cova.postImage', f.cova.postImage)
+    + chk('مشاركة/إعادة نشر بوست على حائطك', 'cova.share', f.cova.share)
     + chk('زرار «ادعُ أصدقاءك» في تاب الأصدقاء', 'cova.inviteOn', f.cova.inviteOn)
     + row('نص الدعوة (اكتب {link} مكان اللينك)', 'cova.inviteText', f.cova.inviteText) + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
@@ -669,7 +675,7 @@ function adminFeaturesHtml(f) {
     + 'subnet:{on:!!d.get("subnet.on"),ar:g("subnet.ar"),en:g("subnet.en"),dar:g("subnet.dar"),den:g("subnet.den")},'
     + 'mindmap:{on:!!d.get("mindmap.on"),ar:g("mindmap.ar"),en:g("mindmap.en"),dar:g("mindmap.dar"),den:g("mindmap.den")},'
     + 'challenge:{on:!!d.get("challenge.on"),ar:g("challenge.ar"),en:g("challenge.en"),dar:g("challenge.dar"),den:g("challenge.den")},'
-    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall"),cover:!!d.get("cova.cover"),avatar:!!d.get("cova.avatar"),followers:!!d.get("cova.followers"),inColor:g("cova.inColor"),outColor:g("cova.outColor"),inviteOn:!!d.get("cova.inviteOn"),inviteText:g("cova.inviteText")},'
+    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall"),cover:!!d.get("cova.cover"),avatar:!!d.get("cova.avatar"),followers:!!d.get("cova.followers"),postImage:!!d.get("cova.postImage"),share:!!d.get("cova.share"),inColor:g("cova.inColor"),outColor:g("cova.outColor"),inviteOn:!!d.get("cova.inviteOn"),inviteText:g("cova.inviteText")},'
     + 'newstrip:{on:!!d.get("newstrip.on"),items:[0,1,2].map(function(i){return {on:!!d.get("newstrip.i"+i+".on"),ar:g("newstrip.i"+i+".ar"),en:g("newstrip.i"+i+".en"),href:g("newstrip.i"+i+".href")}})}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
@@ -1594,6 +1600,8 @@ async function handleAdminApi(request, env, ctx, url) {
       pinOwner: typeof (b.cova || {}).pinOwner === 'boolean' ? b.cova.pinOwner : cur.cova.pinOwner,
       openWall: typeof (b.cova || {}).openWall === 'boolean' ? b.cova.openWall : cur.cova.openWall,
       cover: typeof (b.cova || {}).cover === 'boolean' ? b.cova.cover : cur.cova.cover,
+      postImage: typeof (b.cova || {}).postImage === 'boolean' ? b.cova.postImage : cur.cova.postImage,
+      share: typeof (b.cova || {}).share === 'boolean' ? b.cova.share : cur.cova.share,
       avatar: typeof (b.cova || {}).avatar === 'boolean' ? b.cova.avatar : cur.cova.avatar,
       followers: typeof (b.cova || {}).followers === 'boolean' ? b.cova.followers : cur.cova.followers,
       inColor: featHex((b.cova || {}).inColor, cur.cova.inColor),
@@ -3307,6 +3315,9 @@ async function wallEnsure(env) {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS wall_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, wall INTEGER NOT NULL, author INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL)").run();
   } catch (e) {}
   try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS wall_idx ON wall_posts (wall, id)').run(); } catch (e) {}
+  for (const q of ["ALTER TABLE wall_posts ADD COLUMN media TEXT DEFAULT ''", "ALTER TABLE wall_posts ADD COLUMN shared INTEGER DEFAULT 0"]) {
+    try { await env.DB.prepare(q).run(); } catch (e) {}
+  }
   try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_likes (post INTEGER NOT NULL, user INTEGER NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (post, user))').run(); } catch (e) {}
   try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS wlike_idx ON wall_likes (post)').run(); } catch (e) {}
   try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_rx (post INTEGER NOT NULL, user INTEGER NOT NULL, kind TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (post, user))').run(); } catch (e) {}
@@ -3598,6 +3609,31 @@ async function socCounts(env, uid) {
 }
 function socCanPost(rel) { return rel === 'friend' || rel === 'in' || rel === 'out' || rel === 'follow'; }
 
+async function mediaStore(env, uid, kind, mime, data, origin) {
+  try {
+    const ins = await env.DB.prepare('INSERT INTO media (uid, kind, mime, bytes, b64, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
+      .bind(uid, kind, mime, data.length, data, new Date().toISOString()).run();
+    const mid = (ins && ins.meta && ins.meta.last_row_id) || 0;
+    return mid ? String(origin || '').replace(/\/$/, '') + '/media/' + mid : '';
+  } catch (e) { return ''; }
+}
+// v364: البوستات المشتركة — بنجيب البوست الأصلي كامل (صاحبه ونصه وصورته)
+async function wallSharedMap(env, items) {
+  const ids = [];
+  for (const it of items) { const s = Math.round(+it.shared || 0); if (s > 0 && ids.indexOf(s) < 0) ids.push(s); }
+  if (!ids.length) return;
+  let rows = [];
+  try {
+    const ph = ids.map((_, i) => '?' + (i + 1)).join(',');
+    const sql = 'SELECT p.id, p.body, p.media, p.created_at, p.author, u.name, u.picture, u.owner, u.rank FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.id IN (' + ph + ')';
+    const r = await env.DB.prepare(sql).bind.apply(env.DB.prepare(sql), ids).all();
+    rows = (r && r.results) || [];
+  } catch (e) { rows = []; }
+  const by = {};
+  for (const x of rows) by[x.id] = { id: x.id, body: x.body || '', media: x.media || '', created_at: x.created_at, author: x.author, name: x.name || '', picture: x.picture || '', owner: !!x.owner };
+  for (const it of items) { const s = Math.round(+it.shared || 0); if (s > 0) it.orig = by[s] || null; }
+}
+
 async function handleFriends(request, env, origin, url) {
   if (!env.DB) return socOut({ ok: false, err: 'db' }, origin, 503);
   await vipTick(env);
@@ -3783,14 +3819,14 @@ async function handleFriends(request, env, origin, url) {
     const before = Math.round(+url.searchParams.get('before') || 0);
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
     const nowIso = new Date().toISOString();
-    const cols = 'SELECT p.id, p.body, p.created_at, p.author, p.pinned_until, u.name, u.picture, u.owner, u.rank, u.sub_until, u.vip_color, u.vip_frame FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1';
+    const cols = 'SELECT p.id, p.body, p.media, p.shared, p.created_at, p.author, p.pinned_until, u.name, u.picture, u.owner, u.rank, u.sub_until, u.vip_color, u.vip_frame FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1';
     const st = before ? env.DB.prepare(cols + ' AND p.id < ?2 ORDER BY p.id DESC LIMIT 11').bind(id, before) : env.DB.prepare(cols + ' ORDER BY p.id DESC LIMIT 11').bind(id);
     const r = await st.all();
     const rows = (r && r.results) || [];
     const mk = (x) => {
       const rk = socRankOf(x.rank, x.owner);
       return Object.assign({
-        id: x.id, body: x.body, created_at: x.created_at, author: x.author,
+        id: x.id, body: x.body, media: x.media || '', shared: Math.round(+x.shared || 0), created_at: x.created_at, author: x.author,
         name: x.name || '', picture: x.picture || '', owner: !!x.owner, own: x.author === uid, mine: x.author === uid, rank: rk, sub: socSub(x), tier: tierOf(x), tierUntil: tierUntilOf(x),
         pinned: !!(x.pinned_until && x.pinned_until > nowIso), pinUntil: x.pinned_until || '',
         likes: 0, liked: false, canDel: x.author === uid || x.wall === uid,
@@ -3817,6 +3853,7 @@ async function handleFriends(request, env, origin, url) {
         it.liked = !!m.mine;
       }
     }
+    await wallSharedMap(env, items);
     return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0, me: uid }, origin);
   }
 
@@ -3825,11 +3862,22 @@ async function handleFriends(request, env, origin, url) {
     await wallEnsure(env);
     let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
     const to = Math.round(+b.id);
-    const body = String(b.body || '').trim().slice(0, 600);
-    if (!to || !body) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const body = String(b.body || '').replace(/\u0000/g, '').trim().slice(0, 600);
+    const imgB = String((b && b.image) || '');
+    let mediaUrl = '';
+    if (imgB) {
+      const cfgI = await covaCfg(env);
+      if (!cfgI.postImage) return socOut({ ok: false, err: 'off' }, origin, 403);
+      const mimeI = String((b && b.mime) || '').toLowerCase();
+      if (!/^image\/(jpeg|png|webp)$/.test(mimeI)) return socOut({ ok: false, err: 'mime' }, origin, 400);
+      if (!/^[A-Za-z0-9+/=]+$/.test(imgB) || imgB.length < 200) return socOut({ ok: false, err: 'bad' }, origin, 400);
+      if (imgB.length > 420000) return socOut({ ok: false, err: 'big' }, origin, 413);
+    }
+    if (!to || (!body && !imgB)) return socOut({ ok: false, err: 'bad' }, origin, 400);
     if (to !== uid) return socOut({ ok: false, err: 'ownwall' }, origin, 403);
+    if (imgB) mediaUrl = await mediaStore(env, uid, 'post', String(b.mime).toLowerCase(), imgB, origin);
     const when = new Date().toISOString();
-    const ins = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, created_at) VALUES (?1, ?2, ?3, ?4)').bind(to, uid, body, when).run();
+    const ins = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, media, created_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(to, uid, body, mediaUrl, when).run();
     const npid = (ins && ins.meta && ins.meta.last_row_id) || 0;
     await actLog(env, uid, 'post', 'wall ' + to + ' #' + npid + ': ' + body.slice(0, 80), request.headers.get('user-agent') || '');
     // v343: البوست الجديد يوصل إشعار لأصحابك
@@ -3935,14 +3983,14 @@ async function handleFriends(request, env, origin, url) {
     const binds = [];
     if (before) { conds.push('p.id < ?' + (binds.length + 1)); binds.push(before); }
     if (pinId) { conds.push('p.id != ?' + (binds.length + 1)); binds.push(pinId); }
-    const sql = 'SELECT p.id, p.body, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p LEFT JOIN users u ON u.id = p.author'
+    const sql = 'SELECT p.id, p.body, p.media, p.shared, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p LEFT JOIN users u ON u.id = p.author'
       + (conds.length ? ' WHERE ' + conds.join(' AND ') : '') + ' ORDER BY p.id DESC LIMIT 11';
     let st = env.DB.prepare(sql);
     if (binds.length) st = st.bind.apply(st, binds);
     const r = await st.all();
     const rows = (r && r.results) || [];
     const mk = (x) => ({
-      id: x.id, body: x.body, created_at: x.created_at, author: x.author, wall: x.wall,
+      id: x.id, body: x.body, media: x.media || '', shared: Math.round(+x.shared || 0), created_at: x.created_at, author: x.author, wall: x.wall,
       name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner), sub: socSub(x),
       rx: {}, likes: 0, liked: false, comments: 0, canDel: x.author === uid || x.wall === uid,
     });
@@ -3962,6 +4010,7 @@ async function handleFriends(request, env, origin, url) {
         it.likes = total; it.liked = !!m.mine;
       }
     }
+    await wallSharedMap(env, items);
     return socOut({ ok: true, items, next: rows.length > 10 && items.length ? items[items.length - 1].id : 0, me: uid, pinMissing: pinMissing ? 'no_welcome_post' : '' }, origin);
   }
 
@@ -4085,6 +4134,25 @@ async function handleFriends(request, env, origin, url) {
     const rx = {};
     for (const row of (g && g.results) || []) rx[row.kind] = row.n;
     return socOut({ ok: true, mine, rx }, origin);
+  }
+
+  // ---- v364: مشاركة/إعادة نشر بوست على حائطك
+  if (url.pathname === '/wall/share' && request.method === 'POST') {
+    await wallEnsure(env);
+    const cfgS = await covaCfg(env);
+    if (!cfgS.share) return socOut({ ok: false, err: 'off' }, origin, 403);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const pid = Math.round(+b.id || 0);
+    const note = String(b.body || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const orig = await env.DB.prepare('SELECT id, author, shared FROM wall_posts WHERE id = ?1').bind(pid).first();
+    if (!orig) return socOut({ ok: false, err: 'nopost' }, origin, 404);
+    const when = new Date().toISOString();
+    const ins = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, shared, created_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid, uid, note, pid, when).run();
+    const npid = (ins && ins.meta && ins.meta.last_row_id) || 0;
+    if (orig.author !== uid) { try { await notify(env, orig.author, uid, 'share', pid, 0); } catch (e) {} }
+    await actLog(env, uid, 'share', 'post #' + pid + ' -> #' + npid, request.headers.get('user-agent') || '');
+    return socOut({ ok: true, id: npid }, origin);
   }
 
   // ---- the page owner deletes a post from their own wall
