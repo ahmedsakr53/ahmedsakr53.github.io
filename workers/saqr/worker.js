@@ -3875,7 +3875,7 @@ async function handleFriends(request, env, origin, url) {
     }
     if (!to || (!body && !imgB)) return socOut({ ok: false, err: 'bad' }, origin, 400);
     if (to !== uid) return socOut({ ok: false, err: 'ownwall' }, origin, 403);
-    if (imgB) mediaUrl = await mediaStore(env, uid, 'post', String(b.mime).toLowerCase(), imgB, origin);
+    if (imgB) mediaUrl = await mediaStore(env, uid, 'post', String(b.mime).toLowerCase(), imgB, new URL(request.url).origin);
     const when = new Date().toISOString();
     const ins = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, media, created_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(to, uid, body, mediaUrl, when).run();
     const npid = (ins && ins.meta && ins.meta.last_row_id) || 0;
