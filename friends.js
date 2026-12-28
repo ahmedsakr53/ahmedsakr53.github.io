@@ -278,7 +278,15 @@
     + '.pf-pg{width:100%;max-width:560px;height:100%;background:#0f1728;color:#e8eefc;display:flex;flex-direction:column;overflow:hidden;font-family:inherit}'
     + '@media(min-width:900px){.pf-pg{max-width:1040px;height:92vh;max-height:900px;border-radius:22px;border:1px solid rgba(139,92,246,.18)}}'
     + '.pf-pg-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}'
-    + '.pf-pg-cover{position:relative;height:132px;background:radial-gradient(120% 120% at 80% 0%,#8B5CF6,#4B2DE0 45%,#1B1440)}'
+    + '.pf-pg-cover{position:relative;height:132px;background:radial-gradient(120% 120% at 80% 0%,#8B5CF6,#4B2DE0 45%,#1B1440);overflow:hidden}'
+    + '.pf-pg-coverimg{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}'
+    + '.pf-pg-cam{position:absolute;bottom:9px;inset-inline-start:10px;z-index:2;display:none;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.34);background:rgba(9,12,26,.62);color:#fff;font-size:11.5px;font-weight:800;padding:7px 12px;border-radius:999px;cursor:pointer;font-family:inherit;backdrop-filter:blur(4px)}'
+    + '.pf-pg-cam svg{width:14px;height:14px;fill:#fff}'
+    + '.pf-pg-avwrap{position:relative;width:96px;margin:-46px auto 8px}'
+    + '.pf-pg-avwrap .pf-pg-av{margin:0}'
+    + '.pf-pg-avcam{position:absolute;bottom:0;inset-inline-end:0;width:30px;height:30px;border-radius:50%;border:2px solid #0f1728;background:#8B5CF6;color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}'
+    + '.pf-pg-avcam svg{width:15px;height:15px;fill:#fff}'
+    + '.pf-pg-cnt>div[data-cnt]{cursor:pointer}'
     + '@media(min-width:900px){.pf-pg-cover{height:200px}}'
     + '.pf-pg-x{position:absolute;top:10px;inset-inline-end:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,12,26,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer}'
     + '.pf-pg-head{position:relative;padding:0 16px 4px;text-align:center}'
@@ -484,6 +492,89 @@
     + 'html[data-theme="light"] .pf-fr .pf-fr-m.them .pf-fr-t{color:rgba(30,42,60,.55) !important}';
 
 
+  var CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 7.6 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2.6L15 4H9zm3 5.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6z"/></svg>';
+  function covaFlag(k) { var c = (S.data && S.data.cfg) || {}; return c[k] !== false; }
+  function pickImage(maxW, maxH, cb) {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.onchange = function () {
+      var file = inp.files && inp.files[0];
+      if (inp.parentNode) inp.parentNode.removeChild(inp);
+      if (!file) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var sc = Math.min(1, maxW / im.width, maxH / im.height);
+            var w = Math.max(1, Math.round(im.width * sc)), h = Math.max(1, Math.round(im.height * sc));
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            var cx = cv.getContext('2d');
+            cx.fillStyle = '#0f1728';
+            cx.fillRect(0, 0, w, h);
+            cx.drawImage(im, 0, 0, w, h);
+            var du = cv.toDataURL('image/jpeg', 0.72);
+            cb((du.split(',')[1] || ''), 'image/jpeg');
+          } catch (e) { cb('', ''); }
+        };
+        im.onerror = function () { cb('', ''); };
+        im.src = rd.result;
+      };
+      rd.onerror = function () { cb('', ''); };
+      rd.readAsDataURL(file);
+    };
+    inp.click();
+  }
+  function uploadPic(kind, cb) {
+    pickImage(kind === 'cover' ? 1200 : 480, kind === 'cover' ? 600 : 480, function (b64, mime) {
+      if (!b64) { cb(null); return; }
+      api('/profile/' + kind, { method: 'POST', body: { image: b64, mime: mime } }).then(function (r) {
+        cb(r && r.ok ? r : null);
+      }).catch(function () { cb(null); });
+    });
+  }
+  function peopleList(title, path) {
+    var o = overlay('<div class="pf-likers"><b>' + esc(title) + '</b><div id="pf-ppl"><div class="pf-pg-empty">' + esc(T('بيحمّل…', 'Loading…')) + '</div></div></div>');
+    var box = o.querySelector('#pf-ppl');
+    var after = 0, done = false, painted = false;
+    function draw(list, append) {
+      var html = list.map(function (u) {
+        return '<div class="pf-pg-frrow" data-pick="' + u.id + '">' + av(u.picture, u.name, 38) + '<b>' + esc(u.name) + (u.owner ? ' ' + CROWN : '') + '</b></div>';
+      }).join('');
+      if (!list.length && !append) html = '<div class="pf-pg-empty">' + esc(T('مفيش حد لسه.', 'Nobody yet.')) + '</div>';
+      if (append) box.insertAdjacentHTML('beforeend', html); else box.innerHTML = html;
+      painted = true;
+      Array.prototype.forEach.call(box.querySelectorAll('[data-pick]'), function (row) {
+        row.onclick = function () { var nid = +row.getAttribute('data-pick'); o.remove(); openProfile(nid); };
+      });
+      if (!done && list.length) {
+        var more = document.createElement('button');
+        more.className = 'pf-pg-more';
+        more.textContent = T('شوف أكتر', 'More');
+        more.onclick = function () { more.remove(); load(); };
+        box.appendChild(more);
+      }
+    }
+    function load() {
+      api(path + (after ? '&after=' + after : '')).then(function (r) {
+        if (!r || !r.ok) {
+          if (!painted) box.innerHTML = '<div class="pf-pg-empty">' + esc(T('مش متاح دلوقتي.', 'Not available right now.')) + '</div>';
+          return;
+        }
+        var items = r.items || [];
+        if (!r.next) done = true; else after = r.next;
+        draw(items, painted);
+      }).catch(function () {
+        if (!painted) box.innerHTML = '<div class="pf-pg-empty">' + esc(T('مشكلة في الاتصال.', 'Connection problem.')) + '</div>';
+      });
+    }
+    load();
+    return o;
+  }
   function style() {
     try { rxDefs(); } catch (e) {}
     if (document.getElementById('pf-fr-css')) return;
@@ -1832,8 +1923,8 @@
       || (S.people && S.people[id]) || { id: id, name: '', picture: '' };
     style();
     var o = overlay('<div class="pf-pg"><div class="pf-pg-scroll">'
-      + '<div class="pf-pg-cover"><button class="pf-pg-x" id="pf-pg-x" aria-label="' + esc(T('إغلاق', 'Close')) + '">×</button></div>'
-      + '<div class="pf-pg-head"><div class="pf-pg-av" id="pf-pg-av"></div>'
+      + '<div class="pf-pg-cover" id="pf-pg-cover"><button class="pf-pg-x" id="pf-pg-x" aria-label="' + esc(T('إغلاق', 'Close')) + '">×</button><button class="pf-pg-cam" id="pf-pg-cam"></button></div>'
+      + '<div class="pf-pg-head"><div class="pf-pg-avwrap"><div class="pf-pg-av" id="pf-pg-av"></div><button class="pf-pg-avcam" id="pf-pg-avcam" aria-label="' + esc(T('تغيير الصورة', 'Change photo')) + '">' + CAM + '</button></div>'
       + '<div class="pf-pg-nm" id="pf-pg-nm">' + esc(f.name || '…') + '</div>'
       + '<div class="pf-pg-sub" id="pf-pg-sub"></div>'
       + '<div id="pf-pg-rank"></div>'
@@ -1923,11 +2014,54 @@
       avb.className = 'pf-pg-av' + vfCls(u.vframe);
       avb.innerHTML = u.picture ? '<img src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + esc(initial(u.name) || '?') + '</span>';
       avb.onclick = function () { if (u.picture) zoom(u.picture); };
+      var selfIdC = (S.data && S.data.me) || S.me || me || 0;
+      var mineSelf = !!selfIdC && String(selfIdC) === String(id);
+      var covBox = q('#pf-pg-cover');
+      if (covBox) {
+        var oldC = covBox.querySelector('.pf-pg-coverimg');
+        if (oldC) oldC.parentNode.removeChild(oldC);
+        if (u.cover) {
+          var dvC = document.createElement('div');
+          dvC.className = 'pf-pg-coverimg';
+          dvC.style.backgroundImage = 'url("' + String(u.cover).replace(/["'()\\]/g, '') + '")';
+          covBox.insertBefore(dvC, covBox.firstChild);
+        }
+        var camBtn = q('#pf-pg-cam');
+        if (camBtn) {
+          if (mineSelf && covaFlag('cover')) {
+            camBtn.style.display = 'inline-flex';
+            camBtn.innerHTML = CAM + '<span>' + esc(u.cover ? T('تغيير الغلاف', 'Change cover') : T('إضافة غلاف', 'Add cover')) + '</span>';
+            camBtn.onclick = function () {
+              if (camBtn.disabled) return;
+              camBtn.disabled = true;
+              uploadPic('cover', function (r) { camBtn.disabled = false; if (r) { cur.cover = r.cover || ''; paint(cur); } });
+            };
+          } else camBtn.style.display = 'none';
+        }
+      }
+      var avCam = q('#pf-pg-avcam');
+      if (avCam) {
+        if (mineSelf && covaFlag('avatar')) {
+          avCam.style.display = 'flex';
+          avCam.onclick = function () {
+            uploadPic('avatar', function (r) { if (r && r.picture) { cur.picture = r.picture; paint(cur); } });
+          };
+        } else avCam.style.display = 'none';
+      }
       var nf = fmtN;
-      q('#pf-pg-cnt').innerHTML = '<div><b>' + esc(nf(u.friends)) + '</b><span>' + esc(T('أصدقاء', 'Friends')) + '</span></div>'
-        + '<div><b>' + esc(nf(u.followers)) + '</b><span>' + esc(T('متابعين', 'Followers')) + '</span></div>'
-        + '<div><b>' + esc(nf(u.following)) + '</b><span>' + esc(T('يتابع', 'Following')) + '</span></div>'
+      var showFol = covaFlag('followers');
+      q('#pf-pg-cnt').innerHTML = '<div data-cnt="friends"><b>' + esc(nf(u.friends)) + '</b><span>' + esc(T('أصدقاء', 'Friends')) + '</span></div>'
+        + (showFol ? '<div data-cnt="followers"><b>' + esc(nf(u.followers)) + '</b><span>' + esc(T('متابعين', 'Followers')) + '</span></div>'
+          + '<div data-cnt="following"><b>' + esc(nf(u.following)) + '</b><span>' + esc(T('يتابع', 'Following')) + '</span></div>' : '')
         + '<div><b>' + esc(nf(u.points)) + '</b><span>' + esc(T('نقطة', 'Points')) + '</span></div>';
+      Array.prototype.forEach.call(q('#pf-pg-cnt').querySelectorAll('[data-cnt]'), function (el) {
+        el.onclick = function () {
+          var k = el.getAttribute('data-cnt');
+          if (k === 'friends') peopleList(T('الأصدقاء', 'Friends'), '/profile/friends?id=' + id);
+          else if (k === 'followers') peopleList(T('المتابعين', 'Followers'), '/profile/followers?id=' + id);
+          else if (k === 'following') peopleList(T('بيتابع', 'Following'), '/profile/following?id=' + id);
+        };
+      });
       var bits = [];
       if (u.education) bits.push('<span class="pf-prof-i">' + esc(u.education) + '</span>');
       if (u.age) bits.push('<span class="pf-prof-i">' + esc(String(u.age)) + ' ' + esc(T('سنة', 'yrs')) + '</span>');
@@ -1975,6 +2109,7 @@
       var selfId = (S.data && S.data.me) || S.me || me || 0;
       var mine = !!selfId && String(selfId) === String(id);
       if (mine) acts.innerHTML = '<button class="pri" id="pf-pg-edit">' + esc(T('تعديل بياناتي', 'Edit my info')) + '</button>'
+        + (u.cover && covaFlag('cover') ? '<button id="pf-pg-rmcover">' + esc(T('شيل الغلاف', 'Remove cover')) + '</button>' : '')
         + (instState().installed ? '' : '<button id="pf-pg-inst">' + esc(T('ثبّت عالم صقر', 'Install Sakr World')) + '</button>')
         + (u.owner ? '<div class="pf-own-tools"><button data-own="seed">' + esc(T('زرع تفاعلات الديمو', 'Seed demo engagement')) + '</button>'
           + '<button data-own="audit">' + esc(T('مراجعة الحوائط', 'Audit walls')) + '</button>'
@@ -1985,6 +2120,14 @@
       else if (rel === 'in') acts.innerHTML = '<button class="pf-yes" id="pf-pg-accept">' + ICON_YES + esc(T('قبول', 'Accept')) + '</button>'
         + '<button id="pf-pg-decline">' + ICON_NO + esc(T('رفض', 'Decline')) + '</button>';
       else acts.innerHTML = '<button class="pri" id="pf-pg-add">' + esc(T('طلب صداقة', 'Add friend')) + '</button>';
+      var rmc = q('#pf-pg-rmcover');
+      if (rmc) rmc.onclick = function () {
+        if (rmc.disabled) return;
+        rmc.disabled = true;
+        api('/profile/cover', { method: 'POST', body: { remove: true } }).then(function (r) {
+          if (r && r.ok) { cur.cover = ''; paint(cur); } else rmc.disabled = false;
+        }).catch(function () { rmc.disabled = false; });
+      };
       var pgi = q('#pf-pg-inst');
       if (pgi) pgi.onclick = function () { try { if (window.pfInstall) window.pfInstall(); } catch (e) {} };
       var m = q('#pf-pg-msg');

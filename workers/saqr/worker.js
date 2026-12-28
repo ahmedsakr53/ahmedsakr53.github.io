@@ -204,7 +204,7 @@ async function isAdmin(request, env) {
 // ===== Feature flags for new sections (all OFF by default, edited from /admin/features) =====
 const FEAT_DEFAULT = {
   vip: { on: true },
-  cova: { pinOwner: true, openWall: true, inColor: '#3B4657', outColor: '#2C6BED', inviteOn: true, inviteText: 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: https://ahmedsakr53.github.io/#/community' },
+  cova: { pinOwner: true, openWall: true, cover: true, avatar: true, followers: true, inColor: '#3B4657', outColor: '#2C6BED', inviteOn: true, inviteText: 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: https://ahmedsakr53.github.io/#/community' },
   lab: { on: false, ar: 'مختبر الشبكة', en: 'Network Lab', dar: 'شبكة صغيرة تجربها بنفسك: ضيف أجهزة، اربطهم بخطوط، وابعت باكيت وشوفه ماشي خطوة خطوة.', den: 'Build a small network: add devices, link them, send a packet and watch it travel hop by hop.' },
   hero: {
     line: { on: false, ar: 'أكاديمية مجانية وأدوات وألعاب — كل حاجة في مكان واحد.', en: 'A free academy, plus tools and games, all in one place.' },
@@ -283,6 +283,9 @@ async function featRaw(env) {
   out.cova = {
     pinOwner: ((r.cova || {}).pinOwner) !== false,
     openWall: ((r.cova || {}).openWall) !== false,
+    cover: ((r.cova || {}).cover) !== false,
+    avatar: ((r.cova || {}).avatar) !== false,
+    followers: ((r.cova || {}).followers) !== false,
     inColor: covaIn(featHex((r.cova || {}).inColor, d.cova.inColor)),
     outColor: featHex((r.cova || {}).outColor, d.cova.outColor),
     inviteOn: ((r.cova || {}).inviteOn) !== false,
@@ -305,6 +308,9 @@ async function covaCfg(env) {
   const v = {
     pinOwner: c.pinOwner !== false,
     openWall: c.openWall !== false,
+    cover: c.cover !== false,
+    avatar: c.avatar !== false,
+    followers: c.followers !== false,
     inColor: covaIn(featHex(c.inColor, '#3B4657')),
     outColor: featHex(c.outColor, '#2C6BED'),
     inviteOn: c.inviteOn !== false,
@@ -640,6 +646,9 @@ function adminFeaturesHtml(f) {
     + chk('كوفا تفتح على الحائط أول ما حد يدخل', 'cova.openWall', f.cova.openWall)
     + col('لون فقاعة الرسايل الجاية (الوارد)', 'cova.inColor', f.cova.inColor)
     + col('لون فقاعة الرسايل اللي باعتها', 'cova.outColor', f.cova.outColor)
+    + chk('رفع صورة غلاف للبروفايل', 'cova.cover', f.cova.cover)
+    + chk('تغيير صورة البروفايل (رفع من الجهاز)', 'cova.avatar', f.cova.avatar)
+    + chk('إظهار المتابعين والمتابَعين وأرقامهم', 'cova.followers', f.cova.followers)
     + chk('زرار «ادعُ أصدقاءك» في تاب الأصدقاء', 'cova.inviteOn', f.cova.inviteOn)
     + row('نص الدعوة (اكتب {link} مكان اللينك)', 'cova.inviteText', f.cova.inviteText) + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
@@ -660,7 +669,7 @@ function adminFeaturesHtml(f) {
     + 'subnet:{on:!!d.get("subnet.on"),ar:g("subnet.ar"),en:g("subnet.en"),dar:g("subnet.dar"),den:g("subnet.den")},'
     + 'mindmap:{on:!!d.get("mindmap.on"),ar:g("mindmap.ar"),en:g("mindmap.en"),dar:g("mindmap.dar"),den:g("mindmap.den")},'
     + 'challenge:{on:!!d.get("challenge.on"),ar:g("challenge.ar"),en:g("challenge.en"),dar:g("challenge.dar"),den:g("challenge.den")},'
-    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall"),inColor:g("cova.inColor"),outColor:g("cova.outColor"),inviteOn:!!d.get("cova.inviteOn"),inviteText:g("cova.inviteText")},'
+    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall"),cover:!!d.get("cova.cover"),avatar:!!d.get("cova.avatar"),followers:!!d.get("cova.followers"),inColor:g("cova.inColor"),outColor:g("cova.outColor"),inviteOn:!!d.get("cova.inviteOn"),inviteText:g("cova.inviteText")},'
     + 'newstrip:{on:!!d.get("newstrip.on"),items:[0,1,2].map(function(i){return {on:!!d.get("newstrip.i"+i+".on"),ar:g("newstrip.i"+i+".ar"),en:g("newstrip.i"+i+".en"),href:g("newstrip.i"+i+".href")}})}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
@@ -1584,6 +1593,9 @@ async function handleAdminApi(request, env, ctx, url) {
     const cova = {
       pinOwner: typeof (b.cova || {}).pinOwner === 'boolean' ? b.cova.pinOwner : cur.cova.pinOwner,
       openWall: typeof (b.cova || {}).openWall === 'boolean' ? b.cova.openWall : cur.cova.openWall,
+      cover: typeof (b.cova || {}).cover === 'boolean' ? b.cova.cover : cur.cova.cover,
+      avatar: typeof (b.cova || {}).avatar === 'boolean' ? b.cova.avatar : cur.cova.avatar,
+      followers: typeof (b.cova || {}).followers === 'boolean' ? b.cova.followers : cur.cova.followers,
       inColor: featHex((b.cova || {}).inColor, cur.cova.inColor),
       outColor: featHex((b.cova || {}).outColor, cur.cova.outColor),
       inviteOn: typeof (b.cova || {}).inviteOn === 'boolean' ? b.cova.inviteOn : cur.cova.inviteOn,
@@ -3328,9 +3340,11 @@ async function wallCommentCounts(env, ids) {
   return out;
 }
 async function socEnsureRank(env) {
-  for (const q of ["ALTER TABLE users ADD COLUMN rank TEXT DEFAULT 'normal'", "ALTER TABLE users ADD COLUMN gender TEXT DEFAULT ''", "ALTER TABLE users ADD COLUMN sub_until TEXT DEFAULT ''"]) {
+  for (const q of ["ALTER TABLE users ADD COLUMN rank TEXT DEFAULT 'normal'", "ALTER TABLE users ADD COLUMN gender TEXT DEFAULT ''", "ALTER TABLE users ADD COLUMN sub_until TEXT DEFAULT ''", "ALTER TABLE users ADD COLUMN cover TEXT DEFAULT ''"]) {
     try { await env.DB.prepare(q).run(); } catch (e) {}
   }
+  // v363: صور البروفايل والبوستات (بايتات صغيرة في D1، بتتقدم بكاش طويل)
+  try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS media (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, kind TEXT NOT NULL, mime TEXT NOT NULL, bytes INTEGER NOT NULL, b64 TEXT NOT NULL, created_at TEXT NOT NULL)').run(); } catch (e) {}
   try { await env.DB.prepare("UPDATE users SET rank = 'owner' WHERE owner = 1 AND (rank IS NULL OR rank = '' OR rank = 'normal')").run(); } catch (e) {}
   // هدية ترتيب لمرة واحدة: حساب ظاهر VIP وحساب تاني VVIP عشان التنوع يبان (ما بتتكررش لو الرتبة اتغيرت بعدها)
   try {
@@ -3636,7 +3650,7 @@ async function handleFriends(request, env, origin, url) {
   if (url.pathname === '/profile' && request.method === 'GET') {
     const id = Math.round(+url.searchParams.get('id'));
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const u = await env.DB.prepare('SELECT id, name, picture, points, streak, owner, created_at, rank, gender, demo, sub_until, vip_color, vip_frame FROM users WHERE id = ?1').bind(id).first();
+    const u = await env.DB.prepare('SELECT id, name, picture, cover, points, streak, owner, created_at, rank, gender, demo, sub_until, vip_color, vip_frame FROM users WHERE id = ?1').bind(id).first();
     if (!u) return socOut({ ok: false, err: 'none' }, origin, 404);
     const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(id).first();
     let rel = '';
@@ -3649,7 +3663,7 @@ async function handleFriends(request, env, origin, url) {
     const relOut = rel === 'out' ? 'follow' : rel; // طلب مرسل ومعلق = متابعة
     const rkP = socRankOf(u.rank, u.owner);
     return socOut({ ok: true, user: Object.assign({
-      id: u.id, name: u.name, picture: (ex && ex.picture) || u.picture || '', owner: !!u.owner,
+      id: u.id, name: u.name, picture: (ex && ex.picture) || u.picture || '', cover: u.cover || '', owner: !!u.owner,
       bio: (ex && ex.bio) || '', education: (ex && ex.education) || '', city: (ex && ex.city) || '', age: (ex && ex.age) || 0,
       points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
       followers: cnt.followers, following: cnt.following,
@@ -3657,6 +3671,56 @@ async function handleFriends(request, env, origin, url) {
       rank: rkP, tier: tierOf(u), tierUntil: tierUntilOf(u), gender: u.gender || '',
       fresh: socFresh(u.created_at, u.demo, u.owner),
     }, vipStyleOf(rkP, u.vip_color, u.vip_frame)) }, origin);
+  }
+
+  // ---- v363: غلاف البروفايل وصورة البروفايل (رفع من الجهاز، صور خفيفة)
+  if ((url.pathname === '/profile/cover' || url.pathname === '/profile/avatar') && request.method === 'POST') {
+    const kind = url.pathname === '/profile/cover' ? 'cover' : 'avatar';
+    const ccfg = await covaCfg(env);
+    if (kind === 'cover' && !ccfg.cover) return socOut({ ok: false, err: 'off' }, origin, 403);
+    if (kind === 'avatar' && !ccfg.avatar) return socOut({ ok: false, err: 'off' }, origin, 403);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    if (kind === 'cover' && b && b.remove === true) {
+      await env.DB.prepare('DELETE FROM media WHERE uid = ?1 AND kind = ?2').bind(uid, 'cover').run();
+      await env.DB.prepare("UPDATE users SET cover = '' WHERE id = ?1").bind(uid).run();
+      return socOut({ ok: true, kind: 'cover', cover: '' }, origin);
+    }
+    const mime = String((b && b.mime) || '').toLowerCase();
+    const data = String((b && b.image) || '');
+    if (!/^image\/(jpeg|png|webp)$/.test(mime)) return socOut({ ok: false, err: 'mime' }, origin, 400);
+    if (!/^[A-Za-z0-9+/=]+$/.test(data) || data.length < 200) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    if (data.length > (kind === 'cover' ? 420000 : 260000)) return socOut({ ok: false, err: 'big' }, origin, 413);
+    await env.DB.prepare('DELETE FROM media WHERE uid = ?1 AND kind = ?2').bind(uid, kind).run();
+    const ins = await env.DB.prepare('INSERT INTO media (uid, kind, mime, bytes, b64, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
+      .bind(uid, kind, mime, data.length, data, new Date().toISOString()).run();
+    const mid = (ins && ins.meta && ins.meta.last_row_id) || 0;
+    if (!mid) return socOut({ ok: false, err: 'save' }, origin, 500);
+    const murl = new URL(request.url).origin + '/media/' + mid;
+    if (kind === 'cover') {
+      await env.DB.prepare('UPDATE users SET cover = ?2 WHERE id = ?1').bind(uid, murl).run();
+    } else {
+      await env.DB.prepare('UPDATE users SET picture = ?2 WHERE id = ?1').bind(uid, murl).run();
+      try { const ex2 = await profExtra(env, uid); ex2.picture = ''; await env.SAQR_CHATS.put('prof:' + uid, JSON.stringify(ex2), { expirationTtl: 15552000 }); } catch (e) {}
+    }
+    try { await actLog(env, uid, 'profile', kind + ' updated', request.headers.get('user-agent') || ''); } catch (e) {}
+    const meNow = await env.DB.prepare('SELECT picture, cover FROM users WHERE id = ?1').bind(uid).first();
+    return socOut({ ok: true, kind: kind, url: murl, picture: (meNow && meNow.picture) || '', cover: (meNow && meNow.cover) || '' }, origin);
+  }
+
+  // ---- v363: قايمة المتابعين / المتابَعين
+  if ((url.pathname === '/profile/followers' || url.pathname === '/profile/following') && request.method === 'GET') {
+    const ccfg2 = await covaCfg(env);
+    if (!ccfg2.followers) return socOut({ ok: false, err: 'off' }, origin, 403);
+    const pid = Math.round(+url.searchParams.get('id') || uid);
+    const after2 = Math.round(+url.searchParams.get('after') || 0);
+    if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const sql = url.pathname === '/profile/followers'
+      ? "SELECT u.id, u.name, u.picture, u.owner, u.rank FROM friends f JOIN users u ON u.id = f.a WHERE f.status = 'pending' AND f.b = ?1 AND u.id > ?2 ORDER BY u.id LIMIT 21"
+      : "SELECT u.id, u.name, u.picture, u.owner, u.rank FROM friends f JOIN users u ON u.id = f.b WHERE f.status = 'pending' AND f.a = ?1 AND u.id > ?2 ORDER BY u.id LIMIT 21";
+    const rr = await env.DB.prepare(sql).bind(pid, after2).all();
+    const rows2 = (rr && rr.results) || [];
+    const list2 = rows2.slice(0, 20).map((u) => ({ id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rank: socRankOf(u.rank, u.owner) }));
+    return socOut({ ok: true, items: list2, next: rows2.length > 20 && list2.length ? list2[list2.length - 1].id : 0 }, origin);
   }
 
   // ---- v356: VIP يختار لون اسمه وإطار بروفايله (٤–٦ ألوان جاهزة + إطار)
@@ -4413,6 +4477,16 @@ export default {
       await socEnsureRank(env);
       const q = await env.DB.prepare("SELECT id, name, rank, owner, demo FROM users WHERE name IN ('Ahmed Mokhtar','كريم عبد الله','يوسف الشريف','هبة سامي','مريم حسن') ORDER BY id").all();
       return Response.json({ ok: true, rows: (q.results || []).map(function (x) { return { id: x.id, name: x.name, rank: x.rank, owner: !!x.owner, demo: !!x.demo }; }) }, { headers: corsHeaders(origin) });
+    }
+    if (url.pathname.indexOf('/media/') === 0 && request.method === 'GET') {
+      const mid2 = Math.round(+url.pathname.slice(7));
+      if (!mid2) return new Response('Not found', { status: 404 });
+      try {
+        const mr = await env.DB.prepare('SELECT mime, b64 FROM media WHERE id = ?1').bind(mid2).first();
+        if (!mr) return new Response('Not found', { status: 404 });
+        const bin = Uint8Array.from(atob(mr.b64), (c) => c.charCodeAt(0));
+        return new Response(bin, { headers: { 'content-type': mr.mime, 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'content-length': String(bin.length), 'access-control-allow-origin': '*' } });
+      } catch (e) { return new Response('Not found', { status: 404 }); }
     }
     if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
     if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);
