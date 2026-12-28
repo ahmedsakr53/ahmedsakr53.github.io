@@ -4493,7 +4493,15 @@ export default {
     // كل مسارات الأصدقاء/الحوائط/الفيد بتمشي على نفس الهاندلر (بايPrefix عشان أي راوت جديد ميتنسيش)
     if (url.pathname === '/feed' || url.pathname.indexOf('/wall') === 0 || url.pathname.indexOf('/profile') === 0 || url.pathname.indexOf('/friends') === 0 || url.pathname.indexOf('/notifs') === 0) return handleFriends(request, env, origin, url);
     if (url.pathname === '/me/rr' && request.method === 'POST') return handleFriends(request, env, origin, url);
-    if (url.pathname === '/chat' && (request.method === 'GET' || request.method === 'POST')) return handleFriends(request, env, origin, url);
+    // الشات: GET للستة، وPOST اللي فيه to = شات الأصدقاء. غير كده = شات «صقر» الذكي (تحت في آخر الراوتر).
+    if (url.pathname === '/chat') {
+      if (request.method === 'GET') return handleFriends(request, env, origin, url);
+      if (request.method === 'POST') {
+        let peekChat = null;
+        try { peekChat = await request.clone().json(); } catch (e) { peekChat = null; }
+        if (peekChat && peekChat.to) return handleFriends(request, env, origin, url);
+      }
+    }
     if (url.pathname === '/chat/status') return handleStatus(env, origin);
     if (url.pathname === '/exam/start' && (request.method === 'POST' || request.method === 'GET')) return handleExamStart(request, env, origin);
     if (url.pathname === '/exam/submit' && request.method === 'POST') return handleExamSubmit(request, env, origin);
