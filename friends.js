@@ -1378,12 +1378,19 @@
       api('/friends/search?q=' + encodeURIComponent(v)).then(function (r) {
         if (isLive ? my !== seqLive : my !== seqRes) return;
         var items = (r && r.items) || [];
-        // كل الناس بتظهر: بنرسم 10 وبنجيب الباقي مع الـscroll
+        var foundPosts = (r && r.posts) || [];
         st.all = items;
         st.shown = 10;
-        target.innerHTML = items.length ? items.slice(0, 10).map(rowHtml).join('') + moreHint(items.length) : NONE;
+        var postHtml = '';
+        if (foundPosts.length) {
+          postHtml = '<div class="pf-notif-sep">' + esc(T('بوستات فيها الكلمة دي', 'Posts with this word')) + '</div>'
+            + foundPosts.map(function (p) { return postCard(p, false); }).join('');
+        }
+        var peopleHtml = items.length ? items.slice(0, 10).map(rowHtml).join('') + moreHint(items.length) : (foundPosts.length ? '' : NONE);
+        target.innerHTML = peopleHtml + postHtml;
         if (isLive) st.live = target.innerHTML; else st.res = target.innerHTML;
         bind(target);
+        if (foundPosts.length) bindPosts(target, null);
       }).catch(function () {
         target.innerHTML = ERR;
         if (isLive) st.live = ERR; else st.res = ERR;

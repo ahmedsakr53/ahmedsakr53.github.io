@@ -3703,7 +3703,19 @@ async function handleFriends(request, env, origin, url) {
       }, vipStyleOf(rk, u.vip_color, u.vip_frame));
     });
     if (await vipOn(env)) items.sort((a, b) => tierOrder(b.tier) - tierOrder(a.tier));
-    return socOut({ ok: true, items }, origin);
+    // v369: البحث بيدوّر في نص البوستات كمان — بنفس قواعد الخصوصية (عام أو بوستاتي أنا)
+    let posts = [];
+    if (q.length >= 2) {
+      try {
+        const pr = await env.DB.prepare("SELECT p.id, p.body, p.created_at, p.author, p.media, p.vis, u.name, u.picture, u.rank FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE lower(p.body) LIKE ?2 AND (COALESCE(p.vis, 'public') = 'public' OR p.author = ?1) ORDER BY p.id DESC LIMIT 8").bind(uid, like).all();
+        posts = ((pr && pr.results) || []).map((x) => ({
+          id: x.id, body: x.body || '', media: x.media || '', vis: x.vis || 'public', created_at: x.created_at,
+          author: x.author, name: x.name || '', picture: x.picture || '', rank: socRankOf(x.rank, 0),
+          rx: {}, mine: '', likes: 0, comments: 0, canDel: false, own: false,
+        }));
+      } catch (e) { posts = []; }
+    }
+    return socOut({ ok: true, items, posts }, origin);
   }
 
   // ---- one public profile: name, photo, badge, points, streak, friends, joined (never email)
