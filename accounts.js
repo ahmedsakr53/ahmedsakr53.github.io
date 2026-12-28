@@ -340,6 +340,10 @@
       + '<input id="pf-set-age" type="number" min="13" max="100" inputmode="numeric" value="' + (u.age ? esc(String(u.age)) : '') + '"></div>'
       + '<div style="flex:1.6"><label class="pf-acct-row" style="display:block">' + esc(T('المدينة', 'City')) + '</label>'
       + '<input id="pf-set-city" maxlength="60" value="' + esc(u.city || '') + '"></div></div>'
+      + '<label class="pf-acct-row" style="display:block">' + esc(T('مين يشوف بروفايلي', 'Who can see my profile')) + '</label>'
+      + '<select id="pf-set-pvis" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #22304d;background:#131d33;color:#e8eefc;font-family:inherit;font-size:13.5px">'
+      + '<option value="public"' + ((u.pvis || 'public') === 'public' ? ' selected' : '') + '>' + esc(T('الكل', 'Everyone')) + '</option>'
+      + '<option value="friends"' + (u.pvis === 'friends' ? ' selected' : '') + '>' + esc(T('أصدقائي بس', 'Friends only')) + '</option></select>'
       + '<label class="pf-acct-row" style="display:block">' + esc(T('لينك الصورة', 'Photo link')) + '</label>'
       + '<input id="pf-set-pic-url" placeholder="https://…" value="' + esc(u.picture || '') + '">'
       + '<label class="pf-acct-row" style="display:flex;align-items:center;gap:8px;margin-top:10px">'
@@ -394,7 +398,8 @@
     wrap.querySelector('#pf-set-save').onclick = function () {
       send({ name: wrap.querySelector('#pf-set-name').value, bio: wrap.querySelector('#pf-set-bio').value,
         education: wrap.querySelector('#pf-set-edu').value, age: wrap.querySelector('#pf-set-age').value,
-        city: wrap.querySelector('#pf-set-city').value, picture: wrap.querySelector('#pf-set-pic-url').value });
+        city: wrap.querySelector('#pf-set-city').value, picture: wrap.querySelector('#pf-set-pic-url').value,
+        pvis: (wrap.querySelector('#pf-set-pvis') || {}).value || 'public' });
     };
     wrap.querySelector('#pf-set-rr').onchange = function () {
       var on = wrap.querySelector('#pf-set-rr').checked;

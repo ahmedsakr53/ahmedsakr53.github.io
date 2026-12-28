@@ -400,6 +400,10 @@
     + '.pf-new-prev>button{position:absolute;top:6px;inset-inline-end:6px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(9,12,26,.78);color:#fff;font-size:16px;line-height:1;cursor:pointer;padding:0}'
     + '.pf-attach{display:inline-flex;align-items:center;gap:6px;border:1px solid #2b3f63;background:#131f36;color:#cfe0fb;border-radius:12px;padding:8px 11px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}'
     + '.pf-attach svg{width:16px;height:16px;fill:#7fb0ff}'
+    + '.pf-vis{background:#131f36;border:1px solid #2b3f63;color:#cfe0fb;border-radius:12px;padding:8px 10px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}'
+    + '.pf-vis-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#9fb0d0;border:1px solid #2b3f63;border-radius:999px;padding:1px 7px;margin-inline-start:6px}'
+    + '.pf-lock{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 16px;border:1px dashed #2b3f63;border-radius:16px;color:#9fb0d0;font-size:13px;line-height:1.8}'
+    + '.pf-lock svg{width:26px;height:26px;fill:#8B5CF6}'
     + '.pf-share-sheet{background:#111c2e;border:1px solid #26374f;border-radius:20px;padding:16px;width:min(360px,92vw);color:#e8eefc}'
     + '.pf-share-sheet h4{margin:0 0 8px;font-size:15px;font-weight:800}'
     + '.pf-share-sheet textarea{width:100%;min-height:72px;resize:none;background:#0d1524;border:1px solid #24344c;border-radius:12px;padding:10px;color:#e8eefc;font-family:inherit;font-size:13px}'
@@ -1843,6 +1847,10 @@
       + '<textarea id="' + idp + '-txt" maxlength="600" placeholder="' + esc(T('اكتب حاجة على الحائط…', 'Write something on the wall…')) + '"></textarea>'
       + '<div class="pf-new-prev" id="' + idp + '-prev" style="display:none"><img alt=""><button type="button" id="' + idp + '-rm" aria-label="' + esc(T('شيل الصورة', 'Remove photo')) + '">×</button></div>'
       + '<div class="pf-feed-row"><button type="button" class="pf-attach" id="' + idp + '-img">' + ICON_IMG + esc(T('صورة', 'Photo')) + '</button>'
+      + (covaFlag('privacy') ? '<select class="pf-vis" id="' + idp + '-vis" aria-label="' + esc(T('مين يشوف البوست', 'Who can see this')) + '">'
+        + '<option value="public">' + esc(T('عام', 'Public')) + '</option>'
+        + '<option value="friends">' + esc(T('أصدقائي', 'Friends')) + '</option>'
+        + '<option value="me">' + esc(T('أنا بس', 'Only me')) + '</option></select>' : '')
       + '<button type="button" id="' + idp + '-send">' + esc(T('انشر', 'Post')) + '</button></div></div>';
   }
   function bindComposer(scope, idp, wallId, after) {
@@ -1871,6 +1879,8 @@
       if (!wallId) { send.textContent = T('سجّل دخول الأول', 'Sign in first'); return; }
       send.disabled = true;
       var payload = { id: wallId, body: v };
+      var vs = scope.querySelector('#' + idp + '-vis');
+      if (vs && vs.value) payload.vis = vs.value;
       if (pic.b64) { payload.image = pic.b64; payload.mime = pic.mime; }
       api('/wall', { method: 'POST', body: payload }).then(function (r) {
         send.disabled = false;
@@ -1906,7 +1916,9 @@
     return '<div class="pf-pg-post" data-post="' + p.id + '" data-rx="' + esc(JSON.stringify(p.rx || {})) + '" data-count="' + (p.likes || 0) + '"><div class="pf-pg-ph">'
       + '<span class="pf-pg-who' + vfCls(p.vframe) + '" data-uid="' + (p.author || 0) + '">' + av(p.picture, p.name, 32) + '</span>'
       + '<b><span class="pf-pg-nm' + vcCls(p.vcolor) + '" data-uid="' + (p.author || 0) + '">' + esc(p.name || '') + '</span>' + rkSm(p.rank, p.sub) + pinTag + '</b>'
-      + '<span><bdi dir="ltr">' + esc(postWhenAny(p.created_at)) + '</bdi></span>' + pinBtn + del + '</div>'
+      + '<span><bdi dir="ltr">' + esc(postWhenAny(p.created_at)) + '</bdi></span>'
+      + (p.vis && p.vis !== 'public' ? '<span class="pf-vis-tag">' + esc(p.vis === 'me' ? T('أنا بس', 'Only me') : T('أصدقاء', 'Friends')) + '</span>' : '')
+      + pinBtn + del + '</div>'
       + (p.body ? '<div class="pf-pg-pb">' + esc(p.body) + '</div>' : '')
       + (p.media ? '<img class="pf-post-img" src="' + esc(p.media) + '" alt="" loading="lazy" decoding="async" data-zimg="' + esc(p.media) + '">' : '')
       + (p.orig ? '<div class="pf-share-box"><div class="pf-share-h">' + av(p.orig.picture, p.orig.name, 22) + '<b>' + esc(p.orig.name || '') + '</b><span>· ' + esc(T('بوست مشترك', 'Shared post')) + '</span></div>'
@@ -2055,6 +2067,7 @@
       if (reset) { wallAfter = 0; wallDone = false; }
       api('/wall?id=' + id + (wallAfter ? '&before=' + wallAfter : '')).then(function (r) {
         if (!r || !r.ok || !document.body.contains(o)) return;
+        if (r.locked) return;
         var hadMe = !!me;
         me = r.me || me;
         if (!hadMe && me) paint(cur);
@@ -2094,6 +2107,41 @@
     function paint(u) {
       if (!document.body.contains(o)) return;
       cur = u;
+      if (u.private) {
+        var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm0 2.2A2.8 2.8 0 0 1 14.8 7v3H9.2V7A2.8 2.8 0 0 1 12 4.2z"/></svg>';
+        q('#pf-pg-nm').innerHTML = esc(u.name) + (u.owner ? ' ' + ownerMark(false) : '');
+        q('#pf-pg-sub').textContent = '';
+        q('#pf-pg-rank').innerHTML = rankBadge(u.tier || u.rank, u.fresh);
+        var avp = q('#pf-pg-av');
+        avp.className = 'pf-pg-av' + vfCls(u.vframe);
+        avp.innerHTML = u.picture ? '<img src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + esc(initial(u.name) || '?') + '</span>';
+        var camBox = q('#pf-pg-cam'); if (camBox) camBox.style.display = 'none';
+        var avCamP = q('#pf-pg-avcam'); if (avCamP) avCamP.style.display = 'none';
+        q('#pf-pg-cnt').innerHTML = '';
+        q('#pf-pg-info').innerHTML = '';
+        q('#pf-pg-vip').innerHTML = '';
+        var nwp = q('#pf-pg-new'); if (nwp) nwp.innerHTML = '';
+        q('#pf-pg-wall').innerHTML = '<div class="pf-lock">' + LOCK + '<b>' + esc(T('البروفايل ده للأصدقاء بس', 'This profile is for friends only')) + '</b><span>' + esc(T('ابعت طلب صداقة ولو قبل، هتشوف بوستاته وصوره.', 'Send a friend request and you will see their posts once accepted.')) + '</span></div>';
+        q('#pf-pg-fr').innerHTML = '';
+        var actP = q('#pf-pg-acts');
+        var relP = u.relRaw || u.rel || '';
+        if (relP === 'friend') actP.innerHTML = '<button class="pri" id="pf-pg-msg">' + esc(T('رسالة', 'Message')) + '</button>';
+        else if (relP === 'out') actP.innerHTML = '<button disabled>' + esc(saidTo(u.gender)) + ' ✓</button>';
+        else if (relP === 'in') actP.innerHTML = '<button class="pf-yes" id="pf-pg-accept">' + ICON_YES + esc(T('قبول', 'Accept')) + '</button><button id="pf-pg-decline">' + ICON_NO + esc(T('رفض', 'Decline')) + '</button>';
+        else actP.innerHTML = '<button class="pri" id="pf-pg-add">' + esc(T('طلب صداقة', 'Add friend')) + '</button>'
+          + (covaFlag('followers') ? '<button id="pf-pg-follow">' + esc(u.follow ? T('إلغاء المتابعة', 'Unfollow') : T('متابعة', 'Follow')) + '</button>' : '');
+        var msgP = actP.querySelector('#pf-pg-msg');
+        if (msgP) msgP.onclick = function () { o.remove(); if (S.el && S.el.classList && S.el.classList.contains('pf-fr-ov')) { close(); open(); setTimeout(function () { openChat(id); }, 250); } else openChat(id); };
+        var acP = actP.querySelector('#pf-pg-accept');
+        if (acP) acP.onclick = function () { acP.disabled = true; api('/friends/respond', { method: 'POST', body: { id: id, accept: true } }).then(function () { refresh(); load(); }); };
+        var dcP = actP.querySelector('#pf-pg-decline');
+        if (dcP) dcP.onclick = function () { dcP.disabled = true; api('/friends/respond', { method: 'POST', body: { id: id, accept: false } }).then(function () { refresh(); load(); }); };
+        var adP = actP.querySelector('#pf-pg-add');
+        if (adP) adP.onclick = function () { adP.disabled = true; api('/friends/request', { method: 'POST', body: { id: id } }).then(function (r) { if (r && r.ok) { adP.textContent = T('تم الإرسال ✓', 'Sent ✓'); refresh(); load(); } else adP.disabled = false; }); };
+        var fbP = actP.querySelector('#pf-pg-follow');
+        if (fbP) fbP.onclick = function () { var on = !cur.follow; fbP.disabled = true; api('/follow', { method: 'POST', body: { id: id, on: on } }).then(function (r) { fbP.disabled = false; if (r && r.ok) { cur.follow = !!r.follow; cur.followers = r.followers; paint(cur); } }); };
+        return;
+      }
       var rel = u.relRaw || u.rel || '';
       q('#pf-pg-nm').className = 'pf-pg-nm' + vcCls(u.vcolor);
       q('#pf-pg-nm').innerHTML = esc(u.name) + (u.owner ? ' ' + ownerMark(false) : '');

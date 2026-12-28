@@ -204,7 +204,7 @@ async function isAdmin(request, env) {
 // ===== Feature flags for new sections (all OFF by default, edited from /admin/features) =====
 const FEAT_DEFAULT = {
   vip: { on: true },
-  cova: { pinOwner: true, openWall: true, cover: true, avatar: true, followers: true, postImage: true, share: true, inColor: '#3B4657', outColor: '#2C6BED', inviteOn: true, inviteText: 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: https://ahmedsakr53.github.io/#/community' },
+  cova: { pinOwner: true, openWall: true, cover: true, avatar: true, followers: true, postImage: true, share: true, privacy: true, profilePrivacy: true, inColor: '#3B4657', outColor: '#2C6BED', inviteOn: true, inviteText: 'جرّب كوفا على عالم صقر: حائط وأصدقاء وشات في مكان واحد. سجّل بجوجل وابدأ من هنا: https://ahmedsakr53.github.io/#/community' },
   lab: { on: false, ar: 'مختبر الشبكة', en: 'Network Lab', dar: 'شبكة صغيرة تجربها بنفسك: ضيف أجهزة، اربطهم بخطوط، وابعت باكيت وشوفه ماشي خطوة خطوة.', den: 'Build a small network: add devices, link them, send a packet and watch it travel hop by hop.' },
   hero: {
     line: { on: false, ar: 'أكاديمية مجانية وأدوات وألعاب — كل حاجة في مكان واحد.', en: 'A free academy, plus tools and games, all in one place.' },
@@ -288,6 +288,8 @@ async function featRaw(env) {
     followers: ((r.cova || {}).followers) !== false,
     postImage: ((r.cova || {}).postImage) !== false,
     share: ((r.cova || {}).share) !== false,
+    privacy: ((r.cova || {}).privacy) !== false,
+    profilePrivacy: ((r.cova || {}).profilePrivacy) !== false,
     inColor: covaIn(featHex((r.cova || {}).inColor, d.cova.inColor)),
     outColor: featHex((r.cova || {}).outColor, d.cova.outColor),
     inviteOn: ((r.cova || {}).inviteOn) !== false,
@@ -315,6 +317,8 @@ async function covaCfg(env) {
     followers: c.followers !== false,
     postImage: c.postImage !== false,
     share: c.share !== false,
+    privacy: c.privacy !== false,
+    profilePrivacy: c.profilePrivacy !== false,
     inColor: covaIn(featHex(c.inColor, '#3B4657')),
     outColor: featHex(c.outColor, '#2C6BED'),
     inviteOn: c.inviteOn !== false,
@@ -655,6 +659,8 @@ function adminFeaturesHtml(f) {
     + chk('إظهار المتابعين والمتابَعين وأرقامهم', 'cova.followers', f.cova.followers)
     + chk('بوست بصورة (رفع صورة مع البوست)', 'cova.postImage', f.cova.postImage)
     + chk('مشاركة/إعادة نشر بوست على حائطك', 'cova.share', f.cova.share)
+    + chk('خصوصية البوست (عام / أصدقاء / أنا بس)', 'cova.privacy', f.cova.privacy)
+    + chk('خصوصية البروفايل (عام / أصدقاء بس)', 'cova.profilePrivacy', f.cova.profilePrivacy)
     + chk('زرار «ادعُ أصدقاءك» في تاب الأصدقاء', 'cova.inviteOn', f.cova.inviteOn)
     + row('نص الدعوة (اكتب {link} مكان اللينك)', 'cova.inviteText', f.cova.inviteText) + '</section>'
     + '<button type="submit">احفظ</button><p id="msg"></p></form><a class="back" href="/admin">رجوع للوحة</a>'
@@ -675,7 +681,7 @@ function adminFeaturesHtml(f) {
     + 'subnet:{on:!!d.get("subnet.on"),ar:g("subnet.ar"),en:g("subnet.en"),dar:g("subnet.dar"),den:g("subnet.den")},'
     + 'mindmap:{on:!!d.get("mindmap.on"),ar:g("mindmap.ar"),en:g("mindmap.en"),dar:g("mindmap.dar"),den:g("mindmap.den")},'
     + 'challenge:{on:!!d.get("challenge.on"),ar:g("challenge.ar"),en:g("challenge.en"),dar:g("challenge.dar"),den:g("challenge.den")},'
-    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall"),cover:!!d.get("cova.cover"),avatar:!!d.get("cova.avatar"),followers:!!d.get("cova.followers"),postImage:!!d.get("cova.postImage"),share:!!d.get("cova.share"),inColor:g("cova.inColor"),outColor:g("cova.outColor"),inviteOn:!!d.get("cova.inviteOn"),inviteText:g("cova.inviteText")},'
+    + 'cova:{pinOwner:!!d.get("cova.pinOwner"),openWall:!!d.get("cova.openWall"),cover:!!d.get("cova.cover"),avatar:!!d.get("cova.avatar"),followers:!!d.get("cova.followers"),postImage:!!d.get("cova.postImage"),share:!!d.get("cova.share"),privacy:!!d.get("cova.privacy"),profilePrivacy:!!d.get("cova.profilePrivacy"),inColor:g("cova.inColor"),outColor:g("cova.outColor"),inviteOn:!!d.get("cova.inviteOn"),inviteText:g("cova.inviteText")},'
     + 'newstrip:{on:!!d.get("newstrip.on"),items:[0,1,2].map(function(i){return {on:!!d.get("newstrip.i"+i+".on"),ar:g("newstrip.i"+i+".ar"),en:g("newstrip.i"+i+".en"),href:g("newstrip.i"+i+".href")}})}};'
     + 'm.textContent="بيحفظ...";fetch("/admin/api/features",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})'
     + '.then(function(r){return r.json()}).then(function(r){m.textContent=r&&r.ok?"اتحفظ ✓":"حصلت مشكلة، جرّب تاني"}).catch(function(){m.textContent="مشكلة في الاتصال"});});})();</script></body></html>';
@@ -1602,6 +1608,8 @@ async function handleAdminApi(request, env, ctx, url) {
       cover: typeof (b.cova || {}).cover === 'boolean' ? b.cova.cover : cur.cova.cover,
       postImage: typeof (b.cova || {}).postImage === 'boolean' ? b.cova.postImage : cur.cova.postImage,
       share: typeof (b.cova || {}).share === 'boolean' ? b.cova.share : cur.cova.share,
+      privacy: typeof (b.cova || {}).privacy === 'boolean' ? b.cova.privacy : cur.cova.privacy,
+      profilePrivacy: typeof (b.cova || {}).profilePrivacy === 'boolean' ? b.cova.profilePrivacy : cur.cova.profilePrivacy,
       avatar: typeof (b.cova || {}).avatar === 'boolean' ? b.cova.avatar : cur.cova.avatar,
       followers: typeof (b.cova || {}).followers === 'boolean' ? b.cova.followers : cur.cova.followers,
       inColor: featHex((b.cova || {}).inColor, cur.cova.inColor),
@@ -3091,7 +3099,7 @@ async function acctDays(env, uid) {
   return ((r && r.results) || []).map((x) => x.day);
 }
 async function acctUser(env, uid) {
-  const r = await env.DB.prepare('SELECT id, email, name, picture, points, streak, created_at, owner, rank, demo, vip_until FROM users WHERE id = ?1').bind(uid).first();
+  const r = await env.DB.prepare('SELECT id, email, name, picture, points, streak, created_at, owner, rank, demo, vip_until, pvis FROM users WHERE id = ?1').bind(uid).first();
   if (r) { r.rank = socRankOf(r.rank, r.owner); r.demo = r.demo ? 1 : 0; r.vip_until = r.vip_until || ''; r.tier = tierOf(r); r.tierUntil = tierUntilOf(r); }
   return r || null;
 }
@@ -3170,7 +3178,8 @@ async function handleMe(request, env, origin, url) {
     const hasEdu = !!(b && b.education !== undefined);
     const hasAge = !!(b && b.age !== undefined);
     const hasCity = !!(b && b.city !== undefined);
-    if (!hasName && !hasBio && !hasPic && !hasEdu && !hasAge && !hasCity) return acctJson({ ok: false, err: 'empty' }, origin, 400);
+    const hasPvis = !!(b && b.pvis !== undefined);
+    if (!hasName && !hasBio && !hasPic && !hasEdu && !hasAge && !hasCity && !hasPvis) return acctJson({ ok: false, err: 'empty' }, origin, 400);
     const now = new Date().toISOString();
     if (hasName) {
       const name = acctCleanName(b.name);
@@ -3186,6 +3195,11 @@ async function handleMe(request, env, origin, url) {
     if (hasAge) {
       const a = Math.round(+b.age);
       ex.age = (a >= 13 && a <= 100) ? a : 0;
+    }
+    if (hasPvis) {
+      const pv = String(b.pvis || 'public').toLowerCase() === 'friends' ? 'friends' : 'public';
+      try { await env.DB.prepare('ALTER TABLE users ADD COLUMN pvis TEXT DEFAULT \'public\'').run(); } catch (e) {}
+      await env.DB.prepare('UPDATE users SET pvis = ?2 WHERE id = ?1').bind(uid, pv).run();
     }
     try { await env.SAQR_CHATS.put('prof:' + uid, JSON.stringify(ex), { expirationTtl: 15552000 }); } catch (e) {}
     const user = await acctUser(env, uid);
@@ -3315,7 +3329,7 @@ async function wallEnsure(env) {
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS wall_posts (id INTEGER PRIMARY KEY AUTOINCREMENT, wall INTEGER NOT NULL, author INTEGER NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL)").run();
   } catch (e) {}
   try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS wall_idx ON wall_posts (wall, id)').run(); } catch (e) {}
-  for (const q of ["ALTER TABLE wall_posts ADD COLUMN media TEXT DEFAULT ''", "ALTER TABLE wall_posts ADD COLUMN shared INTEGER DEFAULT 0"]) {
+  for (const q of ["ALTER TABLE wall_posts ADD COLUMN media TEXT DEFAULT ''", "ALTER TABLE wall_posts ADD COLUMN shared INTEGER DEFAULT 0", "ALTER TABLE wall_posts ADD COLUMN vis TEXT DEFAULT 'public'"]) {
     try { await env.DB.prepare(q).run(); } catch (e) {}
   }
   try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_likes (post INTEGER NOT NULL, user INTEGER NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (post, user))').run(); } catch (e) {}
@@ -3351,7 +3365,7 @@ async function wallCommentCounts(env, ids) {
   return out;
 }
 async function socEnsureRank(env) {
-  for (const q of ["ALTER TABLE users ADD COLUMN rank TEXT DEFAULT 'normal'", "ALTER TABLE users ADD COLUMN gender TEXT DEFAULT ''", "ALTER TABLE users ADD COLUMN sub_until TEXT DEFAULT ''", "ALTER TABLE users ADD COLUMN cover TEXT DEFAULT ''"]) {
+  for (const q of ["ALTER TABLE users ADD COLUMN rank TEXT DEFAULT 'normal'", "ALTER TABLE users ADD COLUMN gender TEXT DEFAULT ''", "ALTER TABLE users ADD COLUMN sub_until TEXT DEFAULT ''", "ALTER TABLE users ADD COLUMN cover TEXT DEFAULT ''", "ALTER TABLE users ADD COLUMN pvis TEXT DEFAULT 'public'"]) {
     try { await env.DB.prepare(q).run(); } catch (e) {}
   }
   // v363: صور البروفايل والبوستات (بايتات صغيرة في D1، بتتقدم بكاش طويل)
@@ -3696,7 +3710,7 @@ async function handleFriends(request, env, origin, url) {
   if (url.pathname === '/profile' && request.method === 'GET') {
     const id = Math.round(+url.searchParams.get('id'));
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
-    const u = await env.DB.prepare('SELECT id, name, picture, cover, points, streak, owner, created_at, rank, gender, demo, sub_until, vip_color, vip_frame FROM users WHERE id = ?1').bind(id).first();
+    const u = await env.DB.prepare('SELECT id, name, picture, cover, pvis, points, streak, owner, created_at, rank, gender, demo, sub_until, vip_color, vip_frame FROM users WHERE id = ?1').bind(id).first();
     if (!u) return socOut({ ok: false, err: 'none' }, origin, 404);
     const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(id).first();
     let rel = '';
@@ -3706,6 +3720,17 @@ async function handleFriends(request, env, origin, url) {
     }
     const ex = await profExtra(env, id);
     const cnt = await socCounts(env, id);
+    const pvis = (u.pvis === 'friends') ? 'friends' : 'public';
+    const isFriend = id === uid || rel === 'friend';
+    if (pvis === 'friends' && !isFriend) {
+      // بروفايل للأصدقاء بس: الاسم والصورة بس
+      return socOut({ ok: true, user: {
+        id: u.id, name: u.name, picture: (ex && ex.picture) || u.picture || '', owner: !!u.owner,
+        private: true, pvis: 'friends', rel: (rel === 'out' ? 'follow' : rel), relRaw: rel, canPost: false,
+        rank: socRankOf(u.rank, u.owner), tier: tierOf(u), tierUntil: tierUntilOf(u), gender: u.gender || '',
+        fresh: socFresh(u.created_at, u.demo, u.owner),
+      } }, origin);
+    }
     let iFollow = false;
     if (id !== uid) { try { const fw = await env.DB.prepare('SELECT 1 AS y FROM follows WHERE follower = ?1 AND followee = ?2').bind(uid, id).first(); iFollow = !!(fw && fw.y); } catch (e) {} }
     const relOut = rel === 'out' ? 'follow' : rel; // طلب مرسل ومعلق = متابعة
@@ -3714,7 +3739,7 @@ async function handleFriends(request, env, origin, url) {
       id: u.id, name: u.name, picture: (ex && ex.picture) || u.picture || '', cover: u.cover || '', owner: !!u.owner,
       bio: (ex && ex.bio) || '', education: (ex && ex.education) || '', city: (ex && ex.city) || '', age: (ex && ex.age) || 0,
       points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
-      followers: cnt.followers, following: cnt.following, follow: iFollow,
+      followers: cnt.followers, following: cnt.following, follow: iFollow, pvis: pvis, private: false,
       joined: u.created_at || '', rel: relOut, relRaw: rel, canPost: id === uid,
       rank: rkP, tier: tierOf(u), tierUntil: tierUntilOf(u), gender: u.gender || '',
       fresh: socFresh(u.created_at, u.demo, u.owner),
@@ -3852,14 +3877,37 @@ async function handleFriends(request, env, origin, url) {
     const before = Math.round(+url.searchParams.get('before') || 0);
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
     const nowIso = new Date().toISOString();
-    const cols = 'SELECT p.id, p.body, p.media, p.shared, p.created_at, p.author, p.pinned_until, u.name, u.picture, u.owner, u.rank, u.sub_until, u.vip_color, u.vip_frame FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1';
-    const st = before ? env.DB.prepare(cols + ' AND p.id < ?2 ORDER BY p.id DESC LIMIT 11').bind(id, before) : env.DB.prepare(cols + ' ORDER BY p.id DESC LIMIT 11').bind(id);
+    try {
+      const pvRow = await env.DB.prepare('SELECT pvis FROM users WHERE id = ?1').bind(id).first();
+      if (pvRow && pvRow.pvis === 'friends' && id !== uid) {
+        const frChk = await env.DB.prepare("SELECT 1 AS y FROM friends WHERE status = 'accepted' AND ((a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1))").bind(uid, id).first();
+        if (!frChk) return socOut({ ok: true, items: [], next: 0, me: uid, locked: true }, origin);
+      }
+    } catch (e) {}
+    const cols = 'SELECT p.id, p.body, p.media, p.shared, p.vis, p.created_at, p.author, p.pinned_until, u.name, u.picture, u.owner, u.rank, u.sub_until, u.vip_color, u.vip_frame FROM wall_posts p LEFT JOIN users u ON u.id = p.author WHERE p.wall = ?1';
+    // v367: نفس قواعد الخصوصية على حوائط الناس
+    const frW = await env.DB.prepare("SELECT a, b FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(uid).all();
+    const frWIds = ((frW && frW.results) || []).map((x) => (x.a === uid ? x.b : x.a));
+    const wArgs = [id];
+    const selfPosW = wArgs.length + 1;
+    wArgs.push(uid);
+    let visW = "(COALESCE(p.vis, 'public') = 'public' OR p.author = ?" + selfPosW + ")";
+    if (frWIds.length) {
+      const startW = wArgs.length + 1;
+      const phW = frWIds.map((_, i) => '?' + (startW + i)).join(',');
+      for (const fid of frWIds) wArgs.push(fid);
+      visW = "(COALESCE(p.vis, 'public') = 'public' OR p.author = ?" + selfPosW + " OR (p.vis = 'friends' AND p.author IN (" + phW + ")))";
+    }
+    let wSql = cols + ' AND ' + visW;
+    if (before) { wSql += ' AND p.id < ?' + (wArgs.length + 1); wArgs.push(before); }
+    wSql += ' ORDER BY p.id DESC LIMIT 11';
+    const st = env.DB.prepare(wSql).bind.apply(env.DB.prepare(wSql), wArgs);
     const r = await st.all();
     const rows = (r && r.results) || [];
     const mk = (x) => {
       const rk = socRankOf(x.rank, x.owner);
       return Object.assign({
-        id: x.id, body: x.body, media: x.media || '', shared: Math.round(+x.shared || 0), created_at: x.created_at, author: x.author,
+        id: x.id, body: x.body, media: x.media || '', shared: Math.round(+x.shared || 0), vis: x.vis || 'public', created_at: x.created_at, author: x.author,
         name: x.name || '', picture: x.picture || '', owner: !!x.owner, own: x.author === uid, mine: x.author === uid, rank: rk, sub: socSub(x), tier: tierOf(x), tierUntil: tierUntilOf(x),
         pinned: !!(x.pinned_until && x.pinned_until > nowIso), pinUntil: x.pinned_until || '',
         likes: 0, liked: false, canDel: x.author === uid || x.wall === uid,
@@ -3910,7 +3958,11 @@ async function handleFriends(request, env, origin, url) {
     if (to !== uid) return socOut({ ok: false, err: 'ownwall' }, origin, 403);
     if (imgB) mediaUrl = await mediaStore(env, uid, 'post', String(b.mime).toLowerCase(), imgB, new URL(request.url).origin);
     const when = new Date().toISOString();
-    const ins = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, media, created_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(to, uid, body, mediaUrl, when).run();
+    const cfgV = await covaCfg(env);
+    let vis = String((b && b.vis) || 'public').toLowerCase();
+    if (['public', 'friends', 'me'].indexOf(vis) < 0) vis = 'public';
+    if (!cfgV.privacy) vis = 'public';
+    const ins = await env.DB.prepare('INSERT INTO wall_posts (wall, author, body, media, created_at, vis) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(to, uid, body, mediaUrl, when, vis).run();
     const npid = (ins && ins.meta && ins.meta.last_row_id) || 0;
     await actLog(env, uid, 'post', 'wall ' + to + ' #' + npid + ': ' + body.slice(0, 80), request.headers.get('user-agent') || '');
     // v343: البوست الجديد يوصل إشعار لأصحابك
@@ -4016,14 +4068,27 @@ async function handleFriends(request, env, origin, url) {
     const binds = [];
     if (before) { conds.push('p.id < ?' + (binds.length + 1)); binds.push(before); }
     if (pinId) { conds.push('p.id != ?' + (binds.length + 1)); binds.push(pinId); }
-    const sql = 'SELECT p.id, p.body, p.media, p.shared, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p LEFT JOIN users u ON u.id = p.author'
+    // v367: الخصوصية — «أنا بس» لصاحبه، و«أصدقائي» لأصحابه بس
+    const frR = await env.DB.prepare("SELECT a, b FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(uid).all();
+    const frIds = ((frR && frR.results) || []).map((x) => (x.a === uid ? x.b : x.a));
+    const selfPos = binds.length + 1;
+    binds.push(uid);
+    let visCond = "(COALESCE(p.vis, 'public') = 'public' OR p.author = ?" + selfPos + ")";
+    if (frIds.length) {
+      const startPos = binds.length + 1;
+      const ph = frIds.map((_, i) => '?' + (startPos + i)).join(',');
+      for (const fid of frIds) binds.push(fid);
+      visCond = "(COALESCE(p.vis, 'public') = 'public' OR p.author = ?" + selfPos + " OR (p.vis = 'friends' AND p.author IN (" + ph + ")))";
+    }
+    conds.push(visCond);
+    const sql = 'SELECT p.id, p.body, p.media, p.shared, p.vis, p.created_at, p.author, p.wall, u.name, u.picture, u.owner, u.rank, u.sub_until FROM wall_posts p LEFT JOIN users u ON u.id = p.author'
       + (conds.length ? ' WHERE ' + conds.join(' AND ') : '') + ' ORDER BY p.id DESC LIMIT 11';
     let st = env.DB.prepare(sql);
     if (binds.length) st = st.bind.apply(st, binds);
     const r = await st.all();
     const rows = (r && r.results) || [];
     const mk = (x) => ({
-      id: x.id, body: x.body, media: x.media || '', shared: Math.round(+x.shared || 0), created_at: x.created_at, author: x.author, wall: x.wall,
+      id: x.id, body: x.body, media: x.media || '', shared: Math.round(+x.shared || 0), vis: x.vis || 'public', created_at: x.created_at, author: x.author, wall: x.wall,
       name: x.name || '', picture: x.picture || '', owner: !!x.owner, mine: x.author === uid, rank: socRankOf(x.rank, x.owner), sub: socSub(x),
       rx: {}, likes: 0, liked: false, comments: 0, canDel: x.author === uid || x.wall === uid,
     });
