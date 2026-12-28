@@ -404,6 +404,11 @@
     + '.pf-vis-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#9fb0d0;border:1px solid #2b3f63;border-radius:999px;padding:1px 7px;margin-inline-start:6px}'
     + '.pf-lock{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 16px;border:1px dashed #2b3f63;border-radius:16px;color:#9fb0d0;font-size:13px;line-height:1.8}'
     + '.pf-lock svg{width:26px;height:26px;fill:#8B5CF6}'
+    + '.pf-notif-chips{display:flex;gap:6px;padding:2px 0 10px;overflow-x:auto}'
+    + '.pf-notif-chip{border:1px solid #2b3f63;background:#131f36;color:#c6d5ee;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}'
+    + '.pf-notif-chip.on{background:linear-gradient(180deg,#8B5CF6,#6d3ce0);border-color:transparent;color:#fff}'
+    + '.pf-notif-sep{display:flex;align-items:center;gap:8px;margin:10px 2px 6px;color:#8fa0c0;font-size:11px;font-weight:800}'
+    + '.pf-notif-sep:after{content:"";flex:1;height:1px;background:#24344c}'
     + '.pf-share-sheet{background:#111c2e;border:1px solid #26374f;border-radius:20px;padding:16px;width:min(360px,92vw);color:#e8eefc}'
     + '.pf-share-sheet h4{margin:0 0 8px;font-size:15px;font-weight:800}'
     + '.pf-share-sheet textarea{width:100%;min-height:72px;resize:none;background:#0d1524;border:1px solid #24344c;border-radius:12px;padding:10px;color:#e8eefc;font-family:inherit;font-size:13px}'
@@ -720,19 +725,44 @@
     }
     if (it.actor) openProfile(it.actor);
   }
+  function bindChips(box) {
+    Array.prototype.forEach.call(box.querySelectorAll('[data-nf]'), function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        S.nf = b.getAttribute('data-nf');
+        paintNotifs(S.notifs || []);
+      };
+    });
+  }
   function paintNotifs(items) {
     var box = document.getElementById('pf-notif-list');
     if (!box) return;
     if (!items || !items.length) { box.innerHTML = '<div class="pf-notif-empty">' + esc(T('مفيش إشعارات لسه.', 'No notifications yet.')) + '</div>'; return; }
-    box.innerHTML = items.map(function (it) {
+    var NF = [['all', T('الكل', 'All')], ['social', T('صداقة ومتابعة', 'Friends & follows')], ['react', T('تفاعلات وتعليقات', 'Likes & comments')]];
+    var pick = S.nf || 'all';
+    var keep = function (it) {
+      if (pick === 'social') return ['friend_req', 'friend_acc', 'follow', 'share', 'post'].indexOf(it.kind) >= 0;
+      if (pick === 'react') return ['react', 'like', 'comment', 'reply'].indexOf(it.kind) >= 0;
+      return true;
+    };
+    var shown = items.filter(keep);
+    var chips = '<div class="pf-notif-chips">' + NF.map(function (x) {
+      return '<button type="button" class="pf-notif-chip' + (pick === x[0] ? ' on' : '') + '" data-nf="' + x[0] + '">' + esc(x[1]) + '</button>';
+    }).join('') + '</div>';
+    if (!shown.length) { box.innerHTML = chips + '<div class="pf-notif-empty">' + esc(T('مفيش إشعارات في القسم ده.', 'Nothing in this tab.')) + '</div>'; bindChips(box); return; }
+    var firstRead = -1;
+    for (var i = 0; i < shown.length; i++) { if (shown[i].read) { firstRead = i; break; } }
+    box.innerHTML = chips + shown.map(function (it, idx) {
+      var sep = (idx === firstRead) ? '<div class="pf-notif-sep">' + esc(T('أقدم', 'Earlier')) + '</div>' : '';
       var who = it.kind === 'sys' ? esc(T('عالم صقر', 'Sakr World')) : esc(it.name || '');
-      return '<div class="pf-notif-row' + (it.read ? '' : ' un') + '" data-nid="' + it.id + '">'
+      return sep + '<div class="pf-notif-row' + (it.read ? '' : ' un') + '" data-nid="' + it.id + '">'
         + (it.kind === 'sys' ? '<span class="pf-notif-dot" style="background:#0e8a9e"></span>' : av(it.picture, it.name, 34))
         + '<div class="pf-notif-t"><b>' + who + '</b> ' + esc(notifText(it))
         + (it.body && it.kind !== 'sys' ? '<span class="pf-notif-bd">' + esc(it.body) + '</span>' : '')
         + '<span class="pf-notif-w"><bdi dir="ltr">' + esc(ago(it.created_at)) + '</bdi></span></div>'
         + (it.read ? '' : '<span class="pf-notif-dot"></span>') + '</div>';
     }).join('');
+    bindChips(box);
     Array.prototype.forEach.call(box.querySelectorAll('[data-nid]'), function (row) {
       row.onclick = function () {
         var id = +row.getAttribute('data-nid');
