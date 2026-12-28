@@ -3356,6 +3356,7 @@ async function socEnsureRank(env) {
   }
   // v363: صور البروفايل والبوستات (بايتات صغيرة في D1، بتتقدم بكاش طويل)
   try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS media (id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER NOT NULL, kind TEXT NOT NULL, mime TEXT NOT NULL, bytes INTEGER NOT NULL, b64 TEXT NOT NULL, created_at TEXT NOT NULL)').run(); } catch (e) {}
+  try { await env.DB.prepare('CREATE TABLE IF NOT EXISTS follows (follower INTEGER NOT NULL, followee INTEGER NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (follower, followee))').run(); } catch (e) {}
   try { await env.DB.prepare("UPDATE users SET rank = 'owner' WHERE owner = 1 AND (rank IS NULL OR rank = '' OR rank = 'normal')").run(); } catch (e) {}
   // هدية ترتيب لمرة واحدة: حساب ظاهر VIP وحساب تاني VVIP عشان التنوع يبان (ما بتتكررش لو الرتبة اتغيرت بعدها)
   try {
@@ -3603,9 +3604,18 @@ function socRankOf(r, owner) {
 }
 async function socCounts(env, uid) {
   const fr = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'accepted' AND (a = ?1 OR b = ?1)").bind(uid).first();
-  const fo = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'pending' AND b = ?1").bind(uid).first();
-  const fg = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'pending' AND a = ?1").bind(uid).first();
-  return { friends: (fr && fr.n) || 0, followers: (fo && fo.n) || 0, following: (fg && fg.n) || 0 };
+  let fo = 0, fg = 0;
+  try {
+    const a = await env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT follower AS id FROM follows WHERE followee = ?1 UNION SELECT a AS id FROM friends WHERE b = ?1 AND status = 'pending')").bind(uid).first();
+    fo = (a && a.n) || 0;
+    const b2 = await env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT followee AS id FROM follows WHERE follower = ?1 UNION SELECT b AS id FROM friends WHERE a = ?1 AND status = 'pending')").bind(uid).first();
+    fg = (b2 && b2.n) || 0;
+  } catch (e) {
+    const p1 = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'pending' AND b = ?1").bind(uid).first();
+    const p2 = await env.DB.prepare("SELECT COUNT(*) AS n FROM friends WHERE status = 'pending' AND a = ?1").bind(uid).first();
+    fo = (p1 && p1.n) || 0; fg = (p2 && p2.n) || 0;
+  }
+  return { friends: (fr && fr.n) || 0, followers: fo, following: fg };
 }
 function socCanPost(rel) { return rel === 'friend' || rel === 'in' || rel === 'out' || rel === 'follow'; }
 
@@ -3696,13 +3706,15 @@ async function handleFriends(request, env, origin, url) {
     }
     const ex = await profExtra(env, id);
     const cnt = await socCounts(env, id);
+    let iFollow = false;
+    if (id !== uid) { try { const fw = await env.DB.prepare('SELECT 1 AS y FROM follows WHERE follower = ?1 AND followee = ?2').bind(uid, id).first(); iFollow = !!(fw && fw.y); } catch (e) {} }
     const relOut = rel === 'out' ? 'follow' : rel; // طلب مرسل ومعلق = متابعة
     const rkP = socRankOf(u.rank, u.owner);
     return socOut({ ok: true, user: Object.assign({
       id: u.id, name: u.name, picture: (ex && ex.picture) || u.picture || '', cover: u.cover || '', owner: !!u.owner,
       bio: (ex && ex.bio) || '', education: (ex && ex.education) || '', city: (ex && ex.city) || '', age: (ex && ex.age) || 0,
       points: u.points || 0, streak: u.streak || 0, friends: (c && c.n) || 0,
-      followers: cnt.followers, following: cnt.following,
+      followers: cnt.followers, following: cnt.following, follow: iFollow,
       joined: u.created_at || '', rel: relOut, relRaw: rel, canPost: id === uid,
       rank: rkP, tier: tierOf(u), tierUntil: tierUntilOf(u), gender: u.gender || '',
       fresh: socFresh(u.created_at, u.demo, u.owner),
@@ -3743,6 +3755,27 @@ async function handleFriends(request, env, origin, url) {
     return socOut({ ok: true, kind: kind, url: murl, picture: (meNow && meNow.picture) || '', cover: (meNow && meNow.cover) || '' }, origin);
   }
 
+  // ---- v366: متابعة شخص من غير صداقة (زي فيسبوك)
+  if (url.pathname === '/follow' && request.method === 'POST') {
+    const ccfgF = await covaCfg(env);
+    if (!ccfgF.followers) return socOut({ ok: false, err: 'off' }, origin, 403);
+    let b; try { b = await request.json(); } catch (e) { return socOut({ ok: false, err: 'bad' }, origin, 400); }
+    const tid = Math.round(+b.id || 0);
+    if (!tid || tid === uid) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    const tu = await env.DB.prepare('SELECT id FROM users WHERE id = ?1').bind(tid).first();
+    if (!tu) return socOut({ ok: false, err: 'nouser' }, origin, 404);
+    const on = b.on !== false;
+    if (on) {
+      const had = await env.DB.prepare('SELECT 1 AS y FROM follows WHERE follower = ?1 AND followee = ?2').bind(uid, tid).first();
+      await env.DB.prepare('INSERT OR IGNORE INTO follows (follower, followee, created_at) VALUES (?1, ?2, ?3)').bind(uid, tid, new Date().toISOString()).run();
+      if (!had) { try { await notify(env, tid, uid, 'follow', 0, 0); } catch (e) {} }
+    } else {
+      await env.DB.prepare('DELETE FROM follows WHERE follower = ?1 AND followee = ?2').bind(uid, tid).run();
+    }
+    const cnt2 = await socCounts(env, tid);
+    return socOut({ ok: true, follow: on, followers: cnt2.followers }, origin);
+  }
+
   // ---- v363: قايمة المتابعين / المتابَعين
   if ((url.pathname === '/profile/followers' || url.pathname === '/profile/following') && request.method === 'GET') {
     const ccfg2 = await covaCfg(env);
@@ -3751,8 +3784,8 @@ async function handleFriends(request, env, origin, url) {
     const after2 = Math.round(+url.searchParams.get('after') || 0);
     if (!pid) return socOut({ ok: false, err: 'bad' }, origin, 400);
     const sql = url.pathname === '/profile/followers'
-      ? "SELECT u.id, u.name, u.picture, u.owner, u.rank FROM friends f JOIN users u ON u.id = f.a WHERE f.status = 'pending' AND f.b = ?1 AND u.id > ?2 ORDER BY u.id LIMIT 21"
-      : "SELECT u.id, u.name, u.picture, u.owner, u.rank FROM friends f JOIN users u ON u.id = f.b WHERE f.status = 'pending' AND f.a = ?1 AND u.id > ?2 ORDER BY u.id LIMIT 21";
+      ? "SELECT u.id, u.name, u.picture, u.owner, u.rank FROM users u WHERE u.id > ?2 AND u.id IN (SELECT follower AS id FROM follows WHERE followee = ?1 UNION SELECT a AS id FROM friends WHERE b = ?1 AND status = 'pending') ORDER BY u.id LIMIT 21"
+      : "SELECT u.id, u.name, u.picture, u.owner, u.rank FROM users u WHERE u.id > ?2 AND u.id IN (SELECT followee AS id FROM follows WHERE follower = ?1 UNION SELECT b AS id FROM friends WHERE a = ?1 AND status = 'pending') ORDER BY u.id LIMIT 21";
     const rr = await env.DB.prepare(sql).bind(pid, after2).all();
     const rows2 = (rr && rr.results) || [];
     const list2 = rows2.slice(0, 20).map((u) => ({ id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rank: socRankOf(u.rank, u.owner) }));
@@ -4559,7 +4592,7 @@ export default {
     if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
     if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);
     // كل مسارات الأصدقاء/الحوائط/الفيد بتمشي على نفس الهاندلر (بايPrefix عشان أي راوت جديد ميتنسيش)
-    if (url.pathname === '/feed' || url.pathname.indexOf('/wall') === 0 || url.pathname.indexOf('/profile') === 0 || url.pathname.indexOf('/friends') === 0 || url.pathname.indexOf('/notifs') === 0) return handleFriends(request, env, origin, url);
+    if (url.pathname === '/feed' || url.pathname === '/follow' || url.pathname.indexOf('/wall') === 0 || url.pathname.indexOf('/profile') === 0 || url.pathname.indexOf('/friends') === 0 || url.pathname.indexOf('/notifs') === 0) return handleFriends(request, env, origin, url);
     if (url.pathname === '/me/rr' && request.method === 'POST') return handleFriends(request, env, origin, url);
     // الشات: GET للستة، وPOST اللي فيه to = شات الأصدقاء. غير كده = شات «صقر» الذكي (تحت في آخر الراوتر).
     if (url.pathname === '/chat') {

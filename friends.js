@@ -699,6 +699,7 @@
     if (k === 'follow') return T('بدأ يتابعك', 'started following you');
     if (k === 'post') return T('نشر بوست جديد على الحائط', 'posted on the wall');
     if (k === 'share') return T('شارك بوستك', 'shared your post');
+    if (k === 'follow') return T('بدأ يتابعك', 'started following you');
     return T('أهلاً بيك في عالم صقر — دي أول إشعاراتك.', 'Welcome to Sakr World — these are your first notifications.');
   }
   function notifGo(it) {
@@ -2207,7 +2208,8 @@
       else if (rel === 'out') acts.innerHTML = '<button id="pf-pg-pend" disabled>' + esc(saidTo(u.gender)) + ' ✓</button>';
       else if (rel === 'in') acts.innerHTML = '<button class="pf-yes" id="pf-pg-accept">' + ICON_YES + esc(T('قبول', 'Accept')) + '</button>'
         + '<button id="pf-pg-decline">' + ICON_NO + esc(T('رفض', 'Decline')) + '</button>';
-      else acts.innerHTML = '<button class="pri" id="pf-pg-add">' + esc(T('طلب صداقة', 'Add friend')) + '</button>';
+      else acts.innerHTML = '<button class="pri" id="pf-pg-add">' + esc(T('طلب صداقة', 'Add friend')) + '</button>'
+        + (covaFlag('followers') ? '<button id="pf-pg-follow">' + esc(u.follow ? T('إلغاء المتابعة', 'Unfollow') : T('متابعة', 'Follow')) + '</button>' : '');
       var rmc = q('#pf-pg-rmcover');
       if (rmc) rmc.onclick = function () {
         if (rmc.disabled) return;
@@ -2218,6 +2220,15 @@
       };
       var pgi = q('#pf-pg-inst');
       if (pgi) pgi.onclick = function () { try { if (window.pfInstall) window.pfInstall(); } catch (e) {} };
+      var fbtn = q('#pf-pg-follow');
+      if (fbtn) fbtn.onclick = function () {
+        var on = !cur.follow;
+        fbtn.disabled = true;
+        api('/follow', { method: 'POST', body: { id: id, on: on } }).then(function (r) {
+          fbtn.disabled = false;
+          if (r && r.ok) { cur.follow = !!r.follow; cur.followers = r.followers; paint(cur); }
+        }).catch(function () { fbtn.disabled = false; });
+      };
       var m = q('#pf-pg-msg');
       if (m) m.onclick = function () { o.remove(); if (S.el && S.el.classList && S.el.classList.contains('pf-fr-ov')) { close(); open(); setTimeout(function () { openChat(id); }, 250); } else openChat(id); };
       Array.prototype.forEach.call(acts.querySelectorAll('[data-own]'), function (b) {
