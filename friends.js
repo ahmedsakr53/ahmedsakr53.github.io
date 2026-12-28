@@ -2079,6 +2079,7 @@
     function drawFriends(list, append) {
       var box = q('#pf-pg-fr');
       if (!box) return;
+      if (cur && cur.private) { box.innerHTML = ''; return; }
       var html = list.map(function (u) {
         return '<div class="pf-pg-frrow" data-pick="' + u.id + '">' + av(u.picture, u.name, 38)
           + '<b>' + esc(u.name) + (u.rank && u.rank !== 'normal' ? ' <span class="pf-rank r-' + esc(u.rank) + '">' + (u.rank === 'owner' ? CROWN : '') + esc(T(RANK_TXT[u.rank] || u.rank, String(u.rank).toUpperCase())) + '</span>' : '') + '</b></div>';

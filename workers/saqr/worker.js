@@ -3863,6 +3863,13 @@ async function handleFriends(request, env, origin, url) {
     const id = Math.round(+url.searchParams.get('id'));
     const after = Math.round(+url.searchParams.get('after') || 0);
     if (!id) return socOut({ ok: false, err: 'bad' }, origin, 400);
+    try {
+      const pv2 = await env.DB.prepare('SELECT pvis FROM users WHERE id = ?1').bind(id).first();
+      if (pv2 && pv2.pvis === 'friends' && id !== uid) {
+        const fr2 = await env.DB.prepare("SELECT 1 AS y FROM friends WHERE status = 'accepted' AND ((a = ?1 AND b = ?2) OR (a = ?2 AND b = ?1))").bind(uid, id).first();
+        if (!fr2) return socOut({ ok: true, items: [], next: 0, locked: true }, origin);
+      }
+    } catch (e) {}
     const r = await env.DB.prepare("SELECT u.id, u.name, u.picture, u.owner, u.rank FROM friends f JOIN users u ON u.id = CASE WHEN f.a = ?1 THEN f.b ELSE f.a END WHERE f.status = 'accepted' AND (f.a = ?1 OR f.b = ?1) AND u.id > ?2 ORDER BY u.id LIMIT 11").bind(id, after).all();
     const rows = (r && r.results) || [];
     const items = rows.slice(0, 10).map((u) => ({ id: u.id, name: u.name, picture: u.picture || '', owner: !!u.owner, rank: socRankOf(u.rank, u.owner) }));
