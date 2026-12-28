@@ -4491,7 +4491,7 @@ export default {
     if (url.pathname === '/auth/google' && request.method === 'POST') return handleGoogleAuth(request, env, origin);
     if ((url.pathname === '/me' || url.pathname === '/me/profile' || url.pathname === '/me/sync') && (request.method === 'GET' || request.method === 'POST')) return handleMe(request, env, origin, url);
     // كل مسارات الأصدقاء/الحوائط/الفيد بتمشي على نفس الهاندلر (بايPrefix عشان أي راوت جديد ميتنسيش)
-    if (url.pathname === '/feed' || url.pathname.indexOf('/wall') === 0 || url.pathname.indexOf('/profile') === 0 || url.pathname.indexOf('/friends') === 0) return handleFriends(request, env, origin, url);
+    if (url.pathname === '/feed' || url.pathname.indexOf('/wall') === 0 || url.pathname.indexOf('/profile') === 0 || url.pathname.indexOf('/friends') === 0 || url.pathname.indexOf('/notifs') === 0) return handleFriends(request, env, origin, url);
     if (url.pathname === '/me/rr' && request.method === 'POST') return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat' && (request.method === 'GET' || request.method === 'POST')) return handleFriends(request, env, origin, url);
     if (url.pathname === '/chat/status') return handleStatus(env, origin);
